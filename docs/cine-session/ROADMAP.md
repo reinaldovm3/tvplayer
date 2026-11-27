@@ -10,21 +10,47 @@ autorizar suas implementações nesta etapa.
 
 - Missões 02A/02B/02C encerradas; base visual aprovada publicada em
   `194cb43e57699f291a1c5f8622c4f983ca05de1a`.
-- Missão 03: aprovação preliminar, sujeita à auditoria dos relatórios;
+- Missão 03 aprovada após revisão documental;
   identidade desktop, ícones e isolamento implementados;
   updater herdado desativado. Evidências e limitações no
   [MISSION-03-REPORT](MISSION-03-REPORT.md). Checkpoint autorizado somente em
   `cine-session/development`, com exceção específica ao gate completo e inclusão
-  de `VALIDATION-PROPOSAL.md`, ainda pendente de aprovação formal. Sem instalador.
-- Antes da instalação privada: validar pacote Windows x64 real, instalação paralela,
-  atalhos/AUMID, persistência e desinstalação; decidir assinatura e versão do fork;
-  revisar workflows herdados; aprovar política proporcional e tratar pendências
-  de validação conforme decisão formal. MPV permanece fora desta missão.
+  de `VALIDATION-PROPOSAL.md`.
+- Missão 04 encerrada: **0.1.0-alpha.1 é o primeiro marco operacional privado**.
+  PO confirmou instalação/abertura, identidade visual preservada, primeira abertura
+  sem fontes herdadas, importação Xtream Codes, catálogo, reprodução de TV/filmes/
+  séries, persistência da fonte e Home preenchida após reiniciar. Evidências no
+  [MISSION-04-REPORT](MISSION-04-REPORT.md). Coexistência integral com IPTVnator
+  e desinstalação ainda não verificadas; assinatura e revisão dos workflows
+  permanecem futuras. Política proporcional aprovada; MPV não incluído.
 - Origem histórica dos dados da 02A ainda não comprovada; a instância encontrada
   na 03 demonstrou bypass do launcher, e o bootstrap agora impede esse caminho.
 - Continuam abertas: títulos aparentemente duplicados em Continuar assistindo,
   96 falhas do gate sem origem comprovada, limite de sombras e Figtree 800.
-- Aguardar autorização do Product Owner para iniciar a Missão 04.
+- Checkpoint de encerramento autorizado somente em `cine-session/development`,
+  sem upload do instalador, release, merge ou force push. Não repetir builds/testes.
+  Missões 05A/05B registradas abaixo, aguardando autorização para implementar.
+
+## Próximas missões — registradas, não iniciadas
+
+### 05A — Navegação fluida
+
+- Acesso direto ao catálogo quando existir apenas uma fonte.
+- Eliminação da navegação secundária redundante.
+- Categorias retráteis e pesquisáveis.
+- Normalização visual dos nomes das categorias.
+- Consistência visual das telas internas.
+- Mensagens contextuais conforme o tipo de fonte.
+
+### 05B — Catálogo inteligente
+
+- Agrupamento seguro de versões dubladas, legendadas e diferentes resoluções.
+- Seleção de versão na página de detalhes.
+- Desempenho em bibliotecas extensas.
+- Preservação dos identificadores e registros originais.
+
+Essas missões não substituem os requisitos das versões abaixo nem autorizam
+alterações agora. Pendências anteriores permanecem abertas.
 
 ## Fase 0 — Fundação (histórico)
 
@@ -34,7 +60,8 @@ Não autoriza repetir essas operações neste checkpoint.
 
 ## V0.1 — Foundation
 
-Primeiro instalador Windows x64 funcional para uso privado. Consolidar identidade,
+Primeiro marco operacional privado atingido com `0.1.0-alpha.1`; coexistência
+integral e desinstalação continuam pendentes. Consolidar identidade,
 isolamento, coexistência e preservação de dados, mantendo marca, Obsidian Adaptive,
 Home premium e fluxos existentes de fontes, TV/filmes/séries, favoritos e progresso.
 Validar instalação, abertura, reprodução básica e desinstalação sem perda de dados.

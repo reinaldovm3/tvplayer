@@ -19,6 +19,9 @@ contracts below before changing a subsystem; do not load every document.
   feeds before distribution. Do not disable TLS, sandbox or context isolation.
 - Windows x64 NSIS is the initial installer target. Keep checks proportional;
   no push, merge or release publication without explicit authorization.
+- Fork validation follows the approved [policy](docs/cine-session/VALIDATION-PROPOSAL.md):
+  scoped checks for checkpoints, targeted tests/integration for critical changes,
+  packaging/runtime evidence for private alphas, and full criteria for stable releases.
 
 ## Bootstrap and commands
 
@@ -76,7 +79,7 @@ contracts below before changing a subsystem; do not load every document.
   `no-release-note` on exempt PRs touching runtime code.
 - Validate notes with `pnpm run release:notes:validate`. Release publication has
   separate ordered gates; follow the release-cut skill and release contract.
-- Before creating a pull request or pushing its branch, run
+- For upstream contributions, before creating a pull request or pushing its branch, run
   `pnpm run pr:check "$review_base"` yourself on the candidate commit, using the
   fetched destination SHA from the
   [local review gate](docs/development/agent-workflow.md#local-review-before-a-pull-request).

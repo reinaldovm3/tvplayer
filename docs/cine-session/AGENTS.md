@@ -15,9 +15,16 @@ ou critérios futuros. A Missão 03 está autorizada para identidade técnica,
 isolamento e proposta de validação, preservando a interface aprovada.
 O checkpoint da Missão 03 recebeu autorização específica de commit/push somente
 em `cine-session/development`, com exceção ao gate completo, sem repeti-lo.
-A proposta de validação continua pendente; aguardar autorização para a Missão 04.
-Não há autorização para instalador, MPV, merge, force push, release ou ampliação
-funcional. O isolamento agora é imposto pela entrada Electron, antes da
+Na Missão 04, o Product Owner aprovou a política em VALIDATION-PROPOSAL.md,
+incluindo alpha privado com verificações de empacotamento e funcionamento real,
+sem gate completo. Windows x64 NSIS 0.1.0-alpha.1 foi gerado sem MPV/assinatura
+e validado manualmente pelo PO, primeiro marco operacional privado.
+Encerramento autoriza commit/push somente em `cine-session/development`, sem
+upload do instalador, novos builds/testes, merge, force push ou release.
+A exceção estrita Figtree 800 foi aprovada; implementar o validador em tarefa
+posterior. Preservar as pendências; 05A/05B estão apenas registradas no ROADMAP,
+aguardando autorização para implementação. Ver MISSION-04-REPORT.md.
+O isolamento agora é imposto pela entrada Electron, antes da
 persistência; usar `pnpm run serve:backend`. A investigação solicitada no
 [relatório da Missão 02A](MISSION-02-REPORT.md) está documentada no
 [relatório da Missão 03](MISSION-03-REPORT.md), com suas limitações.

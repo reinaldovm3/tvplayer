@@ -35,7 +35,9 @@ Renderer isolado; IPC mínimo e validado; rede e persistência pelos serviços e
   de LICENSE e TRADEMARK; ícone raster deriva do SVG original sem alterações.
 
 Evidências, limitações e procedimento futuro: [MISSION-03-REPORT](MISSION-03-REPORT.md).
-A política proporcional continua proposta, sem mudança dos critérios vigentes.
+A política proporcional foi aprovada na Missão 04 e formalizada em
+[VALIDATION-PROPOSAL](VALIDATION-PROPOSAL.md), incluindo alpha privado sem gate
+completo. A exceção Figtree 800 será implementada no validador em tarefa posterior.
 
 ## Referências técnicas originais
 - https://github.com/4gray/iptvnator/blob/master/docs/features.md

@@ -18,19 +18,22 @@ Player independente para fontes autorizadas fornecidas pelo usuário. Projeto ex
 ## Estado desktop — Missão 03
 
 Missões 02A, 02B e 02C encerradas, com interface aprovada e preservada.
-Identidade técnica local: `cine-session-player`, `com.cinesession.player`,
-`CineSessionPlayer.exe`. Primeiro instalador pretendido: `CineSession-Setup.exe`
-(Windows x64 NSIS), ainda não gerado nem autorizado para distribuição.
+Identidade técnica: `cine-session-player`, `com.cinesession.player`,
+`CineSessionPlayer.exe`. Primeiro instalador privado: `CineSession-Setup.exe`
+(Windows x64 NSIS), gerado como `0.1.0-alpha.1` e validado pelo PO.
 Dados de desenvolvimento e produção têm raízes próprias; não importar dados
 do IPTVnator implicitamente. Atualizações herdadas ficam desativadas até existir
 infraestrutura própria autorizada. Detalhes e limitações no
 [relatório da Missão 03](MISSION-03-REPORT.md).
 
-A proposta de validação permanece em revisão separada; nenhum validador foi
-alterado. Missão 03 aprovada preliminarmente, sujeita à auditoria dos relatórios.
-Checkpoint autorizado exclusivamente em `cine-session/development`, com exceção
-específica ao gate completo. Inclui relatório e proposta de validação, sem
-aprovação formal desta última. Aguardar autorização para a Missão 04.
+A política de validação foi aprovada na Missão 04, com categoria específica para
+alphas privados. Nenhum validador foi desativado; a exceção estrita Figtree 800
+fica para tarefa posterior. Missão 03 aprovada após revisão documental.
+Missão 04 encerrada: `0.1.0-alpha.1`, sem MPV/assinatura, é o primeiro marco
+operacional privado, instalado e validado manualmente pelo Product Owner.
+Coexistência integral com IPTVnator e desinstalação ainda não verificadas.
+Checkpoint autorizado somente em `cine-session/development`, sem upload do
+instalador ou release. Missões 05A/05B registradas, sem autorização para implementar.
 
 ## Decisões de produto aprovadas
 1. Experiência streaming premium.

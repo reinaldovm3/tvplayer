@@ -4,6 +4,21 @@ IPTVnator is an Angular/Electron IPTV player with a browser/PWA runtime.
 These are the common instructions for all coding agents. Read the relevant
 contracts below before changing a subsystem; do not load every document.
 
+## Cine Session Player fork
+
+- Read the six project documents linked from [Cine Session guidance](docs/cine-session/AGENTS.md)
+  before fork work. Preserve the upstream technical contracts below; report
+  conflicts before editing. Only Foundation is authorized until visual approval.
+- Keep Angular, Electron, SQLite and scoped upstream aliases. Do not change
+  Cine Session Web or the global Node installation; keep dependency changes targeted.
+- Start desktop development with `pnpm run serve:backend`, which isolates the
+  fork's local data. Do not bypass its launcher with direct Electron/Nx launches
+  against the installed IPTVnator profile. Never migrate real data implicitly.
+- Preserve licenses/copyright; use independent branding, app identity and update
+  feeds before distribution. Do not disable TLS, sandbox or context isolation.
+- Windows x64 NSIS is the initial installer target. Keep checks proportional;
+  no push, merge or release publication without explicit authorization.
+
 ## Bootstrap and commands
 
 - Use the Node version in `.nvmrc` and the repository's pnpm version.

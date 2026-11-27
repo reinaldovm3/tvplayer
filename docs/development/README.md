@@ -27,7 +27,17 @@ for local development.
 
 This will open the Electron app in a separate window, while the Angular dev server will run at http://localhost:4200.
 
-The equivalent Nx command is:
+In the Cine Session fork, `serve:backend` uses the development launcher at
+`apps/electron-backend/serve-cine-session.cjs`. It requires the Node version in
+`.nvmrc` and fixes SQLite, Electron user data, config and compile cache beneath
+`tmp/cine-session-development/`, overriding inherited data-directory settings.
+It keeps the experimental frame-copy engine disabled to preserve the sandbox.
+Existing IPTVnator data is neither copied nor migrated. Do not commit this
+ignored local profile. Use `pnpm run serve:backend -- --check` to inspect the
+selected paths without starting Electron. Packaged apps do not use this launcher.
+
+The upstream Nx command below bypasses the fork launcher and therefore requires
+explicit isolated-profile environment settings; use the package script above:
 
 ```
 $ pnpm nx serve electron-backend

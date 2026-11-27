@@ -141,6 +141,38 @@ the baseline.
 
 ## Coverage Tiers
 
+### Windows coverage subprocesses
+
+With FNM and Corepack, pnpm may be a `.cmd`/`.ps1` shim rather than a native
+executable. `spawn('pnpm', args)` without a shell then fails with `ENOENT`;
+changing the name to `pnpm.cmd` can fail with `EINVAL` on Node 24. The outer
+shell-based gate can work while its coverage children still fail.
+
+The coverage runner uses `process.execPath` on Windows to execute the existing
+`node_modules/corepack/dist/corepack.js` beside the active Node installation.
+It supplies the complete pnpm version/hash pin from the repository's
+package.json, resolved relative to the tooling module rather than the child's
+working directory. This also covers the JUnit integration fixture's temporary
+workspace. The Windows fixture uses `realpathSync.native` so an 8.3 temporary
+path alias and Jest's long canonical path identify the same test files.
+Arguments remain an array and `shell: false`; no global PATH/Node
+changes, dependencies, shims or shell quoting workarounds are required. Missing
+Corepack fails explicitly. Other platforms retain the original pnpm command.
+
+The regression test executes a Node child with spaces, globs and metacharacters
+as literal arguments and checks its nonzero exit code. The existing JUnit
+integration test still requires both collected coverage and reportable failing
+tests. Run them with:
+
+```powershell
+node --test tools/coverage/coverage-pnpm-command.test.mjs tools/coverage/junit-reporting.test.mjs
+```
+
+The complete coverage-tools suite and pre-push gate retain all their existing
+scope, report-integrity checks and coverage/performance thresholds.
+
+### Coverage ownership and enforcement
+
 Use `tools/coverage/coverage-policy.json` as the source of truth for coverage
 ownership. Every project with a `test` target must be classified in a tier;
 `pnpm run coverage:policy:check` (part of `coverage:ci`) fails CI when a new

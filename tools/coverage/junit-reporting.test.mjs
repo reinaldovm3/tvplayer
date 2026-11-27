@@ -19,9 +19,11 @@ import { JSDOM } from 'jsdom';
 const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 it('collects coverage and separate JUnit failures for inferred Jest and explicit commands', () => {
-    const root = realpathSync(
-        mkdtempSync(path.join(tmpdir(), 'iptvnator-junit-'))
-    );
+    const temporaryRoot = mkdtempSync(path.join(tmpdir(), 'iptvnator-junit-'));
+    // Jest expands Windows 8.3 aliases; match its native canonical cwd.
+    const root = process.platform === 'win32'
+        ? realpathSync.native(temporaryRoot)
+        : realpathSync(temporaryRoot);
     const projects = [
         { name: 'inferred-jest', root: 'libs/inferred-jest' },
         { name: 'commands', root: 'apps/commands', jestRootMode: 'workspace' },

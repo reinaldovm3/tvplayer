@@ -23,6 +23,7 @@ import {
 } from './coverage-run-pool.mjs';
 
 import { buildCoverageNxArgs, readResolvedProjects } from './nx-coverage-projects.mjs';
+import { resolveCoveragePnpmCommand } from './coverage-pnpm-command.mjs';
 
 const workspaceRoot = process.cwd();
 const policyPath = path.join(workspaceRoot, 'tools/coverage/coverage-policy.json');
@@ -78,7 +79,9 @@ const resolvedProjects = await readResolvedProjects();
  */
 function spawnCoverage(args, scanner, output, project) {
     return new Promise((resolve, reject) => {
-        const child = spawn('pnpm', args, {
+        const invocation = resolveCoveragePnpmCommand(args);
+        const child = spawn(invocation.command, invocation.args, {
+            shell: false,
             cwd: workspaceRoot,
             env: {
                 ...process.env,

@@ -44,6 +44,9 @@ export class WorkspaceShellHeaderService {
     private readonly languageTick = injectTranslationTick();
 
     readonly playlistTitle = computed(() => {
+        if (this.routeState.currentRoute().kind === 'library') {
+            return 'CINE SESSION PLAYER';
+        }
         const playlist = this.routeState.activePlaylist();
 
         return (

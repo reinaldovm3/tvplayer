@@ -1,4 +1,4 @@
-<nav class="rail-links">
+<nav class="rail-links" [class.rail-links--labeled]="showLabels()">
     @for (link of links(); track link.path.join('/')) {
         <a
             class="portal-rail-link nav-item"
@@ -13,6 +13,9 @@
             [class.is-active]="activeClass() === 'is-active' && isActive(link)"
         >
             <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+            @if (showLabels()) {
+                <span class="rail-link-label">{{ link.tooltip }}</span>
+            }
         </a>
     }
 </nav>

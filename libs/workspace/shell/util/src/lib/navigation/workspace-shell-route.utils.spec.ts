@@ -4,6 +4,16 @@ import {
 } from './workspace-shell-route.utils';
 
 describe('workspace-shell-route.utils', () => {
+    it('keeps the library source chooser independent of a portal context', () => {
+        expect(parseWorkspaceShellRoute('/workspace/library/movie')).toEqual(
+            expect.objectContaining({
+                kind: 'library',
+                context: null,
+                contextPanel: 'none',
+                searchMode: 'none',
+            })
+        );
+    });
     it('parses top-level workspace pages', () => {
         expect(parseWorkspaceShellRoute('/workspace')).toEqual(
             expect.objectContaining({

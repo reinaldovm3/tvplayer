@@ -4,6 +4,36 @@
     --rail-link-color: var(--mat-sys-on-surface-variant);
 }
 
+.rail-links--labeled .portal-rail-link {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding: 0 14px;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 44px;
+    mat-icon {
+        flex-shrink: 0;
+    }
+}
+.rail-link-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 1000px) {
+    .rail-link-label {
+        display: none;
+    }
+    .rail-links--labeled .portal-rail-link {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+}
+
 .rail-links {
     display: flex;
     flex-direction: column;

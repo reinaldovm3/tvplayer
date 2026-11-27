@@ -1,6 +1,8 @@
 @if (activeSlide(); as active) {
     <section
         class="hero"
+        [libDashboardAmbient]="active.backdropUrl"
+        [ambientEnabled]="ambientEnabled()"
         data-test-id="dashboard-hero"
         [attr.aria-roledescription]="
             'WORKSPACE.DASHBOARD.HERO_ROLE_CAROUSEL' | translate

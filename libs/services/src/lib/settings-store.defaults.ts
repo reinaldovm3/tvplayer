@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = {
     m3uVodDetails: true,
     streamFormat: StreamFormat.AutoStreamFormat,
     openStreamOnDoubleClick: false,
-    language: Language.ENGLISH,
+    language: Language.PORTUGUESE_BRAZIL,
     showCaptions: false,
     showDashboard: true,
     startupBehavior: StartupBehavior.FirstView,
@@ -43,8 +43,9 @@ export const DEFAULT_SETTINGS = {
     updateChannel: 'stable',
     showExternalPlaybackBar: true,
     stripCountryPrefix: false,
-    theme: Theme.SystemTheme,
+    theme: Theme.DarkTheme,
     themeAccent: null,
+    dashboardAmbientColors: true,
     systemLightTheme: Theme.LightTheme,
     systemDarkTheme: Theme.DarkTheme,
     mpvPlayerPath: '',
@@ -155,6 +156,7 @@ type SettingsSnapshot = {
 };
 
 const nullishDefaults = [
+    'dashboardAmbientColors',
     'playerAmbientMode',
     'detailTrailerBackdrop',
     'playerUpNextRail',

@@ -76,6 +76,34 @@ export class WorkspaceShellRouteStateService {
             path: ['/workspace/sources'],
         });
 
+        links.splice(
+            this.showDashboard() ? 1 : 0,
+            0,
+            {
+                icon: 'live_tv',
+                tooltip: this.translateText(
+                    'HOME.PLAYLISTS.FEATURE_LIVE_TITLE'
+                ),
+                path: ['/workspace/library/live'],
+            },
+            {
+                icon: 'movie',
+                tooltip: this.translateText('HOME.PLAYLISTS.CONTENT_VOD'),
+                path: ['/workspace/library/movie'],
+            },
+            {
+                icon: 'tv',
+                tooltip: this.translateText('HOME.PLAYLISTS.CONTENT_SERIES'),
+                path: ['/workspace/library/series'],
+            },
+            {
+                icon: APP_ICONS.favorite,
+                tooltip: this.translateText('CINE.MY_LIST'),
+                path: ['/workspace/global-favorites'],
+                exact: true,
+            }
+        );
+
         if (this.runtime.isElectron) {
             links.push({
                 icon: 'search',
@@ -86,13 +114,6 @@ export class WorkspaceShellRouteStateService {
                 exact: true,
             });
         }
-
-        links.push({
-            icon: APP_ICONS.favorite,
-            tooltip: this.translateText('HOME.PLAYLISTS.GLOBAL_FAVORITES'),
-            path: ['/workspace/global-favorites'],
-            exact: true,
-        });
 
         links.push({
             icon: 'history',

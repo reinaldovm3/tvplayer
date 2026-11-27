@@ -18,6 +18,7 @@ import { WorkspaceShellRailComponent } from './workspace-shell-rail.component';
 })
 class MockWorkspaceShellRailLinksComponent {
     readonly links = input<unknown[]>([]);
+    readonly showLabels = input(false);
     readonly selectedSection = input<string | null>(null);
     readonly activeClass = input('active');
 }
@@ -92,7 +93,12 @@ describe('WorkspaceShellRailComponent', () => {
         expect(
             fixture.nativeElement.querySelector('.app-rail')?.firstElementChild
                 ?.tagName
-        ).toBe('APP-WORKSPACE-SHELL-RAIL-LINKS');
+        ).toBe('A');
+        expect(
+            fixture.nativeElement
+                .querySelector('.cine-brand')
+                ?.getAttribute('aria-label')
+        ).toBe('CINE SESSION PLAYER');
     });
 
     describe('server status', () => {

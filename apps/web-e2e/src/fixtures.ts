@@ -11,6 +11,10 @@ function safeArtifactName(value: string): string {
 
 export const test = base.extend<{ page: Page }>({
     page: async ({ page }, use, testInfo) => {
+        // Existing flows assert English labels; keep that an explicit preference.
+        await page.addInitScript(() => {
+            localStorage.setItem('iptvnator:preferred-language', 'en');
+        });
         if (process.env['IPTVNATOR_E2E_V8_COVERAGE'] !== '1') {
             await use(page);
             return;

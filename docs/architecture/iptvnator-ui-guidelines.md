@@ -36,10 +36,14 @@ Use it when changing existing views or introducing new list-based UI in the work
    remains the fill/progress role. Empty and source-drop states inherit the
    application font stack, including its multilingual fallback.
 
-7. Workspace navigation stays compact and icon-only, with localized tooltips
+7. Upstream workspace navigation stays compact and icon-only, with localized tooltips
    and accessible names. Selection uses surface tint and a full outline,
    without vertical accent strips or side-border imitations, including in
    EPG rows.
+
+   Cine Session's authorized Mission 02 exception adds labels to the primary
+   desktop rail; narrow layouts and provider context links retain icons.
+   See [Cine Session navigation](workspace-shell.md#cine-session-navigation).
 
 ## Angular Material's Role
 

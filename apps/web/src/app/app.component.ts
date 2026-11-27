@@ -49,6 +49,7 @@ import { PlaylistOpenRequestService } from './services/playlist-open-request.ser
 import { AppUpdateNotificationPanelComponent } from './app-update-notification-panel.component';
 import { AppStartupStatusComponent } from './app-startup-status.component';
 import { syncDocumentLanguage } from './services/document-language';
+import { getInitialLanguage } from './app-language-preference';
 import { SourceSyncStatusComponent } from './source-sync-status.component';
 
 const debugAppComponent = createDevLogger('AppComponent');
@@ -187,7 +188,9 @@ export class AppComponent implements OnInit {
                     // Settings are stored in IndexedDB and loaded by the settings store
                     // Only specific Electron settings (MPV/VLC paths) are sent when changed in settings component
 
-                    const resolvedLang = normalizeAppLanguage(settings.language);
+                    const resolvedLang = normalizeAppLanguage(
+                        settings.language
+                    );
                     // The switch re-renders every date with the new locale;
                     // its data is a lazy chunk that must be registered first.
                     void this.dateLocales.use(resolvedLang);
@@ -208,7 +211,9 @@ export class AppComponent implements OnInit {
                         settings.themeAccent
                     );
                 } else {
-                    this.detectDarkMode();
+                    // First run only; explicit saved language/theme still win above.
+                    void this.dateLocales.use(getInitialLanguage());
+                    this.settingsService.changeTheme(Theme.DarkTheme);
                 }
             });
     }

@@ -62,6 +62,8 @@ import type {
 import type { PlaylistMeta } from '@iptvnator/shared/interfaces';
 import { DashboardPortalLiveEpgPresenter } from './dashboard-portal-live-epg.presenter';
 import { DashboardHeroComponent } from './dashboard-hero.component';
+import { CineHomeHeaderComponent } from './cine-home-header.component';
+import { DashboardCatalogRailsComponent } from './dashboard-catalog-rails.component';
 import { buildLiveEpgCardsForEnabledRails } from './dashboard-live-epg.utils';
 import { DashboardLiveEpgPresenter } from './dashboard-live-epg.presenter';
 import { DashboardLiveEpgClock } from './dashboard-live-epg-clock';
@@ -94,6 +96,8 @@ import type {
     selector: 'lib-workspace-dashboard-rails',
     imports: [
         DashboardHeroComponent,
+        CineHomeHeaderComponent,
+        DashboardCatalogRailsComponent,
         DashboardRailComponent,
         DashboardRailSkeletonComponent,
         EmptyStateComponent,

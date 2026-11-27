@@ -1,7 +1,16 @@
-<!-- No brand mark: it linked to the page the first workspace link opens.
-     The page's Back lives in the header's leading slot. -->
 <aside class="app-rail" [class.is-macos]="isMacOS()">
-    <app-workspace-shell-rail-links [links]="workspaceLinks()" />
+    <a
+        class="cine-brand"
+        routerLink="/workspace"
+        aria-label="CINE SESSION PLAYER"
+    >
+        <span class="cine-brand__mark" aria-hidden="true">CS</span>
+        <span class="cine-brand__name">CINE SESSION<small>PLAYER</small></span>
+    </a>
+    <app-workspace-shell-rail-links
+        [links]="workspaceLinks()"
+        [showLabels]="true"
+    />
 
     @if (primaryContextLinks().length > 0) {
         <div class="rail-context-region" [class]="railProviderClass()">

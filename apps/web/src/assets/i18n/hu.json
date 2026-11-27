@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "Itt kezdődik a következő filmest.",
+        "AMBIENT": "Képszínek",
+        "ON": "Bekapcsolva",
+        "OFF": "Kikapcsolva",
+        "MY_LIST": "Saját lista",
+        "LIBRARY_DESCRIPTION": "Válassz egy forrást a katalógus böngészéséhez.",
+        "M3U_NOTE": "Az M3U-listák megtartják a meglévő navigációt."
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "Többablakos nézet",
         "ADD_STREAM": "Videó hozzáadása",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "Névtelen lejátszási lista",
             "PLAYLIST_ACTIONS": "Lejátszási lista műveletei",
             "ADD_FIRST": "Adja hozzá az első lejátszási listát",
-            "WELCOME_TITLE": "Üdvözöljük az IPTVnatorban!",
+            "WELCOME_TITLE": "Üdvözöljük az CINE SESSION PLAYERban!",
             "WELCOME_DESCRIPTION": "A kezdéshez adja hozzá első lejátszási listáját. Kapcsolódjon IPTV-szolgáltatójához, és élvezze az élő adásokat, filmeket és sorozatokat.",
             "FEATURE_M3U": "M3U/M3U8-fájlok",
             "FEATURE_XTREAM": "Xtream Codes",

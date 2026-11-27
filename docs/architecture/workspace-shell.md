@@ -1,5 +1,20 @@
 # Workspace Shell
 
+## Cine Session navigation
+
+Mission 02 adapts the existing shell rather than creating another application.
+The fork's primary rail shows labels above 1000 px and uses the existing icon
+strip at narrower widths. Provider context links retain their original compact
+form. The CS wordmark is a no-drag link; native controls and traffic-light
+clearance retain their existing ownership.
+
+The primary library entries use `/workspace/library/live`,
+`/workspace/library/movie` and `/workspace/library/series`. They select a source
+and enter its existing portal route, through `buildPortalRailLinks`; M3U keeps
+its existing `all` view. These routes do not promise a new unified catalogue,
+classification or provider capability. Sources, history, search and Settings
+remain available under the original capability gates.
+
 ## Startup recovery and desktop menus
 
 Source inventory readiness gates library views, but never sign-in or any

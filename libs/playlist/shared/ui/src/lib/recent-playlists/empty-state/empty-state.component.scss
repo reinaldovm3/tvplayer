@@ -1,7 +1,7 @@
 @use '../../../../../../../ui/styles/app-controls' as controls;
 
-// The first-run welcome (UI-70) on the shared state view: the IPTVnator
-// glyph, one accent action ("Add source"), the source types as secondary
+// The first-run welcome (UI-70) on the shared state view: the Cine Session
+// monogram, one accent action ("Add source"), the source types as secondary
 // actions and, on the dashboard, what the app does. Flat token surfaces in
 // every theme; no gradient text, tilt, stripe grid, glow or text shadow,
 // and no motion beyond the state view's fade (off under reduced motion).
@@ -26,6 +26,20 @@
 
 .welcome__state {
     flex: 1 0 auto;
+}
+
+.welcome__cine-mark {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--app-muted-color);
+    border-radius: 18px;
+    color: var(--app-heading-color);
+    background: var(--app-widget-bg);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.08em;
 }
 
 .welcome__glyph {

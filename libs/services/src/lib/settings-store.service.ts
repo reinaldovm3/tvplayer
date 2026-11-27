@@ -102,9 +102,12 @@ export const SettingsStore = signalStore(
                                 storedSettings.epgUrl
                             ),
                             language: normalizeAppLanguage(
-                                storedSettings.language
+                                storedSettings.language ??
+                                    DEFAULT_SETTINGS.language
                             ),
-                            theme: normalizeTheme(storedSettings.theme),
+                            theme: normalizeTheme(
+                                storedSettings.theme ?? DEFAULT_SETTINGS.theme
+                            ),
                             epgOffsetMinutes: normalizeEpgOffsetMinutes(
                                 storedSettings.epgOffsetMinutes
                             ),

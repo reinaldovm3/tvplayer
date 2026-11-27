@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "Bir sonraki seyir keyfiniz burada başlar.",
+        "AMBIENT": "Görsel renkleri",
+        "ON": "Açık",
+        "OFF": "Kapalı",
+        "MY_LIST": "Listem",
+        "LIBRARY_DESCRIPTION": "Kataloğunu keşfetmek için bir kaynak seçin.",
+        "M3U_NOTE": "M3U listeleri mevcut gezinmeyi korur."
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "Çoklu görünüm",
         "ADD_STREAM": "Yayın ekle",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "Adsız oynatma listesi",
             "PLAYLIST_ACTIONS": "Oynatma listesi eylemleri",
             "ADD_FIRST": "Lütfen ilk oynatma listenizi ekleyin",
-            "WELCOME_TITLE": "IPTVnator'a Hoş Geldiniz",
+            "WELCOME_TITLE": "CINE SESSION PLAYER'a Hoş Geldiniz",
             "WELCOME_DESCRIPTION": "İlk oynatma listenizi ekleyerek yayın yolculuğunuza başlayın. Favori IPTV hizmetinize bağlanın ve canlı TV, film ve dizilerin keyfini çıkarın.",
             "FEATURE_M3U": "M3U/M3U8 Dosyaları",
             "FEATURE_XTREAM": "Xtream Kodları",

@@ -115,11 +115,7 @@
 
 // No artwork at all: a gradient tinted by the title's hue (`--hero-hue`).
 .hero__backdrop-fallback {
-    background: linear-gradient(
-        135deg,
-        hsl(var(--hero-hue) var(--hero-fallback-from)) 0%,
-        hsl(calc(var(--hero-hue) + 60) var(--hero-fallback-to)) 100%
-    );
+    background: var(--hero-scrim);
 }
 
 .hero__backdrop-image {
@@ -159,7 +155,7 @@
     mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
 }
 
-// Live channels: a logo is not a backdrop. The stage is a title-tinted
+// Live channels: a logo is not a backdrop. The stage is an artwork-tinted
 // glow with a hint of the live accent; the logo, when there is one, sits
 // on the right as the slide's artwork over a soft wash of its own colours.
 .hero__backdrop--live {
@@ -167,16 +163,7 @@
         background:
             radial-gradient(
                 55% 120% at 78% 30%,
-                hsl(var(--hero-hue, 220) 60% 45% / 0.45),
-                transparent 70%
-            ),
-            radial-gradient(
-                40% 90% at 100% 100%,
-                color-mix(
-                    in srgb,
-                    var(--app-status-live, #ff8f8f) 28%,
-                    transparent
-                ),
+                var(--cine-ambient, transparent),
                 transparent 70%
             ),
             var(--hero-scrim);
@@ -213,6 +200,7 @@
 .hero__scrim {
     position: absolute;
     inset: 0;
+    box-shadow: inset -80px 40px 120px -50px var(--cine-ambient, transparent);
     background:
         linear-gradient(
             90deg,

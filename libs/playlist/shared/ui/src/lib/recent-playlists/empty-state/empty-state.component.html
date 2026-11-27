@@ -23,70 +23,9 @@
         actionIcon="add"
         (action)="onAddPlaylist()"
     >
-        <svg
-            appStateIcon
-            class="welcome__glyph"
-            viewBox="0 0 512 512"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
+        <span appStateIcon class="welcome__cine-mark" aria-hidden="true"
+            >CS</span
         >
-            <rect
-                x="40"
-                y="40"
-                width="432"
-                height="432"
-                rx="96"
-                class="welcome__glyph-tile"
-            />
-            <rect
-                x="134"
-                y="387"
-                width="244"
-                height="18"
-                rx="4"
-                class="welcome__glyph-ink"
-            />
-            <rect
-                x="238"
-                y="347"
-                width="36"
-                height="40"
-                rx="4"
-                class="welcome__glyph-ink"
-            />
-            <rect
-                x="88"
-                y="102"
-                width="336"
-                height="245"
-                rx="12"
-                stroke-width="14"
-                fill="none"
-                class="welcome__glyph-line"
-            />
-            <circle cx="256" cy="280" r="16" class="welcome__glyph-ink" />
-            <path
-                d="M 220 250 Q 256 220, 292 250"
-                stroke-width="14"
-                fill="none"
-                stroke-linecap="round"
-                class="welcome__glyph-line"
-            />
-            <path
-                d="M 200 230 Q 256 185, 312 230"
-                stroke-width="14"
-                fill="none"
-                stroke-linecap="round"
-                class="welcome__glyph-line"
-            />
-            <path
-                d="M 180 210 Q 256 150, 332 210"
-                stroke-width="14"
-                fill="none"
-                stroke-linecap="round"
-                class="welcome__glyph-line"
-            />
-        </svg>
 
         @if (type() === 'welcome-dashboard') {
             <ul class="welcome__links" role="list">

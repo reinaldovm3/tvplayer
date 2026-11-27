@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "الفرجة الجاية ديالك كتبدا هنا.",
+        "AMBIENT": "ألوان الصور",
+        "ON": "خدامة",
+        "OFF": "مطفية",
+        "MY_LIST": "اللائحة ديالي",
+        "LIBRARY_DESCRIPTION": "ختار مصدر باش تشوف الكتالوج ديالو.",
+        "M3U_NOTE": "لوائح M3U كتبقى بنفس طريقة التصفح."
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "العرض المتعدد",
         "ADD_STREAM": "زيد بث",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "قائمة تشغيل بلا عنوان",
             "PLAYLIST_ACTIONS": "إجراءات قائمة التشغيل",
             "ADD_FIRST": "عفاك زيد قائمة التشغيل الأولى ديالك",
-            "WELCOME_TITLE": "مرحبا بيك في IPTVnator",
+            "WELCOME_TITLE": "مرحبا بيك في CINE SESSION PLAYER",
             "WELCOME_DESCRIPTION": "بدا رحلة البث ديالك بزيادة قائمة التشغيل الأولى ديالك. ربط مع خدمة IPTV المفضلة عندك وتمتع ببث مباشر، أفلام، وسلاسل.",
             "FEATURE_M3U": "ملفات M3U/M3U8",
             "FEATURE_XTREAM": "Xtream Codes",

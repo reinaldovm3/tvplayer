@@ -422,15 +422,16 @@ describe('SettingsStore dashboard rail settings', () => {
         }
     );
 
-    it.each(['UNKNOWN_THEME', null, undefined])(
-        'normalizes invalid saved theme %p to System',
-        async (theme) => {
-            storedSettings = { theme: theme as unknown as Theme };
-            const store = injector.get(SettingsStore);
-            await store.loadSettings();
-            expect(store.theme()).toBe(Theme.SystemTheme);
-        }
-    );
+    it.each([
+        ['UNKNOWN_THEME', Theme.SystemTheme],
+        [null, Theme.DarkTheme],
+        [undefined, Theme.DarkTheme],
+    ])('normalizes saved theme %p to %p', async (theme, expected) => {
+        storedSettings = { theme: theme as unknown as Theme };
+        const store = injector.get(SettingsStore);
+        await store.loadSettings();
+        expect(store.theme()).toBe(expected);
+    });
 
     it('normalizes an invalid theme update before persisting it', async () => {
         const store = injector.get(SettingsStore);
@@ -1037,7 +1038,7 @@ describe('SettingsStore storage failure reporting', () => {
         await initialLoad;
 
         expect(store.storageFailure()).toBe('load');
-        expect(store.getSettings().language).toBe(Language.ENGLISH);
+        expect(store.getSettings().language).toBe(Language.PORTUGUESE_BRAZIL);
     });
 
     it('flags a failed save and rethrows instead of silently keeping the in-memory change', async () => {

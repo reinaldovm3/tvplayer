@@ -114,6 +114,14 @@ export const routes: Routes = [
                         (c) => c.WorkspaceSourcesComponent
                     ),
             },
+            ...(['live', 'movie', 'series'] as const).map((kind) => ({
+                path: `library/${kind}`,
+                data: { cineKind: kind },
+                loadComponent: () =>
+                    import('@iptvnator/workspace/dashboard/feature').then(
+                        (c) => c.CineLibraryComponent
+                    ),
+            })),
             {
                 path: 'playlists/:id',
                 loadChildren: () =>

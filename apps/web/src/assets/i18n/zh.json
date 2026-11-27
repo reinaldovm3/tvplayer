@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "从这里开启下一场观影。",
+        "AMBIENT": "图片配色",
+        "ON": "已启用",
+        "OFF": "已停用",
+        "MY_LIST": "我的列表",
+        "LIBRARY_DESCRIPTION": "选择来源以浏览其目录。",
+        "M3U_NOTE": "M3U 列表保留现有导航方式。"
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "多画面",
         "ADD_STREAM": "添加流",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "未命名播放列表",
             "PLAYLIST_ACTIONS": "播放列表操作",
             "ADD_FIRST": "从其他标签页添加你的第一个播放列表",
-            "WELCOME_TITLE": "欢迎使用 IPTVnator",
+            "WELCOME_TITLE": "欢迎使用 CINE SESSION PLAYER",
             "WELCOME_DESCRIPTION": "添加您的第一个播放列表，开启流媒体之旅。连接到您喜爱的 IPTV 服务，享受直播、电影和剧集。",
             "FEATURE_M3U": "M3U/M3U8 文件",
             "FEATURE_XTREAM": "Xtream Codes",

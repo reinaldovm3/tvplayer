@@ -8,7 +8,8 @@ contracts below before changing a subsystem; do not load every document.
 
 - Read the six project documents linked from [Cine Session guidance](docs/cine-session/AGENTS.md)
   before fork work. Preserve the upstream technical contracts below; report
-  conflicts before editing. Only Foundation is authorized until visual approval.
+  conflicts before editing. Obsidian Adaptive UI is authorized for Mission 02;
+  further scope, installer work and publication still need explicit approval.
 - Keep Angular, Electron, SQLite and scoped upstream aliases. Do not change
   Cine Session Web or the global Node installation; keep dependency changes targeted.
 - Start desktop development with `pnpm run serve:backend`, which isolates the

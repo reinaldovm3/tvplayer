@@ -5,11 +5,10 @@ export const PREFERRED_LANGUAGE_STORAGE_KEY = 'iptvnator:preferred-language';
 /** Read the saved hint before IndexedDB settings are available. */
 export function getInitialLanguage(): Language {
     try {
-        return normalizeAppLanguage(
-            localStorage.getItem(PREFERRED_LANGUAGE_STORAGE_KEY)
-        );
+        const saved = localStorage.getItem(PREFERRED_LANGUAGE_STORAGE_KEY);
+        return saved ? normalizeAppLanguage(saved) : Language.PORTUGUESE_BRAZIL;
     } catch {
-        return Language.ENGLISH;
+        return Language.PORTUGUESE_BRAZIL;
     }
 }
 

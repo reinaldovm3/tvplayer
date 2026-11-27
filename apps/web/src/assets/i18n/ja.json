@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "次の鑑賞はここから。",
+        "AMBIENT": "画像の色",
+        "ON": "有効",
+        "OFF": "無効",
+        "MY_LIST": "マイリスト",
+        "LIBRARY_DESCRIPTION": "ソースを選んでカタログを開きます。",
+        "M3U_NOTE": "M3Uリストは既存の操作方法を維持します。"
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "マルチビュー",
         "ADD_STREAM": "ストリームを追加",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "無題のプレイリスト",
             "PLAYLIST_ACTIONS": "プレイリストの操作",
             "ADD_FIRST": "最初のプレイリストを追加してください",
-            "WELCOME_TITLE": "IPTVnatorへようこそ",
+            "WELCOME_TITLE": "CINE SESSION PLAYERへようこそ",
             "WELCOME_DESCRIPTION": "最初のプレイリストを追加してストリーミングを始めましょう。お好みのIPTVサービスに接続して、ライブTV、映画、シリーズをお楽しみください。",
             "FEATURE_M3U": "M3U/M3U8ファイル",
             "FEATURE_XTREAM": "Xtream Codes",

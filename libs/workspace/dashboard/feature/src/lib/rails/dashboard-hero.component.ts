@@ -4,6 +4,7 @@ import {
     computed,
     DestroyRef,
     inject,
+    input,
     linkedSignal,
     signal,
 } from '@angular/core';
@@ -13,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MetaChipComponent } from '@iptvnator/ui/components';
 import { DashboardHeroSlidesPresenter } from './dashboard-hero-slides.presenter';
 import { HERO_ROTATION_MS } from './dashboard-hero-slides.utils';
+import { DashboardAmbientDirective } from './dashboard-ambient.directive';
 import type { DashboardHeroSlide } from './dashboard-hero.utils';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -38,7 +40,13 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  */
 @Component({
     selector: 'lib-dashboard-hero',
-    imports: [MatIcon, MetaChipComponent, RouterLink, TranslatePipe],
+    imports: [
+        MatIcon,
+        MetaChipComponent,
+        RouterLink,
+        TranslatePipe,
+        DashboardAmbientDirective,
+    ],
     templateUrl: './dashboard-hero.component.html',
     styleUrl: './dashboard-hero.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +56,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
     },
 })
 export class DashboardHeroComponent {
+    readonly ambientEnabled = input(true);
     readonly presenter = inject(DashboardHeroSlidesPresenter);
     readonly slides = this.presenter.slides;
     readonly rotationMs = HERO_ROTATION_MS;

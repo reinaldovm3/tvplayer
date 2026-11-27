@@ -155,10 +155,20 @@ edges (no second, sharp copy); a live channel's logo sits on the right as key
 art over its own wash. Series titles drop their season marker
 (`splitSeasonSuffix`) — the `S1·E1` chip names the season. Chips are
 `app-meta-chip`; the primary is the details pages' light primary
-(`light-primary-button` from `libs/ui/styles`). With no artwork at all the
-stage is a gradient in the title's hue (`--hero-hue`), light in the light
-theme and near-black in the dark one; a dark gradient under the light
-theme's page-coloured scrim read as a grey slab behind dark text.
+(`light-primary-button` from `libs/ui/styles`). In the Cine Session fork,
+missing artwork uses the neutral page surface instead of a generated title hue.
+An optional low-opacity colour wash samples the active artwork through a separate
+anonymous CORS image request and a 16 × 16 canvas. CORS/read failures leave the
+displayed artwork intact and use neutral decoration. The Home control persists
+`Settings.dashboardAmbientColors`; disabling it clears the sampled colour and
+never recolours text or selection. No image proxy or new recommendation engine
+is involved.
+
+The Home header and CS wordmark are fork presentation components. Existing rail
+settings still gate their content; recently-added cards are presented as separate
+movie and series rails, each hidden when empty. The source data and navigation
+states remain the existing dashboard's. See the implemented
+[Cine Session design](../cine-session/DESIGN.md) for scope and provider limits.
 
 Legibility: slide text stays at 4.5:1 or more over any artwork. The side
 scrim holds 88% of the page colour up to the slide's right edge

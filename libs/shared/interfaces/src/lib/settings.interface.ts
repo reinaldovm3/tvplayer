@@ -224,6 +224,8 @@ export interface Settings {
      * `null` value keeps the theme's own selection colour.
      */
     themeAccent?: ThemeAccent | null;
+    /** Decorative artwork-derived Home colour; false keeps a neutral wash. */
+    dashboardAmbientColors?: boolean;
     /**
      * Presets "System" shows while the device is light or dark. Missing or
      * of the wrong mode, they fall back to the original Light and Dark.

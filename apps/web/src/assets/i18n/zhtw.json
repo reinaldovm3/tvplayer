@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "從這裡開啟下一場觀影。",
+        "AMBIENT": "圖片配色",
+        "ON": "已啟用",
+        "OFF": "已停用",
+        "MY_LIST": "我的清單",
+        "LIBRARY_DESCRIPTION": "選擇來源以瀏覽其目錄。",
+        "M3U_NOTE": "M3U 清單保留現有導覽方式。"
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "多畫面",
         "ADD_STREAM": "新增串流",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "未命名的播放清單",
             "PLAYLIST_ACTIONS": "播放清單操作",
             "ADD_FIRST": "請從其他分頁新增您的第一個播放清單",
-            "WELCOME_TITLE": "歡迎使用 IPTVnator",
+            "WELCOME_TITLE": "歡迎使用 CINE SESSION PLAYER",
             "WELCOME_DESCRIPTION": "透過新增您的第一個播放清單開始串流之旅。連接您喜愛的 IPTV 服務，享受直播電視、電影和影集。",
             "FEATURE_M3U": "M3U/M3U8 檔案",
             "FEATURE_XTREAM": "Xtream Codes",

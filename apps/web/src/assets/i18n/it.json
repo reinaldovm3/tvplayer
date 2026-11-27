@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "La tua prossima visione inizia qui.",
+        "AMBIENT": "Colori delle immagini",
+        "ON": "Attivi",
+        "OFF": "Disattivi",
+        "MY_LIST": "La mia lista",
+        "LIBRARY_DESCRIPTION": "Scegli una fonte per esplorare il suo catalogo.",
+        "M3U_NOTE": "Le liste M3U mantengono la navigazione esistente."
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "Vista multipla",
         "ADD_STREAM": "Aggiungi flusso",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "Playlist senza titolo",
             "PLAYLIST_ACTIONS": "Azioni playlist",
             "ADD_FIRST": "Aggiungi la tua prima playlist dall'altra scheda",
-            "WELCOME_TITLE": "Benvenuto in IPTVnator",
+            "WELCOME_TITLE": "Benvenuto in CINE SESSION PLAYER",
             "WELCOME_DESCRIPTION": "Inizia il tuo viaggio nello streaming aggiungendo la tua prima playlist. Connettiti al tuo servizio IPTV preferito e goditi TV in diretta, film e serie.",
             "FEATURE_M3U": "File M3U/M3U8",
             "FEATURE_XTREAM": "Codici Xtream",

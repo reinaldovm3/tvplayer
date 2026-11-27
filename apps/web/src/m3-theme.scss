@@ -136,6 +136,12 @@ html {
         @include mat.system-level-colors($dark-theme);
 
         @include palettes.dark;
+
+        // Obsidian Adaptive: neutral chrome; artwork only tints the Home hero.
+        --mat-sys-surface: #080808;
+        --mat-sys-surface-container-low: #171717;
+        --mat-sys-surface-container: #171717;
+        --mat-sys-on-surface: #f5f5f5;
     }
 }
 

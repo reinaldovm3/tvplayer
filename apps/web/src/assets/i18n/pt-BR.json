@@ -1,4 +1,13 @@
 {
+    "CINE": {
+        "HOME_TITLE": "Sua próxima sessão começa aqui.",
+        "AMBIENT": "Cores da arte",
+        "ON": "Ativadas",
+        "OFF": "Desativadas",
+        "MY_LIST": "Minha lista",
+        "LIBRARY_DESCRIPTION": "Escolha uma fonte para explorar seu catálogo.",
+        "M3U_NOTE": "Listas M3U mantêm sua navegação original."
+    },
     "TWO_STREAMS": {
         "MULTIVIEW": "Visualização múltipla",
         "ADD_STREAM": "Adicionar transmissão",
@@ -109,7 +118,7 @@
             "UNTITLED_PLAYLIST": "Lista de reprodução sem título",
             "PLAYLIST_ACTIONS": "Ações da lista de reprodução",
             "ADD_FIRST": "Por favor, adicione sua primeira lista de reprodução",
-            "WELCOME_TITLE": "Bem-vindo ao IPTVnator",
+            "WELCOME_TITLE": "Bem-vindo ao CINE SESSION PLAYER",
             "WELCOME_DESCRIPTION": "Adicione sua primeira lista de reprodução para começar. Conecte-se ao seu serviço de IPTV e assista a TV ao vivo, filmes e séries.",
             "FEATURE_M3U": "Arquivos M3U/M3U8",
             "FEATURE_XTREAM": "Xtream Codes",
@@ -2083,7 +2092,7 @@
             "SEASON_EPISODE_BADGE": "T{{season}}·E{{episode}}",
             "NOT_YET_SYNCED": "Ainda não sincronizado",
             "RECENTLY_WATCHED_LIVE_TV": "TV ao vivo assistida recentemente",
-            "FAVORITE_MOVIES_AND_SERIES": "Filmes e séries favoritos",
+            "FAVORITE_MOVIES_AND_SERIES": "Minha lista",
             "SOURCE_EXPIRES_IN_DAYS": "Expira em {{days}} d",
             "SOURCE_EXPIRED": "Expirada",
             "HERO_LABEL": "Em destaque",
@@ -2101,7 +2110,7 @@
             "HERO_PLAY": "Reproduzir apresentação"
         },
         "SHELL": {
-            "RAIL_DASHBOARD": "Painel",
+            "RAIL_DASHBOARD": "Início",
             "RAIL_SOURCES": "Fontes",
             "RAIL_GLOBAL_FAVORITES": "Favoritos",
             "RAIL_GLOBAL_RECENT": "Visualizados recentemente",

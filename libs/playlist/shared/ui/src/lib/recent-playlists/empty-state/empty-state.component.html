@@ -13,9 +13,7 @@
         "
         [description]="
             type() === 'welcome-dashboard'
-                ? ('HOME.PLAYLISTS.DASHBOARD_WELCOME_TAGLINE' | translate) +
-                  ' ' +
-                  ('HOME.PLAYLISTS.DASHBOARD_WELCOME_DESCRIPTION' | translate)
+                ? ('HOME.PLAYLISTS.DASHBOARD_WELCOME_DESCRIPTION' | translate)
                 : ('HOME.PLAYLISTS.SOURCES_WELCOME_BODY' | translate)
         "
         [headingLevel]="2"
@@ -23,9 +21,14 @@
         actionIcon="add"
         (action)="onAddPlaylist()"
     >
-        <span appStateIcon class="welcome__cine-mark" aria-hidden="true"
-            >CS</span
-        >
+        <img
+            appStateIcon
+            class="welcome__cine-mark"
+            src="assets/brand/cinesession-symbol.svg"
+            width="64"
+            height="64"
+            alt=""
+        />
 
         @if (type() === 'welcome-dashboard') {
             <ul class="welcome__links" role="list">

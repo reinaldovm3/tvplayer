@@ -85,6 +85,34 @@ describe('WorkspaceShellHeaderComponent', () => {
         expect(emitted).toEqual(['matrix']);
     });
 
+    it('omits the redundant global search label but retains a dismissible category scope', () => {
+        fixture.componentRef.setInput(
+            'searchScopeLabel',
+            'WORKSPACE.SHELL.RAIL_SEARCH'
+        );
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector('.search-chip--scope')
+        ).toBeNull();
+        expect(
+            fixture.nativeElement.querySelector('input[type="search"]')
+        ).not.toBeNull();
+        expect(
+            fixture.nativeElement.querySelector('.command-trigger')
+        ).not.toBeNull();
+        // A real category may have exactly the translated global-search name.
+        fixture.componentRef.setInput(
+            'searchScopeLabel',
+            'WORKSPACE.SHELL.RAIL_SEARCH'
+        );
+        fixture.componentRef.setInput('canClearCategoryScope', true);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector('.search-chip--dismissible')
+                ?.textContent
+        ).toContain('WORKSPACE.SHELL.RAIL_SEARCH');
+    });
+
     describe('search Enter', () => {
         const pressEnter = (init: KeyboardEventInit = {}) => {
             const submitted: string[] = [];

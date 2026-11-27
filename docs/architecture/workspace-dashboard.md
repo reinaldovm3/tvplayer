@@ -7,6 +7,21 @@ Related:
 
 - [Workspace Shell](./workspace-shell.md)
 
+The Cine Session Mission 02B refinement keeps these data and rail contracts.
+Its compact masthead, original SVG branding, local display/body fonts and
+selective primary-action Candy borders are documented in
+[the fork design decisions](../cine-session/DESIGN.md). The library entry
+routes render compact source links to the same provider destinations rather
+than poster-shaped source cards. No catalogue recommendation or deduplication
+logic is added.
+
+Mission 02C gives the Home masthead its natural block height before the hero.
+The hero no longer cancels the page's top gutter with a negative margin: that
+older full-bleed rule overlapped the later masthead. Its horizontal bleed and
+lower artwork tail remain. A filled synthetic Xtream catalogue/favourite E2E
+checks geometric separation, visible text and the ambient control at desktop,
+compact and phone widths, rather than relying on an empty dashboard.
+
 ## Summary
 
 - The dashboard is the default `/workspace` landing page.

@@ -14,11 +14,17 @@
 // The stack is declared once on html; every Material typography token and the
 // typography hierarchy read it through the variable. Inlined, the 103-char
 // stack was copied into ~90 declarations (about 7 KB of the initial CSS).
-$app-font-stack-value: "'Inter Variable', Inter, system-ui, sans-serif";
+$app-font-stack-value: "Figtree, 'Inter Variable', Inter, system-ui, sans-serif";
 $app-font-stack: var(--app-font-family);
 
 html {
     --app-font-family: #{$app-font-stack-value};
+    --app-font-display: var(--app-font-family);
+    // Permanent brand tokens never depend on catalogue artwork.
+    --app-brand-velvet: #b84e53;
+    --app-brand-rose: #ee9d9c;
+    --app-brand-champagne: #f6d8bb;
+    --app-brand-candy: linear-gradient(115deg, #b84e53, #ee9d9c 48%, #f6d8bb);
 }
 
 $my-typography: mat.m2-define-typography-config(

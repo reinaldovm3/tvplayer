@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ServerStorageStatusService } from '@iptvnator/services';
 import { WorkspaceShellRailComponent } from './workspace-shell-rail.component';
+import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.component';
 
 @Component({
     selector: 'app-workspace-shell-rail-links',
@@ -54,6 +55,7 @@ describe('WorkspaceShellRailComponent', () => {
                         MockWorkspaceShellRailLinksComponent,
                         RouterLink,
                         TranslatePipe,
+                        WorkspaceNavigationIconComponent,
                     ],
                 },
             })
@@ -86,10 +88,19 @@ describe('WorkspaceShellRailComponent', () => {
         ).not.toBeNull();
     });
 
-    it('has no brand mark duplicating the first workspace link', () => {
+    it('uses the original SVG brand in one accessible workspace link', () => {
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.querySelector('img')).toBeNull();
+        expect(
+            fixture.nativeElement
+                .querySelector('.cine-brand__mark')
+                .getAttribute('src')
+        ).toBe('assets/brand/cinesession-symbol-small.svg');
+        expect(
+            fixture.nativeElement
+                .querySelector('.cine-brand__wordmark')
+                .getAttribute('src')
+        ).toBe('assets/brand/cinesession-wordmark.svg');
         expect(
             fixture.nativeElement.querySelector('.app-rail')?.firstElementChild
                 ?.tagName
@@ -99,6 +110,42 @@ describe('WorkspaceShellRailComponent', () => {
                 .querySelector('.cine-brand')
                 ?.getAttribute('aria-label')
         ).toBe('CINE SESSION PLAYER');
+    });
+
+    it('groups existing destinations without changing their order or routes and labels Settings', () => {
+        const paths = [
+            'dashboard',
+            'library/live',
+            'library/movie',
+            'library/series',
+            'global-favorites',
+            'sources',
+            'search',
+            'global-recent',
+        ];
+        const links = paths.map((path) => ({
+            path: [`/workspace/${path}`],
+            icon: 'tv',
+            tooltip: path,
+        }));
+        fixture.componentRef.setInput('workspaceLinks', links);
+        fixture.detectChanges();
+        expect(fixture.componentInstance.entertainmentLinks()).toEqual(
+            links.slice(0, 5)
+        );
+        expect(fixture.componentInstance.toolLinks()).toEqual(links.slice(5));
+        expect(
+            fixture.nativeElement.querySelectorAll('.rail-section-divider')
+        ).toHaveLength(2);
+        expect(
+            fixture.nativeElement.querySelector('.rail-shortcut__label')
+                .textContent
+        ).toContain('WORKSPACE.SHELL.RAIL_SETTINGS');
+        expect(
+            fixture.nativeElement
+                .querySelector('.rail-footer svg')
+                .getAttribute('stroke-width')
+        ).toBe('1.6');
     });
 
     describe('server status', () => {

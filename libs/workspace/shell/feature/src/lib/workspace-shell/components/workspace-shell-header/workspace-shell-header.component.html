@@ -72,7 +72,12 @@
     @if (showSearchField()) {
         <label class="search-field" for="workspace-shell-search-input">
             <mat-icon>search</mat-icon>
-            @if (searchScopeLabel()) {
+            @if (
+                searchScopeLabel() &&
+                (canClearCategoryScope() ||
+                    searchScopeLabel() !==
+                        ('WORKSPACE.SHELL.RAIL_SEARCH' | translate))
+            ) {
                 @if (canClearCategoryScope()) {
                     <button
                         type="button"
@@ -234,8 +239,12 @@
                     mat-icon-button
                     data-test-id="header-add-source"
                     (click)="onAddPlaylistRequested()"
-                    [matTooltip]="'WORKSPACE.SHELL.ADD_PLAYLIST_ALL' | translate"
-                    [attr.aria-label]="'WORKSPACE.SHELL.ADD_PLAYLIST' | translate"
+                    [matTooltip]="
+                        'WORKSPACE.SHELL.ADD_PLAYLIST_ALL' | translate
+                    "
+                    [attr.aria-label]="
+                        'WORKSPACE.SHELL.ADD_PLAYLIST' | translate
+                    "
                 >
                     <mat-icon>add</mat-icon>
                 </button>
@@ -304,7 +313,9 @@
                     data-test-id="header-overflow-menu"
                     [matMenuTriggerFor]="overflowMenu"
                     [matTooltip]="'WORKSPACE.SHELL.MORE_ACTIONS' | translate"
-                    [attr.aria-label]="'WORKSPACE.SHELL.MORE_ACTIONS' | translate"
+                    [attr.aria-label]="
+                        'WORKSPACE.SHELL.MORE_ACTIONS' | translate
+                    "
                 >
                     <mat-icon>more_vert</mat-icon>
                 </button>

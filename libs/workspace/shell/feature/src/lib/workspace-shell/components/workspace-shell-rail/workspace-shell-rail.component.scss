@@ -47,36 +47,32 @@
     height: 58px;
     flex-shrink: 0;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 9px;
     padding: 0 6px;
     box-sizing: border-box;
-    margin-bottom: 22px;
+    margin-bottom: 12px;
     color: var(--app-on-surface);
     app-region: no-drag;
 }
 .cine-brand__mark {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
-    border: 1px solid var(--app-muted-color);
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: -0.08em;
 }
 .cine-brand__name {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    small {
-        display: block;
-        margin-top: 4px;
-        font-size: 9px;
-        font-weight: 400;
-        letter-spacing: 0.3em;
-        color: var(--app-muted-color);
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.cine-brand__wordmark {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+:host-context(.light-theme) {
+    .app-rail a.cine-brand {
+        // Preserve the original cream and two velvet i's in every preset.
+        background: #080808;
     }
 }
 @media (max-width: 1000px) {
@@ -210,19 +206,39 @@
 
 .rail-footer {
     margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
 
     .rail-shortcut {
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        gap: 0;
-        border-radius: 14px;
+        width: 100%;
+        height: 42px;
+        min-height: 42px;
+        padding: 0 14px;
+        box-sizing: border-box;
+        gap: 12px;
+        border-radius: var(--app-radius-md);
         position: relative;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         color: var(--app-body-color);
         app-region: no-drag;
+        font-size: 13px;
+        font-weight: 500;
+        &.is-active {
+            background: var(
+                --app-rail-selected-bg,
+                var(--app-selection-surface)
+            );
+            color: var(--app-rail-selected-fg, var(--app-selection-text-color));
+            box-shadow: none;
+            transform: none;
+        }
+        &:focus-visible {
+            outline: 2px solid var(--app-focus-ring);
+            outline-offset: -2px;
+        }
 
         mat-icon {
             font-size: 20px;
@@ -234,6 +250,32 @@
             background: var(--app-hover-overlay);
             color: var(--app-on-surface);
         }
+    }
+}
+
+.rail-section-divider {
+    flex-shrink: 0;
+    width: calc(100% - 28px);
+    height: 1px;
+    margin: 6px 14px;
+    background: var(--app-rail-separator, var(--app-rail-border));
+}
+.rail-tools {
+    --rail-link-color: var(--app-muted-color);
+}
+@media (max-width: 1000px) {
+    .rail-shortcut__label {
+        display: none;
+    }
+    .rail-footer .rail-shortcut {
+        width: 44px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+    }
+    .rail-section-divider {
+        width: 28px;
+        margin-inline: 0;
     }
 }
 
@@ -300,6 +342,8 @@
     .rail-footer {
         margin-top: 0;
         margin-left: auto;
+        width: auto;
+        flex-direction: row;
         flex: 0 0 auto;
         position: sticky;
         right: 0;
@@ -309,6 +353,11 @@
             transparent,
             var(--app-rail-bg, var(--mat-sys-surface-container-low)) 25%
         );
+    }
+    .rail-section-divider {
+        width: 1px;
+        height: 24px;
+        margin: 0 6px;
     }
 }
 

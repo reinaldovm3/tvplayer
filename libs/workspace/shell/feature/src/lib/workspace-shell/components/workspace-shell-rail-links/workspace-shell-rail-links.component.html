@@ -12,7 +12,11 @@
             [class.active]="activeClass() === 'active' && isActive(link)"
             [class.is-active]="activeClass() === 'is-active' && isActive(link)"
         >
-            <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+            @if (showLabels()) {
+                <app-workspace-navigation-icon [name]="resolveIcon(link)" />
+            } @else {
+                <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+            }
             @if (showLabels()) {
                 <span class="rail-link-label">{{ link.tooltip }}</span>
             }

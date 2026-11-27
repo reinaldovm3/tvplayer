@@ -12,10 +12,24 @@
     gap: 12px;
     font-size: 13px;
     font-weight: 500;
-    min-height: 44px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: var(--app-radius-md);
     mat-icon {
         flex-shrink: 0;
     }
+}
+
+.rail-links--labeled .portal-rail-link:is(.active, .is-active) {
+    background: var(--app-rail-selected-bg, var(--app-selection-surface));
+    color: var(--app-rail-selected-fg, var(--app-selection-text-color));
+    box-shadow: none;
+    transform: none;
+}
+
+.rail-links--labeled .portal-rail-link:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: -2px;
 }
 .rail-link-label {
     min-width: 0;

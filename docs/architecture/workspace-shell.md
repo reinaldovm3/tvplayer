@@ -5,8 +5,19 @@
 Mission 02 adapts the existing shell rather than creating another application.
 The fork's primary rail shows labels above 1000 px and uses the existing icon
 strip at narrower widths. Provider context links retain their original compact
-form. The CS wordmark is a no-drag link; native controls and traffic-light
+form. Mission 02B replaces the temporary CS monogram with the original Cine
+Session SVG symbol and wordmark in one horizontal no-drag link. Narrow rails
+show the compact symbol; a dark backing preserves the original logo colors in
+the light preset. Native controls and traffic-light
 clearance retain their existing ownership.
+
+Mission 02C groups the existing rail destinations into entertainment, tools
+and the Settings footer, separated visually without group headings. Desktop
+Settings has the same icon/text alignment and 42 px row as the primary links;
+compact widths keep icons. The dark selection is a flat velvet surface with
+rosé ink, while focus retains its own visible outline. Native line SVGs keep
+the existing icon meanings without another dependency; provider context icons
+remain unchanged. Global Search keeps its existing runtime availability.
 
 The primary library entries use `/workspace/library/live`,
 `/workspace/library/movie` and `/workspace/library/series`. They select a source
@@ -149,8 +160,8 @@ The shell is intentionally split into four persistent regions:
        [server storage mode](pwa-self-hosted.md#server-storage-mode) a server
        status shortcut sits above it: its dot shows online, offline or
        sign-in needed, and it opens Settings → Server.
-    4. No brand mark: it only repeated the first workspace link (Dashboard,
-       or Sources when the dashboard is off).
+    4. Cine Session's authorized fork exception adds the original SVG brand
+       link above navigation; see the fork navigation contract above.
 2. Top header:
     1. Leading Back slot: the current page's registered Back, else browser
        history while an in-app previous page exists, else nothing. The mouse

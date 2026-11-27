@@ -37,7 +37,7 @@
 @mixin standard-panel-title($font-size: var(--app-text-lg)) {
     margin: 0;
     font-size: $font-size;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -47,7 +47,7 @@
 
 @mixin standard-panel-subtitle(
     $font-size: var(--app-text-xs),
-    $font-weight: 500,
+    $font-weight: 400,
     $padding: var(--app-space-0-5) var(--app-space-2),
     $color: var(--app-body-color, var(--mat-sys-on-surface-variant)),
     $background: var(--mat-sys-surface-container)

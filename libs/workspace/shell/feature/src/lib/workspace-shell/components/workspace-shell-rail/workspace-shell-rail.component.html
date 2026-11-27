@@ -4,13 +4,35 @@
         routerLink="/workspace"
         aria-label="CINE SESSION PLAYER"
     >
-        <span class="cine-brand__mark" aria-hidden="true">CS</span>
-        <span class="cine-brand__name">CINE SESSION<small>PLAYER</small></span>
+        <img
+            class="cine-brand__mark"
+            src="assets/brand/cinesession-symbol-small.svg"
+            width="28"
+            height="28"
+            alt=""
+        />
+        <span class="cine-brand__name">
+            <img
+                class="cine-brand__wordmark"
+                src="assets/brand/cinesession-wordmark.svg"
+                width="129"
+                height="22"
+                alt=""
+            />
+        </span>
     </a>
     <app-workspace-shell-rail-links
-        [links]="workspaceLinks()"
+        [links]="entertainmentLinks()"
         [showLabels]="true"
     />
+    @if (toolLinks().length) {
+        <div class="rail-section-divider" role="separator"></div>
+        <app-workspace-shell-rail-links
+            class="rail-tools"
+            [links]="toolLinks()"
+            [showLabels]="true"
+        />
+    }
 
     @if (primaryContextLinks().length > 0) {
         <div class="rail-context-region" [class]="railProviderClass()">
@@ -32,6 +54,7 @@
     }
 
     <div class="rail-footer">
+        <div class="rail-section-divider" role="separator"></div>
         @if (serverState() !== 'inactive') {
             <a
                 class="rail-shortcut nav-item rail-server"
@@ -54,7 +77,10 @@
             [matTooltipPosition]="'right'"
             [attr.aria-label]="'WORKSPACE.SHELL.OPEN_SETTINGS' | translate"
         >
-            <mat-icon aria-hidden="true">settings</mat-icon>
+            <app-workspace-navigation-icon name="settings" />
+            <span class="rail-shortcut__label">{{
+                'WORKSPACE.SHELL.RAIL_SETTINGS' | translate
+            }}</span>
         </a>
     </div>
 </aside>

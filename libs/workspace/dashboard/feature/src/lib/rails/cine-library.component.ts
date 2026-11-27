@@ -4,7 +4,8 @@ import {
     computed,
     inject,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
@@ -19,10 +20,7 @@ import {
     type PlaylistMeta,
 } from '@iptvnator/shared/interfaces';
 import { StateViewComponent } from '@iptvnator/ui/state';
-import {
-    DashboardRailComponent,
-    type DashboardRailCard,
-} from './dashboard-rail.component';
+import type { DashboardRailCard } from './dashboard-rail.component';
 
 export type CineLibraryKind = 'live' | 'movie' | 'series';
 
@@ -55,20 +53,32 @@ export function cineLibraryPath(
 
 @Component({
     selector: 'lib-cine-library',
-    imports: [TranslatePipe, DashboardRailComponent, StateViewComponent],
+    imports: [TranslatePipe, RouterLink, MatIcon, StateViewComponent],
     template: `
         <section class="cine-library" data-test-id="cine-library">
             <p class="cine-library__eyebrow">CINE SESSION PLAYER</p>
             <h1>{{ headingKey | translate }}</h1>
             @if (cards().length) {
                 <p>{{ 'CINE.LIBRARY_DESCRIPTION' | translate }}</p>
-                <lib-dashboard-rail
-                    [label]="'WORKSPACE.SHELL.RAIL_SOURCES' | translate"
-                    [items]="cards()"
-                    [totalCount]="cards().length"
-                    aspectRatio="16 / 9"
-                    testId="cine-library-sources"
-                />
+                <nav
+                    class="cine-library__sources"
+                    data-test-id="cine-library-sources"
+                    [attr.aria-label]="
+                        'WORKSPACE.SHELL.RAIL_SOURCES' | translate
+                    "
+                >
+                    @for (card of cards(); track card.id) {
+                        <a [routerLink]="card.link">
+                            <mat-icon aria-hidden="true">{{
+                                card.icon
+                            }}</mat-icon>
+                            <span>{{ card.title }}</span>
+                            <mat-icon aria-hidden="true"
+                                >chevron_right</mat-icon
+                            >
+                        </a>
+                    }
+                </nav>
                 <p class="cine-library__note">
                     {{ 'CINE.M3U_NOTE' | translate }}
                 </p>

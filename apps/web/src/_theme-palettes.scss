@@ -9,17 +9,20 @@
     --app-widget-bg: #ffffff;
     --app-heading-color: #1a1d23;
     --app-muted-color: #535d6d;
-    --app-selection-color: #2f7bff;
+    --app-selection-color: #993b44;
 
     @if not $preview {
         // ── Light theme design tokens ─────────────────────────────────────────
         --app-header-bg: #eef0f3;
         --app-rail-border: transparent;
+        --app-rail-selected-bg: #eddfe0;
+        --app-rail-selected-fg: #843039;
+        --app-rail-separator: #d3c9ca;
         --app-on-surface: #1d1b1e;
         --app-hover-overlay: rgba(0, 0, 0, 0.06);
         --app-search-bg: rgba(255, 255, 255, 0.7);
         --app-search-border: rgba(0, 0, 0, 0.1);
-        --app-selection-text-color: #164fa3;
+        --app-selection-text-color: #843039;
         --app-selection-on-color: #eef4ff;
         --app-selection-surface: color-mix(
             in srgb,
@@ -45,10 +48,9 @@
         // Over video the player's fixed `--pc-progress` applies instead.
         --app-progress-color: var(--app-selection-color);
         // Keyboard focus ring (`libs/ui/styles/_focus-ring.scss`), drawn 2px
-        // outside the focused element. A deeper blue than the selection colour:
-        // at least 3.6:1 on every light surface and selection tint, where
-        // #2f7bff falls to 2.6:1 on the stronger tint.
-        --app-focus-ring: #1d63e0;
+        // outside the focused element. Deep velvet keeps the light preset's
+        // focus visible on neutral surfaces and tinted selections.
+        --app-focus-ring: #993b44;
 
         // Status hues (`--app-status-*`, libs/ui/styles/_scales.scss).
         @include scales.status-light;
@@ -127,9 +129,9 @@
     --app-rail-bg: #080808;
     --app-content-bg: #080808;
     --app-widget-bg: #171717;
-    --app-heading-color: #f5f5f5;
+    --app-heading-color: #ece8df;
     --app-muted-color: #ababab;
-    --app-selection-color: #78adff;
+    --app-selection-color: #ee9d9c;
 
     @if not $preview {
         // ── Dark graphite theme ────────────────────────────────────────────
@@ -138,11 +140,14 @@
         // App shell & navigation
         --app-header-bg: #080808;
         --app-rail-border: transparent;
-        --app-on-surface: #f5f5f5;
+        --app-rail-selected-bg: #322324;
+        --app-rail-selected-fg: #ee9d9c;
+        --app-rail-separator: #282424;
+        --app-on-surface: #ece8df;
         --app-hover-overlay: rgba(255, 255, 255, 0.08);
         --app-search-bg: rgba(255, 255, 255, 0.05);
         --app-search-border: rgba(255, 255, 255, 0.09);
-        --app-selection-text-color: #a9caff;
+        --app-selection-text-color: #f6c7bd;
         --app-selection-on-color: #071225;
         --app-selection-surface: color-mix(
             in srgb,
@@ -169,7 +174,7 @@
         --app-progress-color: var(--app-selection-color);
         // Keyboard focus ring: at least 4.1:1 on every dark surface and
         // selection tint.
-        --app-focus-ring: #8cbaff;
+        --app-focus-ring: #ee9d9c;
 
         // Status hues (`--app-status-*`, libs/ui/styles/_scales.scss).
         @include scales.status-dark;

@@ -18,6 +18,7 @@ import {
     ServerStorageStatusService,
 } from '@iptvnator/services';
 import { WorkspaceShellRailLinksComponent } from '../workspace-shell-rail-links/workspace-shell-rail-links.component';
+import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.component';
 
 @Component({
     selector: 'app-workspace-shell-rail',
@@ -27,6 +28,7 @@ import { WorkspaceShellRailLinksComponent } from '../workspace-shell-rail-links/
         RouterLink,
         TranslatePipe,
         WorkspaceShellRailLinksComponent,
+        WorkspaceNavigationIconComponent,
     ],
     templateUrl: './workspace-shell-rail.component.html',
     styleUrl: './workspace-shell-rail.component.scss',
@@ -42,6 +44,12 @@ export class WorkspaceShellRailComponent {
     >(null);
     readonly railProviderClass = input('rail-context-region');
     readonly isSettingsRoute = input(false);
+    readonly entertainmentLinks = computed(() =>
+        this.workspaceLinks().filter((link) => !isToolLink(link))
+    );
+    readonly toolLinks = computed(() =>
+        this.workspaceLinks().filter(isToolLink)
+    );
 
     /** Self-hosted server storage: hidden while `inactive`. */
     readonly serverState = inject(ServerStorageStatusService).state;
@@ -49,6 +57,14 @@ export class WorkspaceShellRailComponent {
     readonly serverLabelKey = computed(
         () => SERVER_LABEL_KEYS[this.serverState()]
     );
+}
+
+function isToolLink(link: PortalRailLink): boolean {
+    return [
+        '/workspace/sources',
+        '/workspace/search',
+        '/workspace/global-recent',
+    ].includes(link.path.join('/'));
 }
 
 const SERVER_ICONS: Record<ServerConnectionState, string> = {

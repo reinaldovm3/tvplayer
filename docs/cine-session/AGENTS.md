@@ -7,7 +7,11 @@ projeto: [PROJECT](PROJECT.md), [ARCHITECTURE](ARCHITECTURE.md),
 O [relatório Foundation](FOUNDATION-REPORT.md) registra evidências e pendências;
 não amplia o escopo autorizado. A Missão 02 autoriza a primeira interface
 Obsidian Adaptive sobre a base aprovada. O checkpoint 02A foi validado pelo
-Product Owner, com commit/push autorizados somente em cine-session/development.
+Product Owner. Os resultados visuais de 02B e 02C também foram aprovados
+definitivamente, com consolidação/publicação autorizadas somente em
+cine-session/development. A exceção deste checkpoint preserva as pendências
+documentadas no [relatório da 02C](MISSION-02C-REPORT.md); não altera validadores
+ou critérios futuros. Aguardar autorização antes da Missão 03.
 Não há autorização para instalador, MPV, merge, force push, release ou ampliação
 funcional. O isolamento da Missão 01 permanece obrigatório; investigar a origem
 indeterminada dos dados preexistentes antes do primeiro instalador, conforme o

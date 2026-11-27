@@ -16,11 +16,7 @@ import { SettingsStore } from '@iptvnator/services';
     template: `
         <header class="cine-home-header">
             <div>
-                <p class="cine-home-header__eyebrow">CINE SESSION PLAYER</p>
                 <h1>{{ 'CINE.HOME_TITLE' | translate }}</h1>
-                <p>
-                    {{ 'HOME.PLAYLISTS.DASHBOARD_WELCOME_TAGLINE' | translate }}
-                </p>
             </div>
             <button
                 mat-button

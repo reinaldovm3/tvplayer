@@ -8,18 +8,51 @@
     padding: 40px 28px;
     color: var(--app-on-surface);
     h1 {
-        font-size: clamp(28px, 4vw, 44px);
-        font-weight: 600;
-        letter-spacing: -0.04em;
+        font-family: var(--app-font-display);
+        font-size: var(--app-text-display-sm);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
         margin: 12px 0;
     }
     p {
         color: var(--app-muted-color);
         line-height: 1.7;
     }
-    lib-dashboard-rail {
-        display: block;
-        margin-top: 40px;
+    &__sources {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: var(--app-space-3);
+        margin-top: var(--app-space-6);
+        a {
+            display: flex;
+            align-items: center;
+            gap: var(--app-space-3);
+            min-height: 56px;
+            padding: var(--app-space-3) var(--app-space-4);
+            border: 1px solid var(--app-widget-border);
+            border-radius: var(--app-radius-lg);
+            background: var(--app-widget-bg);
+            color: var(--app-heading-color);
+            text-decoration: none;
+            app-region: no-drag;
+            &:hover {
+                background: var(--app-card-hover-bg);
+            }
+            &:focus-visible {
+                outline: 2px solid var(--app-focus-ring);
+                outline-offset: 3px;
+            }
+            span {
+                flex: 1;
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            mat-icon {
+                flex-shrink: 0;
+                color: var(--app-selection-text-color);
+            }
+        }
     }
     .cine-library__eyebrow {
         font-size: 11px;

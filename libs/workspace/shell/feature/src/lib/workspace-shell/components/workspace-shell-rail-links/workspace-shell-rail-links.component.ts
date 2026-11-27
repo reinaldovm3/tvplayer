@@ -16,10 +16,17 @@ import {
     PortalRailLink,
     PortalRailSection,
 } from '@iptvnator/portal/shared/util';
+import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.component';
 
 @Component({
     selector: 'app-workspace-shell-rail-links',
-    imports: [MatIcon, MatTooltip, RouterLink, RouterLinkActive],
+    imports: [
+        MatIcon,
+        MatTooltip,
+        RouterLink,
+        RouterLinkActive,
+        WorkspaceNavigationIconComponent,
+    ],
     templateUrl: './workspace-shell-rail-links.component.html',
     styleUrl: './workspace-shell-rail-links.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

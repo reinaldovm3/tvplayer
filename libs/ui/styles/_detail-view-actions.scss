@@ -321,10 +321,13 @@
     gap: var(--app-space-2-5);
     box-sizing: border-box;
     padding: 0 var(--app-space-5) 0 var(--app-space-4);
-    border: 0;
-    border-radius: var(--app-radius-lg);
-    background: var(--app-cta-bg, #f2f4f8);
-    color: var(--app-cta-fg, #0a0e14);
+    border: 2px solid transparent;
+    border-radius: var(--app-radius-full, 999px);
+    // Opaque text-safe base; Candy is reserved for the primary action's rim.
+    background:
+        linear-gradient(var(--app-widget-bg), var(--app-widget-bg)) padding-box,
+        var(--app-brand-candy) border-box;
+    color: var(--app-heading-color);
     font-family: inherit;
     font-size: var(--app-text-md);
     font-weight: 600;
@@ -337,7 +340,10 @@
         transform 0.15s ease;
 
     &:hover:not(:disabled) {
-        background: var(--app-cta-hover-bg, #fff);
+        background:
+            linear-gradient(var(--app-card-hover-bg), var(--app-card-hover-bg))
+                padding-box,
+            var(--app-brand-candy) border-box;
     }
 
     &:active:not(:disabled) {
@@ -363,7 +369,11 @@
 }
 
 @mixin ghost-action-surface {
-    background: color-mix(in srgb, var(--app-on-surface, #e6e1e5) 12%, transparent);
+    background: color-mix(
+        in srgb,
+        var(--app-on-surface, #e6e1e5) 12%,
+        transparent
+    );
     color: var(--app-heading-color, #d8dce8);
     border: 1px solid
         color-mix(in srgb, var(--app-on-surface, #e6e1e5) 14%, transparent);

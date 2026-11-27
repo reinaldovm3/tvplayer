@@ -22,7 +22,7 @@
     color: var(--app-heading-color, #d8dce8);
     font-family: inherit;
     font-size: var(--app-text-xs);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -31,14 +31,14 @@
 
 :host(.meta-chip--rating) {
     color: var(--app-rating-color, #ffcf5c);
-    font-weight: 600;
+    font-weight: 400;
 }
 
 // Production status is a state, not a fact about the title: the soft
 // selection tint sets it apart from the plain facts beside it.
 :host(.meta-chip--status) {
     --meta-chip-tint: var(--app-selection-surface, rgba(152, 184, 255, 0.16));
-    color: var(--app-selection-color, #98b8ff);
+    color: var(--app-selection-text-color, #98b8ff);
 }
 
 // Facets inside one chip ("Thriller · Drama"): each genre stays a button.

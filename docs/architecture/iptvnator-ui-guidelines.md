@@ -1919,10 +1919,13 @@ whose list shows the toggle again, takes the toggle's slot.
 
 ## Typography
 
-The app stack is `'Inter Variable', Inter, system-ui, sans-serif`
+The Cine Session fork stack is `Figtree, 'Inter Variable', Inter, system-ui, sans-serif`
 (`$app-font-stack` in `apps/web/src/m3-theme.scss`, read everywhere through
-`--app-font-family`). Inter Variable covers Latin, Cyrillic and Greek, so a
-channel name that mixes scripts renders in one face. `apps/web/src/styles.scss`
+`--app-font-family`). Mission 02C uses the original local Figtree Latin faces
+at 400/500/600/700/800 and keeps `--app-font-display` as an alias of the app
+family. Big Shoulders Display is no longer loaded. SIL OFL notices accompany the files in
+`apps/web/src/assets/fonts/cine-session/`; their Latin unicode ranges leave
+other scripts to the existing Inter fallback. `apps/web/src/styles.scss`
 bundles it from `@fontsource-variable/inter` (one weight axis, 100–900), and
 JetBrains Mono in 400 and 500 (its heavier faces would exceed the
 initial-bytes ratchet). Font files never count toward initial bytes: the
@@ -1935,6 +1938,10 @@ browser fetches only the subsets the text on screen needs.
   a local fallback) a weight between faces snaps to a neighbour, and 600 or
   more with no face of at least 600 gets Chromium's synthetic bold. CI runs
   `pnpm run styles:font-weights:validate`, which rejects any other value.
+  The Product Owner explicitly requested a Figtree 800 Home hero for Mission
+  02C. Its existing reference face is bundled, but the upstream validator is
+  unchanged and still rejects that value; record the exception and failed check
+  explicitly. This does not authorize other off-scale weights or weaken Mono.
 - JetBrains Mono text stays at 500 or lighter, also where it is a fallback
   behind `ui-monospace` (only macOS resolves that). The check enforces this in
   any rule that sets the family, directly or through a variable, or inherits

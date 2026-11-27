@@ -5,6 +5,7 @@
 @use '../../../libs/ui/styles/scales';
 @use './settings-theme';
 @use './cover-size';
+@use './cine-fonts';
 
 // ─── Tailwind CSS ─────────────────────────────────────────────────────────────
 // Preflight is disabled in tailwind.config.js to avoid conflicts with
@@ -17,8 +18,8 @@
 @import 'material-design-icons-iconfont/dist/material-design-icons.css';
 
 // ─── Bundled Fonts ────────────────────────────────────────────────────────────
-// Inter Variable is the one UI face for Latin, Cyrillic and Greek, so a name
-// that mixes scripts (`Канал 24 HD`) renders in a single family. Its weight
+// Cine Session uses local Figtree for Latin; Inter remains the multilingual
+// fallback for Cyrillic, Greek and missing glyphs. Inter's weight
 // axis (100–900) covers the UI scale (400/500/600/700, enforced by
 // `pnpm run styles:font-weights:check`) without synthetic bold. Import the
 // package index: every subset's @font-face there carries its unicode-range,
@@ -44,7 +45,7 @@
     overflow-y: scroll !important;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--app-muted-color) 55%, transparent)
+    scrollbar-color: color-mix(in srgb, var(--app-muted-color) 35%, transparent)
         transparent;
 
     &::-webkit-scrollbar {
@@ -59,7 +60,7 @@
     &::-webkit-scrollbar-thumb {
         background-color: color-mix(
             in srgb,
-            var(--app-muted-color) 70%,
+            var(--app-muted-color) 35%,
             transparent
         );
         border-radius: 999px;

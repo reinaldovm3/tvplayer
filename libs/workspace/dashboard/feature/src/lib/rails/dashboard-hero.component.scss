@@ -66,12 +66,13 @@
     box-sizing: border-box;
     min-height: calc(clamp(320px, 42vh, 520px) + var(--hero-tail));
     padding-bottom: var(--hero-tail);
-    // Flush with the content area's top and sides; the rails page's own
-    // top padding and gutters are cancelled. The negative bottom margin
+    // Flush with the content area's sides; horizontal gutters are cancelled.
+    // The negative bottom margin
     // tucks the first rail into the fade (the gradient does the spacing)
     // and over the tail.
-    margin: calc(-1 * var(--dashboard-top-gutter, 24px))
-        calc(-1 * var(--hero-inset)) calc(-12px - var(--hero-tail));
+    // The masthead now precedes the rails. Keep its natural height clear;
+    // only the horizontal bleed and the lower artwork tail cancel gutters.
+    margin: 0 calc(-1 * var(--hero-inset)) calc(-12px - var(--hero-tail));
     overflow: hidden;
     isolation: isolate;
     color: var(--hero-heading);
@@ -311,10 +312,11 @@
 
 .hero__title {
     margin: 0;
-    font-size: clamp(28px, 3.4vw, 44px);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.5px;
+    font-family: var(--app-font-display);
+    font-size: var(--app-text-display-lg);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
     color: var(--hero-heading);
     overflow: hidden;
     display: -webkit-box;
@@ -356,6 +358,7 @@
 }
 
 .hero__description {
+    font-weight: 400;
     margin: 0;
     font-size: var(--app-text-md);
     line-height: 1.5;

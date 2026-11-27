@@ -254,7 +254,7 @@ describe('theme preset text palettes', () => {
         }
     });
 
-    it('preserves the existing four presets’ surface and selection colors', () => {
+    it('uses Cine Session selection colors and Obsidian surfaces while preserving the warm presets', () => {
         const contexts = themeContexts();
         expect(
             [
@@ -263,7 +263,7 @@ describe('theme preset text palettes', () => {
                 '--app-widget-bg',
                 '--app-selection-color',
             ].map((name) => hexToken(contexts['light'], name))
-        ).toEqual(['#eef0f3', '#f5f6f8', '#ffffff', '#2f7bff']);
+        ).toEqual(['#eef0f3', '#f5f6f8', '#ffffff', '#993b44']);
         expect(
             [
                 '--app-shell-bg',
@@ -271,7 +271,7 @@ describe('theme preset text palettes', () => {
                 '--app-widget-bg',
                 '--app-selection-color',
             ].map((name) => hexToken(contexts['dark'], name))
-        ).toEqual(['#0d0f12', '#161a22', '#1e2330', '#78adff']);
+        ).toEqual(['#080808', '#080808', '#171717', '#ee9d9c']);
         for (const [name, colors] of [
             ['cream', ['#e9e1d4', '#f3eee4', '#fcf8f0', '#8a5a3b']],
             ['mocha', ['#171310', '#251f1b', '#302823', '#d5ad89']],

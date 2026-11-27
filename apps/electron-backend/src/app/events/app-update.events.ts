@@ -9,7 +9,6 @@ import {
     ElectronBridgeAppUpdateReleaseNotesRequest,
     ElectronBridgeAppUpdateStatus,
 } from '@iptvnator/shared/interfaces';
-import { AppUpdateService } from '../services/app-update.service';
 
 export interface AppUpdateServiceContract {
     getStatus(): ElectronBridgeAppUpdateStatus;
@@ -23,7 +22,7 @@ export interface AppUpdateServiceContract {
 
 export default class AppUpdateEvents {
     static bootstrapAppUpdateEvents(
-        service: AppUpdateServiceContract | AppUpdateService
+        service: AppUpdateServiceContract
     ): Electron.IpcMain {
         ipcMain.handle(APP_UPDATE_GET_STATUS, () => service.getStatus());
         ipcMain.handle(APP_UPDATE_CHECK, () => service.checkForUpdates());

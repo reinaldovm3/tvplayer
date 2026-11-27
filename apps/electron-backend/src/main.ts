@@ -4,7 +4,6 @@ import './app/services/electron-profile-bootstrap';
 import { app, BrowserWindow, ipcMain } from 'electron';
 import App from './app/app';
 import PlaylistOpenEvents from './app/events/playlist-open.events';
-import SquirrelEvents from './app/events/squirrel.events';
 import {
     isPerformanceCaptureEnabled,
     isSqlStatementCountEnabled,
@@ -51,8 +50,6 @@ import {
     restoreHostedServer,
     stopHostedServerOnQuit,
 } from './app/services/hosted-server.service';
-
-app.setName('iptvnator');
 
 traceStartupPhase('compile-cache', () => readCompileCacheOutcome());
 // Before anything can open the shared database connection.
@@ -106,13 +103,6 @@ let deferredEvents: DeferredBootstrap<
 > | null = null;
 
 export default class Main {
-    static initialize() {
-        if (SquirrelEvents.handleEvents()) {
-            // squirrel event handled (except first run event) and app will exit in 1000ms, so don't do anything else
-            app.quit();
-        }
-    }
-
     static bootstrapApp() {
         traceStartupPhase('bootstrap-app');
         App.main(app, BrowserWindow);
@@ -228,9 +218,6 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
     playlistOpenRequests.enqueueAll(
         extractPlaylistOpenRequestsFromArgv(process.argv)
     );
-
-    // handle setup events as quickly as possible
-    Main.initialize();
 
     // A second instance sharing this userData directory cannot take the
     // Chromium storage lock, so its renderer silently loses every settings

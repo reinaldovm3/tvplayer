@@ -241,6 +241,7 @@ app.on('browser-window-created', (_event, window) => {
                 ...process.env,
                 ELECTRON_IS_DEV: '0',
                 IPTVNATOR_E2E_DATA_DIR: dataDir,
+                CINE_SESSION_TEST_DATA_DIR: dataDir,
                 NODE_ENV: 'test',
             },
             stdio: ['ignore', 'ignore', 'pipe'],

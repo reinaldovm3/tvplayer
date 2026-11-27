@@ -1,30 +1,9 @@
 {
-    "appId": "com.fourgray.iptvnator",
-    "productName": "IPTVnator",
+    "appId": "com.cinesession.player",
+    "productName": "Cine Session Player",
     "artifactName": "${name}-${version}-${os}-${arch}.${ext}",
-    "fileAssociations": [
-        {
-            "ext": "m3u",
-            "name": "M3U Playlist",
-            "description": "IPTV playlist",
-            "mimeType": "audio/x-mpegurl",
-            "role": "Viewer"
-        },
-        {
-            "ext": "m3u8",
-            "name": "M3U8 Playlist",
-            "description": "IPTV playlist",
-            "mimeType": "application/vnd.apple.mpegurl",
-            "role": "Viewer"
-        }
-    ],
-    "publish": [
-        {
-            "provider": "github",
-            "owner": "4gray",
-            "repo": "iptvnator"
-        }
-    ],
+    "fileAssociations": [],
+    "publish": null,
     "directories": {
         "buildResources": "dist/apps",
         "output": "dist/executables"
@@ -62,9 +41,9 @@
         "**/embedded-mpv-runtime.json"
     ],
     "extraMetadata": {
-        "name": "iptvnator",
-        "productName": "IPTVnator",
-        "desktopName": "iptvnator",
+        "name": "cine-session-player",
+        "productName": "Cine Session Player",
+        "desktopName": "cine-session-player",
         "main": "electron-backend/main.js"
     },
     "extraResources": ["dist/apps/electron-backend/workers"],
@@ -90,7 +69,7 @@
     },
     "linux": {
         "category": "Video",
-        "executableName": "iptvnator",
+        "executableName": "cine-session-player",
         "executableArgs": ["--ozone-platform=x11"],
         "target": [
             {
@@ -124,9 +103,8 @@
     "appImage": {
         "desktop": {
             "entry": {
-                "X-AppImage-Name": "IPTVnator",
-                "X-AppImage-Homepage": "https://github.com/4gray/iptvnator",
-                "X-AppImage-UpdateURL": "https://github.com/4gray/iptvnator"
+                "X-AppImage-Name": "Cine Session Player",
+                "X-AppImage-Homepage": "https://github.com/reinaldovm3/tvplayer"
             }
         }
     },
@@ -195,13 +173,30 @@
         "target": [
             {
                 "target": "nsis",
-                "arch": ["x64", "ia32"]
+                "arch": ["x64"]
             }
         ],
-        "artifactName": "${name}-${version}-windows-${arch}-setup.${ext}",
-        "icon": "apps/web/src/assets/icons/icon.png"
+        "artifactName": "CineSession-Setup.exe",
+        "icon": "apps/electron-backend/src/assets/cine-session.ico",
+        "executableName": "CineSessionPlayer"
     },
     "nsis": {
-        "artifactName": "${name}-${version}-windows-${arch}-setup.${ext}"
-    }
+        "artifactName": "CineSession-Setup.exe",
+        "shortcutName": "Cine Session Player",
+        "uninstallDisplayName": "Cine Session Player",
+        "perMachine": false,
+        "deleteAppDataOnUninstall": false
+    },
+    "protocols": [],
+    "copyright": "Copyright (c) 2019-2026 4gray; Cine Session Player contributors",
+    "extraFiles": [
+        {
+            "from": "LICENSE.md",
+            "to": "LICENSE-IPTVnator.md"
+        },
+        {
+            "from": "TRADEMARK.md",
+            "to": "TRADEMARK-IPTVnator.md"
+        }
+    ]
 }

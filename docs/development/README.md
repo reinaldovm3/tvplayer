@@ -29,31 +29,28 @@ This will open the Electron app in a separate window, while the Angular dev serv
 
 In the Cine Session fork, `serve:backend` uses the development launcher at
 `apps/electron-backend/serve-cine-session.cjs`. It requires the Node version in
-`.nvmrc` and fixes SQLite, Electron user data, config and compile cache beneath
-`tmp/cine-session-development/`, overriding inherited data-directory settings.
+`.nvmrc`. The Electron entry itself fixes SQLite, Electron user data, config
+and compile cache beneath `%APPDATA%\cine-session-player-development` on Windows,
+overriding inherited IPTVnator data-directory settings before persistence loads.
 It keeps the experimental frame-copy engine disabled to preserve the sandbox.
-Existing IPTVnator data is neither copied nor migrated. Do not commit this
-ignored local profile. Use `pnpm run serve:backend -- --check` to inspect the
-selected paths without starting Electron. Packaged apps do not use this launcher.
+Existing IPTVnator data is neither copied nor migrated. Use
+`pnpm run serve:backend -- --check` to inspect the selected paths without
+starting Electron. Packaged apps enforce a separate root at
+`%APPDATA%\cine-session-player`; they do not depend on this launcher.
 
-The upstream Nx command below bypasses the fork launcher and therefore requires
-explicit isolated-profile environment settings; use the package script above:
+The upstream Nx command below bypasses the launcher checks; the Electron entry
+still enforces fork isolation, but use the protected package script above:
 
 ```
 $ pnpm nx serve electron-backend
 ```
 
-To start Electron with an empty, isolated data directory instead of your normal
-`~/.iptvnator` folder, set `IPTVNATOR_E2E_DATA_DIR` for that run:
-
-```
-$ rm -rf .tmp/iptvnator-empty && mkdir -p .tmp/iptvnator-empty
-$ IPTVNATOR_E2E_DATA_DIR="$PWD/.tmp/iptvnator-empty" pnpm run serve:backend
-```
-
-This redirects the SQLite database, Electron user data, and local config under
-the given directory. Delete that directory whenever you want a fresh empty
-state.
+For source automation only, `CINE_SESSION_TEST_DATA_DIR` selects an absolute
+synthetic profile directory. The normal launcher clears this option and packaged
+apps ignore it. Old `IPTVNATOR_*` path overrides no longer select desktop data.
+Use the focused test in `apps/electron-backend-e2e/playwright.cine-session.config.ts`;
+never reset or migrate real profiles implicitly. See the
+[Mission 03 report](../cine-session/MISSION-03-REPORT.md) for paths and limitations.
 
 If you need startup diagnostics for a white screen or a frozen route, you can
 also turn on opt-in Electron tracing. These logs are written to the Electron

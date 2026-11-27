@@ -70,7 +70,7 @@ export function applicationMenuTemplate(
         ...(mac
             ? [
                   {
-                      label: 'IPTVnator',
+                      label: 'Cine Session Player',
                       submenu: [
                           { role: 'about' },
                           { type: 'separator' },

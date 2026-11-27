@@ -143,6 +143,9 @@ export class SettingsAppUpdateFacade {
      * settings UI
      */
     checkAppVersion(): void {
+        // Desktop updates are disabled by the fork's main-process service.
+        // Do not bypass that policy with the legacy browser HTTP check.
+        if (this.runtime.isElectron) return;
         this.appVersion
             .getAppVersion()
             .pipe(take(1))

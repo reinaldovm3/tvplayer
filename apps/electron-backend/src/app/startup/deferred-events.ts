@@ -6,14 +6,12 @@
  * main.ts loads this module through a dynamic import inside the main
  * window's `did-start-loading` listener (see deferred-bootstrap.ts), so the
  * heavy dependencies it pulls in (axios, drizzle-orm, better-sqlite3,
- * electron-updater) are evaluated while the renderer parses and
+ * database helpers) are evaluated while the renderer parses and
  * runs its own bundle instead of before the window can load at all.
  *
  * Keep `bootstrapDeferredEvents()` synchronous: the guarantee that no
  * renderer `invoke` finds a missing handler depends on it.
  */
-import { app } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import { registerM3uSourceProbe } from '../events/m3u-source-probe';
 import { registerSourceProbeCancellation } from '../events/source-probe-control';
 import App from '../app';
@@ -39,7 +37,7 @@ import StalkerEvents from '../events/stalker.events';
 import XtreamEvents from '../events/xtream.events';
 import { registerStreamProbeHandlers } from '../events/stream-probe';
 import { registerConnectivityGuardHandlers } from '../events/connectivity-guard.events';
-import { AppUpdateService } from '../services/app-update.service';
+import { DisabledAppUpdateService } from '../services/disabled-app-update.service';
 import {
     onAppUpdateChannelChange,
     readStoredAppUpdateChannel,
@@ -59,25 +57,14 @@ export interface DeferredEventsContext {
 }
 
 export interface DeferredEventsHandles {
-    readonly appUpdateService: AppUpdateService;
+    readonly appUpdateService: DisabledAppUpdateService;
 }
 
 export function bootstrapDeferredEvents(
     context: DeferredEventsContext
 ): DeferredEventsHandles {
-    const { windowCloseGuard } = context;
-    const appUpdateService = new AppUpdateService({
-        app,
-        appVersion: context.appVersion,
-        channel: readStoredAppUpdateChannel(),
-        getMainWindow: () => App.mainWindow,
-        updater: () => autoUpdater,
-        // quitAndInstall() closes the windows before 'before-quit' fires
-        // (macOS), so without this an armed close guard would intercept
-        // the install's window close and strand the update.
-        prepareQuit: () => windowCloseGuard.allowNextClose(),
-        cancelPreparedQuit: () => windowCloseGuard.revokeAllowedClose(),
-    });
+    const appUpdateService = new DisabledAppUpdateService(context.appVersion);
+    appUpdateService.setChannel(readStoredAppUpdateChannel());
     AppUpdateEvents.bootstrapAppUpdateEvents(appUpdateService);
     onAppUpdateChannelChange((channel) => appUpdateService.setChannel(channel));
 

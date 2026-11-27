@@ -518,7 +518,8 @@ export default class App {
 
         // Create the browser window.
         App.mainWindow = new BrowserWindow({
-            title: 'IPTVnator',
+            title: 'Cine Session Player',
+            icon: join(__dirname, 'assets', 'cine-session.png'),
             width: width,
             height: height,
             show: false,
@@ -538,6 +539,8 @@ export default class App {
             ...App.getPlatformTitleBarOptions(),
         });
         App.mainWindow.setMenu(null);
+        // Keep the native window/taskbar title independent of renderer metadata.
+        App.mainWindow.on('page-title-updated', (event) => event.preventDefault());
         attachMainWindowPerformanceCounters(
             App.mainWindow,
             performanceCounters,

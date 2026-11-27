@@ -291,6 +291,7 @@ export function buildElectronLaunchEnvironment(
         ...options.env,
         ELECTRON_IS_DEV: '0',
         IPTVNATOR_E2E_DATA_DIR: dataDir,
+        CINE_SESSION_TEST_DATA_DIR: dataDir,
         NODE_ENV: 'test',
     };
     for (const key of options.omitEnvKeys ?? []) {
@@ -465,6 +466,7 @@ export async function launchPackagedElectronApp(
             ...options.env,
             ELECTRON_IS_DEV: '0',
             IPTVNATOR_E2E_DATA_DIR: dataDir,
+            CINE_SESSION_TEST_DATA_DIR: dataDir,
             NODE_ENV: 'test',
         },
     });
@@ -537,6 +539,7 @@ export async function launchCompetingElectronInstance(
                 ...process.env,
                 ELECTRON_IS_DEV: '0',
                 IPTVNATOR_E2E_DATA_DIR: dataDir,
+                CINE_SESSION_TEST_DATA_DIR: dataDir,
                 NODE_ENV: 'test',
             },
             stdio: ['ignore', 'ignore', 'pipe'],

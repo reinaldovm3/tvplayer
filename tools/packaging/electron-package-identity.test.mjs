@@ -151,11 +151,23 @@ function writeWindowsHelperFixture(helperPath, importedDllName) {
 }
 
 test('Linux package identity does not expose the internal Electron backend project name', () => {
-    assert.equal(electronBuilderConfig.productName, 'IPTVnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.name, 'iptvnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.productName, 'IPTVnator');
-    assert.equal(electronBuilderConfig.linux?.executableName, 'iptvnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.desktopName, 'iptvnator');
+    assert.equal(electronBuilderConfig.productName, 'Cine Session Player');
+    assert.equal(
+        electronBuilderConfig.extraMetadata?.name,
+        'cine-session-player'
+    );
+    assert.equal(
+        electronBuilderConfig.extraMetadata?.productName,
+        'Cine Session Player'
+    );
+    assert.equal(
+        electronBuilderConfig.linux?.executableName,
+        'cine-session-player'
+    );
+    assert.equal(
+        electronBuilderConfig.extraMetadata?.desktopName,
+        'cine-session-player'
+    );
     assert.ok(
         electronBuilderConfig.linux?.executableArgs?.includes(
             '--ozone-platform=x11'
@@ -211,72 +223,48 @@ test('AppImage desktop metadata supports AppManager without changing other Linux
                     ];
                 })
         );
-        assert.equal(fields['X-AppImage-Name'], 'IPTVnator');
+        assert.equal(fields['X-AppImage-Name'], 'Cine Session Player');
         assert.equal(fields['X-AppImage-Version'], version);
         assert.equal(
             fields['X-AppImage-Homepage'],
-            'https://github.com/4gray/iptvnator'
+            'https://github.com/reinaldovm3/tvplayer'
         );
-        assert.equal(
-            fields['X-AppImage-UpdateURL'],
-            'https://github.com/4gray/iptvnator'
-        );
-        assert.equal(fields.StartupWMClass, 'iptvnator');
+        assert.equal(fields['X-AppImage-UpdateURL'], undefined);
+        assert.equal(fields.StartupWMClass, 'cine-session-player');
         assert.equal(fields.Exec, 'AppRun --ozone-platform=x11 %U');
-        assert.equal(
-            fields.MimeType,
-            'audio/x-mpegurl;application/vnd.apple.mpegurl;'
-        );
+        assert.equal(fields.MimeType, undefined);
         // A runner-wide architecture override would mislabel the ARM builds.
         assert.equal(fields['X-AppImage-Arch'], undefined);
         const otherDesktop = await helper.computeDesktopEntry(
             config.linux,
-            'iptvnator %U'
+            'cine-session-player'
         );
         assert.doesNotMatch(otherDesktop, /^X-AppImage-/m);
-        assert.match(otherDesktop, /^StartupWMClass=iptvnator$/m);
-        assert.equal(helper.getDesktopFileName(), 'iptvnator');
+        assert.match(otherDesktop, /^StartupWMClass=cine-session-player$/m);
+        assert.equal(helper.getDesktopFileName(), 'cine-session-player');
     }
 });
 
-test('playlist file associations are registered with the operating system', () => {
-    // Without these the OS never offers IPTVnator as a handler, so every
-    // runtime path for an OS-supplied playlist is unreachable by double-click.
-    assert.deepEqual(electronBuilderConfig.fileAssociations, [
-        {
-            ext: 'm3u',
-            name: 'M3U Playlist',
-            description: 'IPTV playlist',
-            mimeType: 'audio/x-mpegurl',
-            role: 'Viewer',
-        },
-        {
-            ext: 'm3u8',
-            name: 'M3U8 Playlist',
-            description: 'IPTV playlist',
-            mimeType: 'application/vnd.apple.mpegurl',
-            role: 'Viewer',
-        },
+test('Cine Session does not claim IPTVnator playlist associations or protocols', () => {
+    assert.deepEqual(electronBuilderConfig.fileAssociations, []);
+    assert.deepEqual(electronBuilderConfig.protocols, []);
+    assert.equal(electronBuilderConfig.appId, 'com.cinesession.player');
+    assert.equal(electronBuilderConfig.win.executableName, 'CineSessionPlayer');
+    assert.deepEqual(electronBuilderConfig.win.target, [
+        { target: 'nsis', arch: ['x64'] },
     ]);
-
-    // Electron Builder derives the Linux desktop entry's MimeType from these
-    // `mimeType` fields, and assigns it *after* spreading `linux.desktop.entry`
-    // — so declaring MimeType there instead would be silently overwritten.
     assert.equal(
-        electronBuilderConfig.linux?.desktop?.entry?.MimeType,
-        undefined
+        electronBuilderConfig.nsis.artifactName,
+        'CineSession-Setup.exe'
     );
-
-    // Each association needs its own extension: Electron Builder derives the
-    // per-extension NSIS registry entries and the Linux `<glob>` in
-    // /usr/share/mime from `ext`, one mimeType per association.
-    const extensions = electronBuilderConfig.fileAssociations.map(
-        (association) => association.ext
+    assert.equal(
+        electronBuilderConfig.nsis.shortcutName,
+        'Cine Session Player'
     );
-    assert.equal(new Set(extensions).size, extensions.length);
+    assert.equal(electronBuilderConfig.nsis.deleteAppDataOnUninstall, false);
 });
 
-test('GitHub Releases auto-update metadata is generated and uploaded', () => {
+test('inherited release workflow is retained but fork publishing is disabled', () => {
     // \r?\n keeps this host-agnostic: Windows checkouts with autocrlf see
     // CRLF in the workflow file.
     const releaseFiles = buildAndMakeWorkflow.match(
@@ -286,15 +274,9 @@ test('GitHub Releases auto-update metadata is generated and uploaded', () => {
     assert.ok(releaseFiles, 'release upload files block must exist');
     assert.ok(
         packageMetadata.dependencies?.['electron-updater'],
-        'electron-updater must be a runtime dependency because the packaged app imports it'
+        'the existing dependency is retained without activating it in the fork'
     );
-    assert.deepEqual(electronBuilderConfig.publish, [
-        {
-            provider: 'github',
-            owner: '4gray',
-            repo: 'iptvnator',
-        },
-    ]);
+    assert.equal(electronBuilderConfig.publish, null);
     assert.deepEqual(electronBuilderConfig.mac?.target, [
         {
             target: 'dmg',

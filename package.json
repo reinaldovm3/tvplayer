@@ -1,15 +1,14 @@
 {
-    "name": "iptvnator",
+    "name": "cine-session-player",
     "version": "0.25.0",
     "engines": {
         "node": "^22.23.4 || ^24.22.1"
     },
     "license": "MIT",
-    "description": "IPTV player application.",
-    "homepage": "https://github.com/4gray/iptvnator",
+    "description": "Cine Session Player, independent IPTVnator fork.",
+    "homepage": "https://github.com/reinaldovm3/tvplayer",
     "author": {
-        "name": "4gray",
-        "email": "fourgray@proton.me"
+        "name": "Cine Session Player contributors"
     },
     "keywords": [
         "angular",
@@ -384,5 +383,11 @@
             "vite@8.3.5": "patches/vite@8.3.5.patch",
             "@angular/service-worker@22.2.2": "patches/@angular__service-worker@22.2.2.patch"
         }
-    }
+    },
+    "contributors": [
+        {
+            "name": "4gray",
+            "email": "fourgray@proton.me"
+        }
+    ]
 }

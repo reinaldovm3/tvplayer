@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { DataService } from '@iptvnator/services';
+import { DataService, RuntimeCapabilitiesService } from '@iptvnator/services';
 import {
     ELECTRON_BRIDGE_APP_UPDATE_STATUSES,
     ElectronBridgeAppUpdateStatus,
@@ -220,7 +220,19 @@ describe('SettingsAppUpdateFacade', () => {
     });
 
     describe('Installed version without the release check', () => {
+        it('never queries upstream releases in the Electron runtime', () => {
+            facade.checkAppVersion();
+            expect(
+                TestBed.inject(SettingsAppVersionService).getAppVersion
+            ).not.toHaveBeenCalled();
+        });
+
         it('shows the installed version before GitHub answers', () => {
+            jest.spyOn(
+                TestBed.inject(RuntimeCapabilitiesService),
+                'isElectron',
+                'get'
+            ).mockReturnValue(false);
             (
                 TestBed.inject(SettingsAppVersionService)
                     .getAppVersion as jest.Mock
@@ -233,6 +245,11 @@ describe('SettingsAppUpdateFacade', () => {
         });
 
         it('keeps the installed version when GitHub cannot be reached', async () => {
+            jest.spyOn(
+                TestBed.inject(RuntimeCapabilitiesService),
+                'isElectron',
+                'get'
+            ).mockReturnValue(false);
             (
                 TestBed.inject(SettingsAppVersionService)
                     .getAppVersion as jest.Mock

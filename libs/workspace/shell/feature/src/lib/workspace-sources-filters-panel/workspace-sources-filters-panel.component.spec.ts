@@ -134,6 +134,20 @@ describe('WorkspaceSourcesFiltersPanelComponent', () => {
         ]);
     });
 
+    it('issue 1 reuses counts and type actions in the horizontal presentation', () => {
+        const element = render();
+        fixture.componentRef.setInput('presentation', 'horizontal');
+        fixture.detectChanges();
+        expect(element.querySelector('.side-list--horizontal')).not.toBeNull();
+        expect(rows(element)).toHaveLength(7);
+        element
+            .querySelector<HTMLButtonElement>('[data-filter="xtream"]')
+            ?.click();
+        expect(TestBed.inject(SourcesViewStateService).filter().type).toBe(
+            'xtream'
+        );
+    });
+
     it('has no status group where source health is unknown', () => {
         supportsStatusFilter = false;
         const element = render();

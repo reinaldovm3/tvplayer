@@ -78,6 +78,8 @@ export class SourceRowComponent {
 
     readonly playlist = input.required<PlaylistMeta>();
     readonly size = input<'regular' | 'compact'>('regular');
+    /** Dense management presentation retains the regular row's keyboard/actions. */
+    readonly dense = input(false);
     /** The active playlist (switcher): filled row, check mark, ⋯ shown. */
     readonly current = input(false);
     /** The keyboard highlight of the switcher's listbox. */

@@ -1,5 +1,8 @@
 {
     "CINE": {
+        "ADVANCED_SEARCH_SOURCES": "Pesquisa avançada por fonte",
+        "ALL": "Todos",
+        "CUSTOMIZE_CATEGORIES": "Personalizar categorias rápidas",
         "HOME_TITLE": "Sua próxima sessão começa aqui.",
         "AMBIENT": "Cores da arte",
         "ON": "Ativadas",
@@ -2121,7 +2124,7 @@
             "RAIL_MOVIES": "Filmes",
             "RAIL_LIVE": "TV ao vivo",
             "RAIL_SERIES": "Séries",
-            "RAIL_RECENTLY_ADDED": "Adicionados recentemente",
+            "RAIL_RECENTLY_ADDED": "Adições recentes",
             "RAIL_SEARCH": "Pesquisa avançada",
             "RAIL_RECENT": "Histórico",
             "RAIL_FAVORITES": "Favoritos",

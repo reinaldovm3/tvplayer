@@ -1,7 +1,7 @@
 <div class="apd">
     <app-dialog-shell
         icon="playlist_add"
-        [heading]="'HOME.URL_UPLOAD.ADD_PLAYLIST' | translate"
+        [heading]="'WORKSPACE.SOURCES.ADD_SOURCE' | translate"
         [subtitle]="'DIALOGS.ADD_SOURCE' | translate"
     >
         <div
@@ -16,6 +16,7 @@
                     type="button"
                     [appRadioOption]="method() === opt.value"
                     class="apd-method"
+                    [attr.data-source-method]="opt.value"
                     [disabled]="urlImport.pending()"
                     [class.active]="method() === opt.value"
                     [attr.aria-describedby]="

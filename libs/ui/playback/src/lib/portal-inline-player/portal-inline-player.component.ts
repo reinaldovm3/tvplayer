@@ -5,7 +5,6 @@ import {
     Component,
     computed,
     effect,
-    ElementRef,
     inject,
     input,
     output,
@@ -49,13 +48,7 @@ import type {
     SeriesPlaybackNavigation,
 } from './series-playback-navigation';
 import { VodSourcesChipComponent } from '@iptvnator/ui/components';
-import {
-    ambientImageStyle as toAmbientImageStyle,
-    observeStageSize,
-    type StageSize,
-    UP_NEXT_RAIL_MIN_WIDTH,
-    upNextRailAvailableWidth,
-} from './portal-inline-player-stage.util';
+import { ambientImageStyle as toAmbientImageStyle } from './portal-inline-player-stage.util';
 import { UpNextRailComponent } from './up-next-rail.component';
 import type { UpNextRailItem } from './up-next-rail.util';
 
@@ -89,6 +82,8 @@ import type { UpNextRailItem } from './up-next-rail.util';
     host: {
         class: 'portal-inline-player',
         '[attr.data-has-player]': 'hasPlayback()',
+        '[attr.data-inline-episodes-available]':
+            'hasPlayback() && upNextRailVisible()',
     },
 })
 export class PortalInlinePlayerComponent {
@@ -206,24 +201,17 @@ export class PortalInlinePlayerComponent {
         return { primary, secondary: metadata?.label ?? null };
     });
 
-    private readonly stageViewport =
-        viewChild<ElementRef<HTMLElement>>('stageViewport');
-    /** Border-box size of the theater stage, written by a ResizeObserver. */
-    readonly stageSize = signal<StageSize | null>(null);
-    /**
-     * The rail docks in only for inline series playback on web engines, when
-     * the setting (default on) is enabled and the stage is wide enough; on
-     * near-16:9 or taller windows the theater/ambient centering remains.
-     */
+    readonly episodePanelCollapsed = signal(false);
+    /** Availability follows the preference; container CSS owns placement. */
     readonly upNextRailVisible = computed<boolean>(() => {
         const playback = this.playback();
         return (
             this.settingsStore.playerUpNextRail?.() !== false &&
             this.isWebPlayerEngine() &&
-            !!this.upNextEpisodes()?.length &&
+            (!!this.upNextEpisodes()?.length ||
+                Object.keys(this.seriesEpisodes() ?? {}).length > 0) &&
             !playback?.isLive &&
-            playback?.contentInfo?.contentType === 'episode' &&
-            upNextRailAvailableWidth(this.stageSize()) >= UP_NEXT_RAIL_MIN_WIDTH
+            playback?.contentInfo?.contentType === 'episode'
         );
     });
     readonly upNextRailItems = computed<UpNextRailItem[]>(
@@ -351,17 +339,6 @@ export class PortalInlinePlayerComponent {
             } else {
                 this.pendingSeasonAdvance.set(null);
             }
-        });
-        effect((onCleanup) => {
-            const element = this.stageViewport()?.nativeElement;
-            if (!element || typeof ResizeObserver === 'undefined') {
-                this.stageSize.set(null);
-                return;
-            }
-
-            onCleanup(
-                observeStageSize(element, (size) => this.stageSize.set(size))
-            );
         });
     }
 

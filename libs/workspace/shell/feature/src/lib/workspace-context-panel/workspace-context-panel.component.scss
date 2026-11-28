@@ -18,6 +18,18 @@
     overflow: hidden;
 }
 
+:host:has(app-adaptive-category-navigation) {
+    height: auto;
+    flex: none;
+    overflow: visible;
+}
+.context-column--adaptive {
+    height: min(580px, 65vh);
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
 // ─── Header ───────────────────────────────────────────────────────────────────
 .context-header {
     padding: 4px 6px 10px;

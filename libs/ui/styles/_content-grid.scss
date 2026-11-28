@@ -22,7 +22,9 @@
     cursor: pointer;
     border-radius: var(--app-radius-lg);
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 
     &:hover {
         transform: translateY(-3px);
@@ -79,10 +81,10 @@
         color: #ffa726;
     }
     &.movie {
-        color: #42a5f5;
+        color: var(--app-brand-rose);
     }
     &.series {
-        color: #66bb6a;
+        color: var(--app-brand-rose);
     }
 }
 

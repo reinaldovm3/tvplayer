@@ -152,3 +152,117 @@ deduplicação, correção ou atribuição de causa neste checkpoint.
 Obsidian, Chameleon, marca, importação, configurações, favoritos e reprodução
 permanecem na mesma aplicação. Não há mudança no perfil de isolamento,
 instalador ou identidade técnica. Ver [relatório da 02C](MISSION-02C-REPORT.md).
+
+## Missão 05A — navegação fluida (avaliação visual pendente)
+
+- A navegação principal entra no catálogo existente com uma única fonte
+  compatível; múltiplas fontes mantêm seleção. Filmes/Séries usam Xtream ou
+  Stalker; TV também aceita M3U. A seleção do menu acompanha o contexto interno.
+- As funções do antigo cabeçalho são integradas à barra lateral existente:
+  busca, voltar, categorias, fonte/conta, layout e ferramentas conservam seus
+  componentes e capacidades. A barra flutuante secundária deixa de ser exibida,
+  inclusive na Home; rádio, grupos e outras ferramentas exclusivas continuam
+  acessíveis. Faixa nativa de arraste e controles da janela permanecem separados.
+- Categorias de filmes/séries reutilizam pesquisa, ordenação e recolhimento do
+  painel existente. O botão de reabrir fica fora do painel inerte. A largura
+  inicial menor libera espaço para capas, preservando ajustes do usuário.
+  Prefixos como `Filmes |` e `Séries |` são removidos apenas da apresentação,
+  inclusive cabeçalho e escopo de busca; nomes, IDs e registros não mudam.
+- Home deixa de apresentar canais assistidos e fontes recentes, inclusive seus
+  toggles nas configurações. Histórico, fontes e valores persistidos são
+  preservados. Hero, Continuar assistindo de filmes/séries, descoberta e cores
+  adaptativas permanecem. Nenhum agrupamento de títulos foi introduzido.
+- Capas vazias, notas e indicadores de filme/série usam os tokens Obsidian/rosé
+  existentes, preservando o significado de avaliações e estados. Figtree,
+  cores da marca e SVGs originais não foram alterados. Modos compacto e telefone
+  mantêm acesso às ferramentas, com rolagem quando necessário.
+
+Ver [verificações e limitações da 05A](MISSION-05A-REPORT.md). Esta implementação
+local não implica aprovação visual nem autorização de publicação.
+
+## Painel de episódios — refinamento posterior à 05A
+
+O Product Owner informou compilação, instalação e avaliação positiva das
+alterações locais da 05A. Este refinamento adicional aguarda sua própria
+avaliação visual, sem consolidação/publicação autorizada.
+
+- O player inline reserva uma coluna de 320 px para episódios quando seu
+  contêiner tem pelo menos 900 px; o vídeo usa a coluna restante, conservando
+  sua proporção. O painel não depende mais de sobra lateral de letterbox.
+- Em contêineres estreitos, o painel fica abaixo do vídeo, com altura limitada
+  e rolagem própria. Um botão Episódios com estado expandido acessível permite
+  recolher/reabrir, sem recriar o player ou persistir outra configuração.
+- Reutilizado o painel de episódios existente: temporadas, miniaturas,
+  duração, progresso e indicação do episódio atual. Seleção segue o fluxo de
+  reprodução inline; o painel continua aberto ao escolher um episódio.
+- Preferência inline `playerUpNextRail` continua respeitada; a preferência
+  `fullscreenChannelPanel`, o painel fullscreen, autoplay e “A seguir” mantêm
+  seus contratos independentes. A lista da página de detalhes não foi alterada.
+- A apresentação inline usa tokens Obsidian, Figtree e rosé existentes;
+  a apresentação fullscreen conserva sua própria paleta e comportamento.
+
+Evidências e limitações: [relatório do painel](MISSION-05A-EPISODES-REPORT.md).
+
+Refinamento após avaliação instalada: em áreas largas, a lista dos detalhes fica
+oculta enquanto o painel inline estiver disponível, inclusive quando recolhido.
+Fechar o player, desativar a preferência ou usar a disposição estreita restaura
+essa lista, sem desmontar o componente original. Recolher agora fica no cabeçalho
+do painel, com seta à direita e tooltip; quando recolhido, o botão Episódios com
+seta à esquerda e tooltip permite reabrir. Fullscreen mantém seu próprio painel.
+
+## Navegação adaptativa de categorias — entrega local para avaliação
+
+- Filmes/Séries Xtream e Stalker passam a usar a área liberada pelo antigo
+  submenu de categorias. Barra horizontal com Todos e até quatro categorias
+  iniciais reais da fonte; Personalizar categorias rápidas permite marcar/
+  desmarcar categorias, inclusive deixar somente Todos. A barra rola e quebra
+  os controles em telas estreitas. Nomes continuam normalizados apenas na UI.
+- O botão Categorias abre um seletor modal pesquisável, reutilizando o painel
+  existente e seus controles de ordenação, gerenciamento, bloqueio parental,
+  estados e contagens. Pesquisa já aberta; foco/restauração, Escape e backdrop
+  seguem o MatDialog existente. Não há menus laterais permanentes novos.
+- Personalização e última categoria de Filmes/Séries são memorizadas por
+  provedor/fonte/seção em armazenamento do perfil, usando somente IDs. Restauração
+  ocorre na entrada sem categoria explícita, após os dados estarem prontos;
+  links para categoria/detalhe e categorias removidas/bloqueadas não são forçados.
+- TV Xtream/Stalker usa o mesmo seletor sob demanda como superfície flutuante
+  escura, sem ocupar coluna do vídeo. Botão de fechar, Escape, clique externo e
+  seleção encerram o painel. Seleção conserva os handlers que filtram canais
+  sem limpar o item em reprodução. A navegação de grupos M3U existente permanece:
+  ela não utiliza o submenu de categorias de portal removido nesta entrega.
+- Favoritos tem filtros horizontais Todos, Filmes, Séries e TV ao vivo. Tipos sem
+  itens permanecem identificados e desativados. Todos reutiliza as vistas por
+  tipo em painéis limitados; filtros específicos mantêm as vistas completas e
+  gerenciamento em lote. Remoção individual e escopo por fonte são preservados.
+- Obsidian/Figtree/rosé, marca, seleção de fonte, filtros do catálogo e motores
+  existentes são preservados. Stalker VOD/séries paginados não têm contagens
+  completas confiáveis: apenas números já fornecidos são apresentados.
+
+Ver [MISSION-05A-NAVIGATION-REPORT](MISSION-05A-NAVIGATION-REPORT.md). Nenhum
+instalador, commit ou push faz parte desta entrega.
+
+## Issue #1 — sidebar, pesquisa e Fontes
+
+- A marca original permanece intacta. Pesquisa global fica abaixo do logo,
+  conforme disponibilidade desktop. Entretenimento mantém os cinco destinos;
+  ferramentas ordenam Histórico, Adições recentes, Fontes e Downloads, mantendo
+  acessos exclusivos pertinentes à fonte. Configurações permanece no rodapé.
+  Adições recentes conserva seu escopo por fonte; não foi criado um agregador.
+- O cabeçalho contextual existente sai da sidebar e ocupa a área do catálogo:
+  voltar, seletor de fonte, pesquisa local e paleta de comandos conservam seus
+  handlers. O raio identifica a paleta, com tooltip e atalho Ctrl/Cmd+K.
+  Na Home, esse cabeçalho permanece oculto. A barra flutuante removida não volta.
+- Fontes deixa de ter submenu lateral: Todos/M3U/Xtream/Stalker em linha,
+  indicadores de saúde quando disponíveis, contagens reais, pesquisa contextual,
+  cards densos e Adicionar uma fonte explícito no cabeçalho, inclusive sem fontes.
+  A sidebar não duplica essa ação. Ordenação e gerenciamento são preservados.
+- Adicionar fonte reutiliza os seis métodos, campos e validações existentes;
+  a seleção recebe superfície veludo e destaque rosé. Nenhum importador mudou.
+- Pesquisa global oferece acesso recolhível às pesquisas avançadas das fontes,
+  preservando seus filtros e engines. O navegador mantém o acesso avançado
+  contextual quando não dispõe da Pesquisa global desktop.
+- Tokens Obsidian Adaptive, Figtree, foco e comportamento responsivo existentes
+  são reutilizados; nenhum asset, fonte ou dependência foi acrescentado.
+
+Entrega local, aguardando avaliação instalada conjunta pelo Product Owner.
+Ver [relatório da Issue #1](MISSION-05A-SIDEBAR-REPORT.md).

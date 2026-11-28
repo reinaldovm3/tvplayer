@@ -1,0 +1,109 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+button {
+    font: inherit;
+    color: var(--app-body-color);
+    background: var(--app-widget-bg);
+    border: 1px solid var(--app-widget-border);
+    border-radius: 8px;
+    min-height: 40px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    app-region: no-drag;
+    flex: none;
+    &:focus-visible {
+        outline: 2px solid var(--app-focus-ring);
+        outline-offset: 2px;
+    }
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+    &.selected {
+        background: var(--app-selection-surface);
+        color: var(--app-selection-text-color);
+    }
+}
+.adaptive-categories {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--app-content-bg);
+    min-width: 0;
+}
+.quick-categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    min-width: 0;
+    flex: 1;
+}
+.category-selector {
+    background: var(--app-widget-bg);
+    color: var(--app-body-color);
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+    min-height: 0;
+    > header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 16px;
+        flex: none;
+    }
+    h2 {
+        font-size: var(--app-text-lg);
+        font-weight: 600;
+        margin: 0;
+    }
+}
+.full-selector {
+    min-height: 0;
+    display: flex;
+    flex: 1;
+}
+.custom-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    input {
+        font: inherit;
+        min-width: 0;
+        flex: 1;
+        color: inherit;
+        background: var(--app-content-bg);
+        border: 1px solid var(--app-widget-border);
+        padding: 10px;
+    }
+}
+.custom-list {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 8px 16px;
+    label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+    }
+    input {
+        accent-color: var(--app-brand-rose);
+    }
+}
+@media (max-width: 640px) {
+    .adaptive-categories {
+        flex-wrap: wrap;
+    }
+    .quick-categories {
+        flex-basis: 100%;
+    }
+}

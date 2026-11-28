@@ -56,9 +56,12 @@ export class WorkspaceShellContextSidebarComponent {
     // Root-provided; optional keeps standalone unit tests light. Only relevant
     // when the sidebar renders as the phone drawer — the close button that
     // calls this is CSS-hidden above the phone breakpoint.
-    private readonly contextDrawer = inject(WorkspaceShellContextDrawerService, {
-        optional: true,
-    });
+    private readonly contextDrawer = inject(
+        WorkspaceShellContextDrawerService,
+        {
+            optional: true,
+        }
+    );
 
     readonly variant = input.required<WorkspaceShellContextPanel>();
     readonly context = input<WorkspacePortalContext | null>(null);
@@ -70,7 +73,9 @@ export class WorkspaceShellContextSidebarComponent {
         return (
             this.variant() === 'category' &&
             section !== null &&
-            LIVE_SECTIONS.has(section)
+            (LIVE_SECTIONS.has(section) ||
+                section === 'vod' ||
+                section === 'series')
         );
     });
     /**
@@ -99,8 +104,7 @@ export class WorkspaceShellContextSidebarComponent {
      * whose stylesheet ignores the folded state.
      */
     readonly isContextPanelInert = computed(
-        () =>
-            this.isContextPanelCollapsed() && !this.contextDrawer?.isOpen()
+        () => this.isContextPanelCollapsed() && !this.contextDrawer?.isOpen()
     );
 
     // By template ref, not class token, so a spec's stand-in panel is found
@@ -143,5 +147,9 @@ export class WorkspaceShellContextSidebarComponent {
 
     closeDrawer(): void {
         this.contextDrawer?.close();
+    }
+
+    showCategories(): void {
+        this.liveSidebarStateService.showCategories('portal');
     }
 }

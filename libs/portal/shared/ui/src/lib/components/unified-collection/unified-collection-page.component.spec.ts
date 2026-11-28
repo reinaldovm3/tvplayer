@@ -1,3 +1,5 @@
+import { StubUnifiedGridTabComponent } from './unified-collection-tabs.spec-stubs';
+import { registerAdaptiveCollectionCases } from './unified-collection-adaptive.spec-cases';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -65,21 +67,6 @@ class StubUnifiedLiveTabComponent {
     readonly itemPlayed = output<UnifiedCollectionItem>();
     readonly autoOpenHandled = output<void>();
     readonly restoreSidebarRequested = output<void>();
-}
-
-@Component({
-    selector: 'app-unified-grid-tab',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class StubUnifiedGridTabComponent {
-    readonly items = input.required<UnifiedCollectionItem[]>();
-    readonly mode = input<'favorites' | 'recent'>('favorites');
-    readonly contentType = input<'movie' | 'series'>('movie');
-    readonly searchTerm = input('');
-
-    readonly itemSelected = output<UnifiedCollectionItem>();
-    readonly removeItem = output<UnifiedCollectionItem>();
 }
 
 @Component({
@@ -366,6 +353,8 @@ describe('UnifiedCollectionPageComponent', () => {
             expect(data.favoriteUidSet().has(item.uid)).toBe(false);
         }
     );
+
+    registerAdaptiveCollectionCases(() => fixture);
 
     it('names the favorites sort button with the current order', async () => {
         const favorite = {

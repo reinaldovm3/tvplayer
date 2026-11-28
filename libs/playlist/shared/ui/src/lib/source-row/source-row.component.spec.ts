@@ -9,8 +9,8 @@ import { SourceRowComponent } from './source-row.component';
 
 const M3U: PlaylistMeta = {
     _id: 'm3u',
-    title: 'get.php?username=joe&password=hunter2&type=m3u_plus',
-    url: 'http://biggie.to:8080/get.php?username=joe&password=hunter2&type=m3u_plus',
+    title: 'get.php?username=synthetic-user&password=synthetic-password&type=m3u_plus',
+    url: 'http://provider.example.test:8080/get.php?username=synthetic-user&password=synthetic-password&type=m3u_plus',
     count: 1803,
     importDate: new Date(2026, 8, 18).toISOString(),
     autoRefresh: false,
@@ -68,20 +68,34 @@ describe('SourceRowComponent', () => {
         });
     });
 
+    it('issue 1 dense management rows retain keyboard activation and regular actions', () => {
+        const element = render(LOCAL, { dense: true });
+        expect(element.querySelector('.source-row--dense')).not.toBeNull();
+        const body = element.querySelector<HTMLElement>('.source-row__body');
+        expect(body?.getAttribute('role')).toBe('button');
+        const opened = jest.fn();
+        fixture.componentInstance.activated.subscribe(opened);
+        body?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+        );
+        expect(opened).toHaveBeenCalledTimes(1);
+        expect(fixture.componentInstance.compact()).toBe(false);
+    });
+
     it('shows the host and a credential-free URL, never the password', () => {
         const element = render(M3U);
         expect(element.querySelector('.source-row__name')?.textContent).toBe(
-            'biggie.to:8080'
+            'provider.example.test:8080'
         );
         expect(
             element.querySelector('.source-row__part--url')?.textContent
-        ).toBe('http://biggie.to:8080/get.php?type=m3u_plus');
-        expect(element.textContent).not.toMatch(/hunter2|password=/);
+        ).toBe('http://provider.example.test:8080/get.php?type=m3u_plus');
+        expect(element.textContent).not.toMatch(/synthetic-password|password=/);
         expect(
             element
                 .querySelector('.source-row__body')
                 ?.getAttribute('aria-label')
-        ).toBe('biggie.to:8080');
+        ).toBe('provider.example.test:8080');
     });
 
     it('draws no status dot for a local file', () => {
@@ -127,8 +141,8 @@ describe('SourceRowComponent', () => {
                     _id: 'xtream',
                     url: undefined,
                     serverUrl: 'http://portal.test',
-                    username: 'joe',
-                    password: 'hunter2',
+                    username: 'synthetic-user',
+                    password: 'synthetic-password',
                 })
             )
         ).toBe('SOURCE_HEALTH.REASON.network');

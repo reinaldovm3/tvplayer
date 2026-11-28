@@ -1,0 +1,94 @@
+<nav
+    class="adaptive-categories"
+    [attr.aria-label]="'WORKSPACE.CONTEXT.CATEGORIES' | translate"
+>
+    @if (!live()) {
+        <div class="quick-categories">
+            <button
+                type="button"
+                [class.selected]="isSelected(all())"
+                [attr.aria-pressed]="isSelected(all())"
+                [disabled]="!ready()"
+                (click)="pick(all())"
+            >
+                {{ 'CINE.ALL' | translate }}
+            </button>
+            @for (item of quick(); track id(item)) {
+                <button
+                    type="button"
+                    [class.selected]="isSelected(item)"
+                    [attr.aria-pressed]="isSelected(item)"
+                    [disabled]="!ready()"
+                    (click)="pick(item)"
+                >
+                    {{ label(item) }}
+                </button>
+            }
+        </div>
+    }
+    <button
+        type="button"
+        data-test-id="adaptive-categories-open"
+        [attr.aria-expanded]="opened()"
+        aria-haspopup="dialog"
+        (click)="open()"
+    >
+        <mat-icon>filter_list</mat-icon
+        >{{ 'WORKSPACE.CONTEXT.CATEGORIES' | translate }}
+    </button>
+    @if (!live()) {
+        <button
+            type="button"
+            data-test-id="adaptive-categories-customize"
+            (click)="open(true)"
+        >
+            <mat-icon>tune</mat-icon
+            >{{ 'CINE.CUSTOMIZE_CATEGORIES' | translate }}
+        </button>
+    }
+</nav>
+<ng-template #body>
+    <section
+        class="category-selector"
+        data-test-id="adaptive-category-selector"
+    >
+        <header>
+            <h2>{{ 'WORKSPACE.CONTEXT.CATEGORIES' | translate }}</h2>
+            <button
+                type="button"
+                [attr.aria-label]="'CLOSE' | translate"
+                (click)="close()"
+            >
+                <mat-icon>close</mat-icon>
+            </button>
+        </header>
+        @if (customizing()) {
+            <label class="custom-search"
+                ><mat-icon>search</mat-icon
+                ><input
+                    type="search"
+                    [attr.aria-label]="
+                        'WORKSPACE.CONTEXT.SEARCH_CATEGORIES' | translate
+                    "
+                    [placeholder]="
+                        'WORKSPACE.CONTEXT.SEARCH_CATEGORIES' | translate
+                    "
+                    [value]="search()"
+                    (input)="search.set($any($event.target).value)"
+            /></label>
+            <div class="custom-list">
+                @for (item of customItems(); track id(item)) {
+                    <label
+                        ><input
+                            type="checkbox"
+                            [checked]="quickIds().includes(id(item))"
+                            (change)="toggleQuick(item)"
+                        /><span>{{ label(item) }}</span></label
+                    >
+                }
+            </div>
+        } @else {
+            <div class="full-selector"><ng-content /></div>
+        }
+    </section>
+</ng-template>

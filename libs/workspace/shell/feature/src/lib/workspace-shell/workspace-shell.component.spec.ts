@@ -34,7 +34,7 @@ class MockWorkspaceShellServerBannerComponent {}
 
 @Component({
     selector: 'app-workspace-shell-rail',
-    template: '',
+    template: '<ng-content />',
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true,
 })
@@ -55,6 +55,7 @@ class MockWorkspaceShellRailComponent {
     standalone: true,
 })
 class MockWorkspaceShellHeaderComponent {
+    readonly showSourceSwitcher = input(true);
     readonly backTarget = input<unknown>(null);
     readonly playlistTitle = input('');
     readonly playlistSubtitle = input('');
@@ -158,6 +159,8 @@ class MockWorkspaceShellFacade {
     readonly currentSection = signal<string | null>(null);
     readonly railProviderClass = signal('rail-context-region');
     readonly isSettingsRoute = signal(false);
+    readonly isDashboardRoute = signal(false);
+    readonly isSourcesRoute = signal(false);
     readonly playlistTitle = signal('Playlist A');
     readonly playlistSubtitle = signal('Subtitle');
     readonly canOpenPlaylistInfo = signal(true);

@@ -1,6 +1,7 @@
 import {
     PortalRailLink,
     PortalRailSection,
+    categoryDisplayLabel,
 } from '@iptvnator/portal/shared/util';
 import {
     WorkspacePortalContext,
@@ -25,9 +26,7 @@ export interface SearchScopeContext {
     section: PortalRailSection | null;
     translate: TranslateFn;
     xtreamCategory:
-        | { category_name?: string; name?: string }
-        | null
-        | undefined;
+        { category_name?: string; name?: string } | null | undefined;
     stalkerCategoryName: string;
 }
 
@@ -98,17 +97,17 @@ export function resolveActiveCategoryLabel(ctx: SearchScopeContext): string {
     }
 
     if (context.provider === 'xtreams') {
-        return (
+        return categoryDisplayLabel(
             xtreamCategory?.category_name ??
-            xtreamCategory?.name ??
-            translateRailSection(section, translate)
+                xtreamCategory?.name ??
+                translateRailSection(section, translate)
         );
     }
 
     if (context.provider === 'stalker') {
-        return (
+        return categoryDisplayLabel(
             stalkerCategoryName.trim() ||
-            translateRailSection(section, translate)
+                translateRailSection(section, translate)
         );
     }
 

@@ -64,7 +64,73 @@ describe('WorkspaceShellRailComponent', () => {
         fixture = TestBed.createComponent(WorkspaceShellRailComponent);
     });
 
-    it('renders provider context region and active settings shortcut state', () => {
+    it('issue 1 separates global search and orders tools without losing the provider fallback', () => {
+        fixture.componentRef.setInput('workspaceLinks', [
+            {
+                icon: 'dashboard',
+                tooltip: 'Home',
+                path: ['/workspace/dashboard'],
+            },
+            {
+                icon: 'playlist_play',
+                tooltip: 'Sources',
+                path: ['/workspace/sources'],
+            },
+            {
+                icon: 'search',
+                tooltip: 'Global search',
+                path: ['/workspace/search'],
+            },
+            {
+                icon: 'download',
+                tooltip: 'Downloads',
+                path: ['/workspace/downloads'],
+            },
+            {
+                icon: 'history',
+                tooltip: 'History',
+                path: ['/workspace/global-recent'],
+            },
+        ]);
+        fixture.componentRef.setInput('secondaryContextLinks', [
+            {
+                icon: 'search',
+                tooltip: 'Advanced',
+                path: ['/workspace/xtreams/synthetic/search'],
+                section: 'search',
+            },
+            {
+                icon: 'new_releases',
+                tooltip: 'Recent additions',
+                path: ['/workspace/xtreams/synthetic/recently-added'],
+                section: 'recently-added',
+            },
+        ]);
+        fixture.detectChanges();
+        expect(
+            fixture.componentInstance.searchLinks().map((link) => link.tooltip)
+        ).toEqual(['Global search']);
+        expect(
+            fixture.componentInstance
+                .entertainmentLinks()
+                .map((link) => link.tooltip)
+        ).toEqual(['Home']);
+        expect(
+            fixture.componentInstance.toolLinks().map((link) => link.tooltip)
+        ).toEqual(['History', 'Recent additions', 'Sources', 'Downloads']);
+        expect(
+            fixture.nativeElement.querySelector('.rail-global-search')
+        ).not.toBeNull();
+        fixture.componentRef.setInput('workspaceLinks', []);
+        fixture.detectChanges();
+        expect(
+            fixture.componentInstance
+                .toolLinks()
+                .some((link) => link.section === 'search')
+        ).toBe(true);
+    });
+
+    it('removes the redundant provider region and preserves active settings', () => {
         fixture.componentRef.setInput('primaryContextLinks', [
             {
                 icon: 'movie',
@@ -82,7 +148,7 @@ describe('WorkspaceShellRailComponent', () => {
 
         expect(
             fixture.nativeElement.querySelector('.rail-context-region--xtreams')
-        ).not.toBeNull();
+        ).toBeNull();
         expect(
             fixture.nativeElement.querySelector('.rail-shortcut.is-active')
         ).not.toBeNull();

@@ -37,6 +37,7 @@ import {
     PORTAL_CATALOG_FACADE,
     STALKER_SIMILAR_FRAGMENT,
     PortalCatalogSortMode,
+    categoryDisplayLabel,
 } from '@iptvnator/portal/shared/util';
 import {
     CATALOG_SORT_OPTIONS,
@@ -112,7 +113,10 @@ export class CategoryContentViewComponent implements OnInit, OnDestroy {
     readonly contentType = this.catalog.contentType;
     readonly selectedCategory = this.catalog.selectedCategory;
     readonly paginatedContent = this.catalog.paginatedContent;
-    readonly selectedCategoryTitle = this.catalog.selectedCategoryTitle;
+    readonly selectedCategoryTitle = computed(() => {
+        const title = this.catalog.selectedCategoryTitle();
+        return title ? categoryDisplayLabel(title) : title;
+    });
     readonly categoryItemCount = this.catalog.categoryItemCount;
     readonly selectedItem = this.catalog.selectedItem;
     readonly contentSortMode = this.catalog.contentSortMode;

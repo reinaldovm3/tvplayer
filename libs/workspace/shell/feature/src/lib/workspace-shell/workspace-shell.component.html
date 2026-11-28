@@ -27,55 +27,33 @@
         [selectedSection]="facade.currentSection()"
         [railProviderClass]="facade.railProviderClass()"
         [isSettingsRoute]="facade.isSettingsRoute()"
-    />
-
-    <app-workspace-shell-header
-        #workspaceHeader
-        [attr.inert]="drawerOpen ? '' : null"
-        [backTarget]="facade.backTarget()"
-        [playlistTitle]="facade.playlistTitle()"
-        [playlistSubtitle]="facade.playlistSubtitle()"
-        [searchQuery]="facade.searchQuery()"
-        [canUseSearch]="facade.canUseSearch()"
-        [searchPlaceholder]="facade.searchPlaceholder()"
-        [searchScopeLabel]="facade.searchScopeLabel()"
-        [searchStatusLabel]="facade.searchStatusLabel()"
-        [canClearCategoryScope]="facade.canClearCategoryScope()"
-        [headerShortcut]="facade.headerShortcut()"
-        [headerSidebarToggle]="facade.headerSidebarToggle()"
-        [isElectron]="facade.isElectron"
-        [hasNoPlaylists]="facade.hasNoPlaylists()"
-        [isDownloadsView]="facade.isDownloadsView()"
-        [activeDownloadsCount]="facade.activeDownloadsCount()"
-        [isSettingsRoute]="facade.isSettingsRoute()"
-        [parentalLockState]="facade.parentalLockState()"
-        [showContextDrawerToggle]="facade.hasContextPanelContent()"
-        [isContextDrawerOpen]="drawerOpen"
-        [contextDrawerToggleAriaKey]="facade.contextDrawerLabelKeys().aria"
-        [contextDrawerTooltipKey]="facade.contextDrawerLabelKeys().tooltip"
-        (backRequested)="facade.goBack()"
-        (contextDrawerToggleRequested)="contextDrawer.toggle()"
-        (clearCategoryScopeRequested)="facade.clearCategoryScope()"
-        (searchChanged)="facade.onSearchInput($event)"
-        (searchSubmitted)="facade.onSearchEnter($event)"
-        (commandPaletteRequested)="facade.openCommandPalette()"
-        (addPlaylistRequested)="facade.openAddPlaylistDialog()"
-        (headerShortcutRequested)="facade.runHeaderShortcut()"
-        (headerSidebarToggleRequested)="facade.toggleLiveSidebar()"
-        (parentalLockToggleRequested)="facade.toggleParentalLock()"
-        (downloadsRequested)="facade.openDownloadsShortcut()"
-        (accountInfoForPlaylistRequested)="facade.openAccountInfoFor($event)"
-    />
+    >
+    </app-workspace-shell-rail>
 
     <!-- The content frame slides to make room for the context panel
          instead of jumping (see LayoutSlideDirective). -->
     <div
         class="workspace-body"
-        [class.single-pane]="!facade.showContextPanel()"
-        [appLayoutSlide]="facade.showContextPanel()"
+        [class.single-pane]="
+            facade.isSourcesRoute() ||
+            !facade.showContextPanel() ||
+            usesAdaptiveCategories() ||
+            usesHorizontalFavorites()
+        "
+        [appLayoutSlide]="
+            !facade.isSourcesRoute() &&
+            facade.showContextPanel() &&
+            !usesAdaptiveCategories() &&
+            !usesHorizontalFavorites()
+        "
         layoutSlideTargets=".workspace-content-frame"
     >
-        @if (facade.contextPanel() !== 'none') {
+        @if (
+            facade.contextPanel() !== 'none' &&
+            !facade.isSourcesRoute() &&
+            !usesAdaptiveCategories() &&
+            !usesHorizontalFavorites()
+        ) {
             <!-- Phone-only (CSS-hidden above 640px): tapping the scrim is
                  one of the two ways to close the drawer, so it renders
                  whenever the drawer is open. -->
@@ -117,10 +95,78 @@
         <!-- The frame carries the content surface's rounded corner and
              shadow without clipping; the scroller inside clips to a
              rectangle (see the stylesheet for why). -->
-        <div class="workspace-content-frame">
+        <div
+            class="workspace-content-frame"
+            [class.workspace-content-frame--adaptive]="usesAdaptiveCategories()"
+        >
             <!-- Self-hosted server storage offline: a row of its own above
                  the scroller, so full-height pages keep their height. -->
             <app-workspace-shell-server-banner />
+            <app-workspace-shell-header
+                #workspaceHeader
+                [hidden]="facade.isDashboardRoute()"
+                [showAddSourceAction]="false"
+                [showDownloadsAction]="false"
+                [attr.inert]="drawerOpen ? '' : null"
+                [backTarget]="facade.backTarget()"
+                [playlistTitle]="facade.playlistTitle()"
+                [playlistSubtitle]="facade.playlistSubtitle()"
+                [searchQuery]="facade.searchQuery()"
+                [canUseSearch]="facade.canUseSearch()"
+                [searchPlaceholder]="facade.searchPlaceholder()"
+                [searchScopeLabel]="facade.searchScopeLabel()"
+                [searchStatusLabel]="facade.searchStatusLabel()"
+                [canClearCategoryScope]="facade.canClearCategoryScope()"
+                [headerShortcut]="facade.headerShortcut()"
+                [headerSidebarToggle]="facade.headerSidebarToggle()"
+                [isElectron]="facade.isElectron"
+                [hasNoPlaylists]="facade.hasNoPlaylists()"
+                [isDownloadsView]="facade.isDownloadsView()"
+                [activeDownloadsCount]="facade.activeDownloadsCount()"
+                [isSettingsRoute]="facade.isSettingsRoute()"
+                [showSourceSwitcher]="
+                    !facade.isDashboardRoute() &&
+                    !facade.isSourcesRoute() &&
+                    facade.currentContext() !== null
+                "
+                [parentalLockState]="facade.parentalLockState()"
+                [showContextDrawerToggle]="
+                    facade.hasContextPanelContent() &&
+                    !usesHorizontalFavorites() &&
+                    !facade.isSourcesRoute()
+                "
+                [isContextDrawerOpen]="drawerOpen"
+                [contextDrawerToggleAriaKey]="
+                    facade.contextDrawerLabelKeys().aria
+                "
+                [contextDrawerTooltipKey]="
+                    facade.contextDrawerLabelKeys().tooltip
+                "
+                (backRequested)="facade.goBack()"
+                (contextDrawerToggleRequested)="openContextNavigation()"
+                (clearCategoryScopeRequested)="facade.clearCategoryScope()"
+                (searchChanged)="facade.onSearchInput($event)"
+                (searchSubmitted)="facade.onSearchEnter($event)"
+                (commandPaletteRequested)="facade.openCommandPalette()"
+                (addPlaylistRequested)="facade.openAddPlaylistDialog()"
+                (headerShortcutRequested)="facade.runHeaderShortcut()"
+                (headerSidebarToggleRequested)="facade.toggleLiveSidebar()"
+                (parentalLockToggleRequested)="facade.toggleParentalLock()"
+                (downloadsRequested)="facade.openDownloadsShortcut()"
+                (accountInfoForPlaylistRequested)="
+                    facade.openAccountInfoFor($event)
+                "
+            />
+
+            @if (usesAdaptiveCategories()) {
+                @if (facade.currentContext(); as context) {
+                    <app-workspace-context-panel
+                        [context]="context"
+                        [section]="facade.currentSection() ?? ''"
+                        presentation="adaptive"
+                    />
+                }
+            }
             <!-- tabindex="-1": programmatic focus target for the drawer-close
                  fallback when the toggle is gone (navigated to a route without
                  a context panel); not in the Tab order. -->

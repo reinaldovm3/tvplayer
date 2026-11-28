@@ -14,6 +14,40 @@
     min-height: 0;
 }
 
+// The inline host reuses the fullscreen list without changing its fixed dark
+// fullscreen palette or the series detail page's separate episode container.
+:host(.inline-episodes) {
+    --pc-progress: var(--app-brand-rose);
+    color: var(--app-body-color);
+
+    .episode-panel__tabs {
+        --text-primary: var(--app-heading-color);
+        --text-secondary: var(--app-muted-color);
+        --text-muted: var(--app-muted-color);
+    }
+
+    .episode-panel__title,
+    .episode-panel__season-name {
+        color: var(--app-heading-color);
+    }
+
+    .episode-panel__label,
+    .episode-panel__duration,
+    .episode-panel__overview,
+    .episode-panel__season-count {
+        color: var(--app-muted-color);
+    }
+
+    .episode-panel__item--playing {
+        background: var(--app-selection-surface);
+        color: var(--app-selection-text-color);
+    }
+
+    .episode-panel__now-playing {
+        color: var(--app-brand-rose);
+    }
+}
+
 .episode-panel,
 .episode-panel__body {
     display: flex;

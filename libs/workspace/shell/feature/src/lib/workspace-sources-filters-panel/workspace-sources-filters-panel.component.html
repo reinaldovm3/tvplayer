@@ -1,4 +1,7 @@
-<div class="side-list">
+<div
+    class="side-list"
+    [class.side-list--horizontal]="presentation() === 'horizontal'"
+>
     <header class="side-list__header">
         <div class="side-list__heading">
             <h2 class="side-list__title">
@@ -47,7 +50,9 @@
                 >
                     <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
                     <span class="side-list__row-label option-label">{{
-                        option.labelKey | translate
+                        presentation() === 'horizontal' && option.id === 'm3u'
+                            ? 'M3U'
+                            : (option.labelKey | translate)
                     }}</span>
                     <span class="side-list__row-count">{{
                         typeCounts()[option.id]

@@ -129,6 +129,15 @@
     margin-top: 24px;
 }
 
+// 900px inline player + the watch slot's two 32px gutters. Availability is
+// independent of collapse: only closing/disabling/narrowing restores details.
+@container detail (min-width: 964px) {
+    .shell__player--active:has([data-inline-episodes-available='true'])
+        + .shell__episodes {
+        display: none;
+    }
+}
+
 .shell__about {
     display: block;
     // Air between the last episode row and the section divider.

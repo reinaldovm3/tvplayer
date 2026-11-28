@@ -15,6 +15,7 @@ import {
 import { MatListModule } from '@angular/material/list';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StateViewComponent } from '@iptvnator/ui/state';
+import { CategoryDisplayLabelPipe } from './category-display-label.pipe';
 
 export interface WorkspaceCategoryViewItem {
     readonly category_id?: string | number;
@@ -31,7 +32,12 @@ export interface WorkspaceCategoryViewItem {
 
 @Component({
     selector: 'app-workspace-context-category-view',
-    imports: [MatListModule, StateViewComponent, TranslatePipe],
+    imports: [
+        MatListModule,
+        StateViewComponent,
+        TranslatePipe,
+        CategoryDisplayLabelPipe,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './workspace-context-category-view.component.html',
     styleUrl: './workspace-context-category-view.component.scss',

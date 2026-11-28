@@ -1,4 +1,5 @@
 import { WorkspaceShellXtreamImportService } from '../workspace-shell/services/workspace-shell-xtream-import.service';
+import { WorkspaceSourcesFiltersPanelComponent } from '../workspace-sources-filters-panel/workspace-sources-filters-panel.component';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -77,6 +78,7 @@ const TYPE_TITLE_KEYS = {
 @Component({
     selector: 'app-workspace-sources',
     imports: [
+        WorkspaceSourcesFiltersPanelComponent,
         MatButtonModule,
         MatDividerModule,
         MatIconModule,

@@ -3,6 +3,7 @@ import {
     Component,
     computed,
     inject,
+    input,
 } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -53,6 +54,7 @@ interface StatusOption {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceSourcesFiltersPanelComponent {
+    readonly presentation = input<'sidebar' | 'horizontal'>('sidebar');
     private readonly store = inject(Store);
     private readonly statusService = inject(SourceStatusService);
     private readonly removal = inject(SourceRemovalService);

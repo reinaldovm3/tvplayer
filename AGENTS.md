@@ -22,6 +22,7 @@ contracts below before changing a subsystem; do not load every document.
 - Fork validation follows the approved [policy](docs/cine-session/VALIDATION-PROPOSAL.md):
   scoped checks for checkpoints, targeted tests/integration for critical changes,
   packaging/runtime evidence for private alphas, and full criteria for stable releases.
+- Follow the fork's [collaboration workflow](docs/cine-session/WORKFLOW.md) for mission authorization, Issue communication and sanitized reports.
 
 ## Bootstrap and commands
 

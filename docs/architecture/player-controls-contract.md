@@ -1020,6 +1020,25 @@ invisibly under the top layer.
 
 #### Fullscreen episode panel (series)
 
+The Cine Session inline host also reuses this episode-list component outside
+fullscreen. `playerUpNextRail` gates the inline dock independently of
+`fullscreenChannelPanel`. At an inline-player container width of 900px or more,
+a dedicated 320px grid column sits to the video's right; narrower containers
+stack the bounded list below. Availability no longer depends on leftover width
+after height-sizing a 16:9 video. The list owns scrolling; a local accessible
+toggle collapses/restores it without remounting the player. Inline episode picks
+use the existing selection output and keep the dock open. Season selection
+retains the existing provider hook. Fullscreen templates, autoplay, Up Next card
+and the separate series detail episode container retain their contracts below.
+
+While the inline dock is available on wide layouts, the detail shell hides its
+separate episode slot with CSS, including while the dock is collapsed. The
+availability attribute excludes stopped playback and disabled preferences.
+The shell breakpoint is 964px (900px player plus two 32px watch gutters), matching
+the inline dock's 900px container breakpoint. Narrow layouts and closing playback
+restore the detail slot without destroying its component. Collapse belongs to
+the dock header; the player header retains the reopen button and tooltip.
+
 Series playback gets the same panel as an **episode list**. The provider is
 `PortalInlinePlayerComponent` (`libs/ui/playback/src/lib/portal-inline-player/`),
 the component both series hosts (Xtream `SerialDetailsComponent`, Stalker

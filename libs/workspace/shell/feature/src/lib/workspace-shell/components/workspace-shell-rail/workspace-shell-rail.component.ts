@@ -47,8 +47,26 @@ export class WorkspaceShellRailComponent {
     readonly entertainmentLinks = computed(() =>
         this.workspaceLinks().filter((link) => !isToolLink(link))
     );
+    readonly searchLinks = computed(() =>
+        this.workspaceLinks().filter(
+            (link) => link.path.join('/') === '/workspace/search'
+        )
+    );
     readonly toolLinks = computed(() =>
-        this.workspaceLinks().filter(isToolLink)
+        [
+            ...this.workspaceLinks().filter(
+                (link) =>
+                    isToolLink(link) &&
+                    link.path.join('/') !== '/workspace/search'
+            ),
+            ...this.primaryContextLinks().filter(
+                (link) => link.section === 'radio' || link.section === 'groups'
+            ),
+            ...this.secondaryContextLinks().filter(
+                (link) =>
+                    link.section !== 'search' || !this.searchLinks().length
+            ),
+        ].sort((a, b) => toolOrder(a) - toolOrder(b))
     );
 
     /** Self-hosted server storage: hidden while `inactive`. */
@@ -64,7 +82,16 @@ function isToolLink(link: PortalRailLink): boolean {
         '/workspace/sources',
         '/workspace/search',
         '/workspace/global-recent',
+        '/workspace/downloads',
     ].includes(link.path.join('/'));
+}
+
+function toolOrder(link: PortalRailLink): number {
+    if (link.path.join('/') === '/workspace/global-recent') return 0;
+    if (link.section === 'recently-added') return 1;
+    if (link.path.join('/') === '/workspace/sources') return 2;
+    if (link.path.join('/') === '/workspace/downloads') return 3;
+    return 4;
 }
 
 const SERVER_ICONS: Record<ServerConnectionState, string> = {

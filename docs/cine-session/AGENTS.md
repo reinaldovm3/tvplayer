@@ -24,8 +24,12 @@ e validado manualmente pelo PO, primeiro marco operacional privado.
 Encerramento autoriza commit/push somente em `cine-session/development`, sem
 upload do instalador, novos builds/testes, merge, force push ou release.
 A exceção estrita Figtree 800 foi aprovada; implementar o validador em tarefa
-posterior. Preservar as pendências; 05A/05B estão apenas registradas no ROADMAP,
-aguardando autorização para implementação. Ver MISSION-04-REPORT.md.
+posterior. Preservar as pendências. A Missão 05A está autorizada para navegação
+e refinamento incremental, com validação proporcional e dados sintéticos, sem
+commit/push, instalador ou gate completo. O PO informou avaliação manual positiva
+da 05A. O refinamento local do painel de episódios está autorizado, sem publicar
+ou empacotar; aguarda avaliação própria. 05B continua sem autorização.
+Ver MISSION-05A-REPORT.md e MISSION-05A-EPISODES-REPORT.md.
 O isolamento agora é imposto pela entrada Electron, antes da
 persistência; usar `pnpm run serve:backend`. A investigação solicitada no
 [relatório da Missão 02A](MISSION-02-REPORT.md) está documentada no

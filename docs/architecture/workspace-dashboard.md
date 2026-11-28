@@ -22,6 +22,14 @@ lower artwork tail remain. A filled synthetic Xtream catalogue/favourite E2E
 checks geometric separation, visible text and the ambient control at desktop,
 compact and phone widths, rather than relying on an empty dashboard.
 
+In the Cine Session Mission 05A presentation, recently watched live channels and
+recent sources are omitted, including their loading placeholders and Settings
+toggles. Their persisted options, source records and history remain untouched.
+Sources and History remain primary-rail destinations. Continue Watching retains
+movies/series; other discovery rails, hero and ambient artwork controls remain.
+The generic rail settings/data contracts below still describe the stored model,
+including the two options no longer exposed by this fork's presentation.
+
 ## Summary
 
 - The dashboard is the default `/workspace` landing page.

@@ -1,3 +1,4 @@
+import { registerAdaptiveLiveCategoryCases } from './adaptive-live-category.spec-cases';
 import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -230,6 +231,13 @@ describe('WorkspaceContextPanelComponent', () => {
         });
     });
 
+    registerAdaptiveLiveCategoryCases(() => fixture, {
+        ready: () => xtreamSelectedTypeContentState.set('ready'),
+        xtream: xtreamStore,
+        stalker: stalkerStore,
+        navigate: router.navigate,
+    });
+
     it('renders loading meta and blocks xtream category clicks until counts are ready', () => {
         fixture.componentRef.setInput('section', 'live');
         fixture.detectChanges();
@@ -274,12 +282,16 @@ describe('WorkspaceContextPanelComponent', () => {
         const actions = () =>
             Array.from(
                 fixture.nativeElement.querySelectorAll(
-                    '.context-header__action'
+                    '.context-header__action:not([data-test-id="context-hide-categories"])'
                 )
             ) as HTMLButtonElement[];
         expect(actions()).toHaveLength(3);
         expect(actions().every((button) => button.disabled)).toBe(true);
-        expect(fixture.componentInstance.focusTarget()).toBeNull();
+        expect(fixture.componentInstance.focusTarget()).toBe(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="context-hide-categories"]'
+            )
+        );
 
         xtreamCategories.set(loaded);
         xtreamIsLoadingCategories.set(false);
@@ -288,7 +300,11 @@ describe('WorkspaceContextPanelComponent', () => {
         expect(actions()).toHaveLength(3);
         expect(actions()[0].disabled).toBe(false);
         expect(actions()[1].disabled).toBe(false);
-        expect(fixture.componentInstance.focusTarget()).toBe(actions()[0]);
+        expect(fixture.componentInstance.focusTarget()).toBe(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="context-hide-categories"]'
+            )
+        );
     });
 
     it('keeps local xtream loading states quiet when no import is running', () => {
@@ -743,13 +759,20 @@ describe('WorkspaceContextPanelComponent', () => {
             }
         });
 
-        it('keeps VOD and series rails without the chevron', () => {
-            fixture.componentRef.setInput('section', 'vod');
-            xtreamSelectedCategoryId.set(1);
-            fixture.detectChanges();
+        it.each(['vod', 'series'])(
+            'offers the chevron on %s catalogues',
+            (section) => {
+                fixture.componentRef.setInput('section', section);
+                xtreamSelectedCategoryId.set(1);
+                fixture.detectChanges();
 
-            expect(hideButton()).toBeNull();
-        });
+                expect(hideButton()).not.toBeNull();
+                hideButton()?.click();
+                expect(liveSidebarService.stateOf('portal')()).toBe(
+                    'categories-hidden'
+                );
+            }
+        );
 
         it('renders no chevron in the popover presentation, whose footer restores the rail instead', () => {
             fixture.componentRef.setInput('section', 'live');

@@ -4,6 +4,7 @@
     [cdkDragDisabled]="!draggable() || busy()"
     cdkDragPreviewContainer="parent"
     [class.source-row--compact]="compact()"
+    [class.source-row--dense]="dense()"
     [class.source-row--current]="current()"
     [class.source-row--highlighted]="highlighted()"
     [class.source-row--failing]="failing()"
@@ -25,7 +26,7 @@
     <app-source-tile
         [playlist]="playlist()"
         [status]="status()"
-        [size]="compact() ? 'md' : 'lg'"
+        [size]="compact() || dense() ? 'md' : 'lg'"
     />
     <div
         class="source-row__body"

@@ -4,6 +4,32 @@
     [additionalSearchFailed]="failedPlaylists().length > 0"
 >
     <ng-container global-search-prefix>
+        @if (advancedSources().length) {
+            <details
+                class="global-search-advanced"
+                data-test-id="global-search-advanced"
+            >
+                <summary>
+                    {{ 'CINE.ADVANCED_SEARCH_SOURCES' | translate }}
+                </summary>
+                <nav
+                    [attr.aria-label]="
+                        'CINE.ADVANCED_SEARCH_SOURCES' | translate
+                    "
+                >
+                    @for (source of advancedSources(); track source.id) {
+                        <a
+                            [routerLink]="source.path"
+                            [queryParams]="{ q: term() }"
+                            >{{
+                                source.name ||
+                                    ('WORKSPACE.SHELL.RAIL_SOURCES' | translate)
+                            }}</a
+                        >
+                    }
+                </nav>
+            </details>
+        }
         <div #searchStatus tabindex="-1">
             @if (searchingPlaylists()) {
                 <p class="search-status" role="status">

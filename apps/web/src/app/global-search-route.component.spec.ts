@@ -1,4 +1,5 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -6,11 +7,23 @@ import { of } from 'rxjs';
 import { OPEN_STALKER_ITEM_STATE_KEY } from '@iptvnator/portal/shared/util';
 import { XtreamStore } from '@iptvnator/portal/xtream/data-access';
 import { ParentalLockService } from '@iptvnator/services';
-import { GlobalSearchRouteComponent } from './global-search-route.component';
+import type { GlobalSearchRouteComponent as GlobalSearchRouteInstance } from './global-search-route.component';
 import { StalkerGlobalSearchService } from './stalker-global-search.service';
 import type { StalkerGlobalSearchItem } from './stalker-global-search.types';
 
+@Component({ selector: 'app-search-results', template: '', standalone: true })
+class StubGlobalSearchResultsComponent {}
+jest.unstable_mockModule(
+    resolve('apps/web/src/app/xtream-search-results.lazy.ts'),
+    () => ({ SearchResultsComponent: StubGlobalSearchResultsComponent })
+);
+
 describe('GlobalSearchRouteComponent', () => {
+    let GlobalSearchRouteComponent: typeof import('./global-search-route.component').GlobalSearchRouteComponent;
+    beforeAll(async () => {
+        ({ GlobalSearchRouteComponent } =
+            await import('./global-search-route.component'));
+    });
     const globalUrl = '/workspace/search?q=Fixture%20comet';
     const filters = signal({ live: true, movie: false, series: true });
     const preview = {
@@ -25,7 +38,7 @@ describe('GlobalSearchRouteComponent', () => {
         portalUrl: 'https://portal.example.test/portal.php',
         macAddress: '00:1A:79:00:00:01',
     };
-    let component: GlobalSearchRouteComponent;
+    let component: GlobalSearchRouteInstance;
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -55,6 +68,34 @@ describe('GlobalSearchRouteComponent', () => {
         component = TestBed.runInInjectionContext(
             () => new GlobalSearchRouteComponent()
         );
+    });
+
+    it('issue 1 exposes the existing advanced source route without replacing global search', () => {
+        expect(component.advancedSources()).toEqual([
+            {
+                id: source._id,
+                name: source.title,
+                path: ['/workspace', 'stalker', source._id, 'search'],
+            },
+        ]);
+        expect(component.term()).toBe('Fixture comet');
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('issue 1 sanitizes URL-like source labels in advanced search links', () => {
+        const previousTitle = source.title;
+        source.title =
+            'https://provider.example.test/portal.php?username=synthetic-user&password=synthetic-password';
+        try {
+            expect(component.advancedSources()[0].name).not.toContain(
+                'synthetic-password'
+            );
+            expect(component.advancedSources()[0].name).not.toContain(
+                'username='
+            );
+        } finally {
+            source.title = previousTitle;
+        }
     });
 
     it('searches Stalker automatically with the applied global query and filters', () => {

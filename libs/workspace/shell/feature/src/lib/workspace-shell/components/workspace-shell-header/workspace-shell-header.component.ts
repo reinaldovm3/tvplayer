@@ -106,6 +106,9 @@ export class WorkspaceShellHeaderComponent {
      * isSettingsRoute computed.
      */
     readonly isSettingsRoute = input(false);
+    readonly showSourceSwitcher = input(true);
+    readonly showAddSourceAction = input(true);
+    readonly showDownloadsAction = input(true);
     /**
      * Parental lock indicator: `off` hides the button, `locked` offers the
      * PIN prompt, `unlocked` offers "Lock now".
@@ -400,13 +403,13 @@ export class WorkspaceShellHeaderComponent {
             case 'parental-lock':
                 return this.parentalLockState() !== 'off';
             case 'add-source':
-                return true;
+                return this.showAddSourceAction();
         }
     }
 
     private headerElement(): HTMLElement | null {
         return (this.hostElement.nativeElement as HTMLElement).querySelector(
-            '.workspace-header'
+            '.navigation-utilities'
         );
     }
 

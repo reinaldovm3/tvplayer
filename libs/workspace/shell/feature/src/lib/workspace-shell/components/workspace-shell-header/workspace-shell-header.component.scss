@@ -6,7 +6,7 @@
     min-width: 0;
 }
 
-.workspace-header {
+.navigation-utilities {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -19,6 +19,46 @@
     border-bottom: 1px solid var(--mat-sys-outline-variant);
     background: var(--app-header-bg, var(--mat-sys-surface-container-low));
     app-region: drag;
+}
+
+:host {
+    height: auto;
+}
+:host([hidden]) {
+    display: none;
+}
+.navigation-utilities {
+    height: auto;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 8px 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--app-content-bg);
+    .playlist-switcher {
+        flex: 0 1 240px;
+        min-width: 0;
+        max-width: 280px;
+    }
+    .search-field {
+        flex: 1 1 220px;
+        min-width: 0;
+        max-width: none;
+    }
+    .header-actions-cluster {
+        margin-left: auto;
+    }
+}
+@media (max-width: 640px) {
+    .navigation-utilities {
+        .playlist-switcher {
+            flex-basis: 100%;
+            max-width: none;
+        }
+        .search-field {
+            flex-basis: 100%;
+        }
+    }
 }
 
 .playlist-switcher {
@@ -452,7 +492,7 @@
 }
 
 @media (max-width: 780px) {
-    .workspace-header {
+    .navigation-utilities {
         padding-inline: 10px;
         padding-inline-start: max(
             10px,
@@ -482,14 +522,14 @@
 }
 
 @media (max-width: 640px) {
-    .workspace-header {
+    .navigation-utilities {
         padding-inline: 8px;
         gap: 8px;
     }
 
     // The frameless window controls sit over the rail's top band here (see
     // the rail), so the header drops the inset the global styles reserve.
-    :host-context(body.frameless-platform) .workspace-header {
+    :host-context(body.frameless-platform) .navigation-utilities {
         padding-right: 8px;
     }
 

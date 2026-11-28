@@ -12,6 +12,8 @@ import {
     ElementRef,
     ChangeDetectionStrategy,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { AdaptiveCategoryNavigationComponent } from './adaptive-category-navigation.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -86,6 +88,8 @@ interface WorkspaceCategoryLike {
 @Component({
     selector: 'app-workspace-context-panel',
     imports: [
+        NgTemplateOutlet,
+        AdaptiveCategoryNavigationComponent,
         CategoryLockMenuComponent,
         MatIconButton,
         MatIcon,
@@ -143,7 +147,67 @@ export class WorkspaceContextPanelComponent {
      * live categories dropdown while that rail is folded, where the chevron
      * would be meaningless (the popover's own footer restores the rail).
      */
-    readonly presentation = input<'sidebar' | 'popover'>('sidebar');
+    readonly presentation = input<'sidebar' | 'popover' | 'adaptive'>(
+        'sidebar'
+    );
+    private readonly adaptive = viewChild(AdaptiveCategoryNavigationComponent);
+    readonly navigationItems = computed(() =>
+        this.isXtreamCategories()
+            ? this.xtreamCategories()
+            : this.stalkerCategories()
+    );
+    readonly navigationSelected = computed(() =>
+        this.isXtreamCategories()
+            ? this.xtreamSelectedCategoryId()
+            : this.stalkerSelectedCategoryId()
+    );
+    readonly navigationReady = computed(() =>
+        this.isXtreamCategories()
+            ? this.xtreamStore.currentPlaylist()?.id ===
+                  this.context().playlistId &&
+              this.xtreamStore.selectedContentType() === this.section() &&
+              this.isXtreamCategoryInteractionEnabled()
+            : !this.isStalkerCategoryLoading() &&
+              !this.isStalkerCategoryFailed() &&
+              this.stalkerStore.currentPlaylist()?._id ===
+                  this.context().playlistId &&
+              this.stalkerStore.selectedContentType() === this.section()
+    );
+    readonly navigationKey = computed(() =>
+        JSON.stringify([
+            this.context().provider,
+            this.context().playlistId,
+            this.section(),
+        ])
+    );
+    canRestoreNavigation(): boolean {
+        return (
+            this.router.url.split('?')[0].split('/').filter(Boolean).length ===
+            4
+        );
+    }
+    openCategories(): void {
+        this.isSearchOpen.set(true);
+        this.adaptive()?.open();
+    }
+    onAdaptiveCategoryPicked(item: WorkspaceCategoryViewItem): void {
+        if (
+            this.isXtreamCategories() &&
+            String(item.category_id ?? item.id) === '*'
+        ) {
+            this.adaptive()?.close();
+            clearCategoryScope({
+                router: this.router,
+                provider: 'xtreams',
+                store: this.xtreamStore,
+                playlistId: this.context().playlistId,
+                section: this.section(),
+                searchQuery: this.searchSync.searchQuery(),
+            });
+        } else if (this.isXtreamCategories())
+            this.onXtreamCategoryClicked(item);
+        else this.onStalkerCategoryClicked(item);
+    }
     /** A category was picked; the popover host closes on it. */
     readonly categorySelected = output<void>();
 
@@ -164,7 +228,8 @@ export class WorkspaceContextPanelComponent {
     readonly canHideCategories = computed(
         () =>
             this.presentation() === 'sidebar' &&
-            this.isLiveSection() &&
+            (this.isLiveSection() ||
+                ['vod', 'series'].includes(this.section())) &&
             !this.contextDrawer?.isOpen() &&
             !(
                 this.context().provider === 'xtreams' &&
@@ -479,6 +544,9 @@ export class WorkspaceContextPanelComponent {
 
     constructor() {
         effect(() => {
+            if (this.presentation() === 'adaptive') this.isSearchOpen.set(true);
+        });
+        effect(() => {
             if (this.isSearchOpen()) {
                 queueMicrotask(() => {
                     this.searchInput()?.nativeElement.focus();
@@ -716,6 +784,7 @@ export class WorkspaceContextPanelComponent {
         }
         const categoryId = numericCategoryId;
         this.contextDrawer?.close();
+        this.adaptive()?.close();
         this.categorySelected.emit();
 
         const currentSelectedId = this.xtreamSelectedCategoryId();
@@ -774,6 +843,7 @@ export class WorkspaceContextPanelComponent {
         const categoryId = String(item.category_id ?? '*');
 
         this.contextDrawer?.close();
+        this.adaptive()?.close();
         this.categorySelected.emit();
 
         const currentSelectedId = this.stalkerSelectedCategoryId();

@@ -249,4 +249,63 @@ describe('PortalInlinePlayerComponent fullscreen episode panel host', () => {
         ).click();
         expect(seasonsPicked).toEqual(['2']);
     });
+
+    it('reuses seasons inline, keeps episode selection open, and can collapse/restore without remounting the player', async () => {
+        await setup();
+        fixture.componentRef.setInput('playback', episodePlayback);
+        fixture.componentRef.setInput('seriesEpisodes', seriesEpisodes);
+        fixture.detectChanges();
+        const player = fixture.nativeElement.querySelector(
+            'app-web-player-view'
+        );
+        const collapse = fixture.nativeElement.querySelector(
+            '[data-test-id="inline-episodes-collapse"]'
+        ) as HTMLButtonElement;
+        const dock = () =>
+            fixture.nativeElement.querySelector('.player-shell__episode-dock');
+        const selected: unknown[] = [];
+        component.upNextEpisodeSelected.subscribe((item) =>
+            selected.push(item)
+        );
+        expect(dock().querySelectorAll('.season-tabs__pill')).toHaveLength(2);
+        expect(dock().querySelector('[aria-current="true"]')).not.toBeNull();
+        dock()
+            .querySelector('[data-test-id="fullscreen-episode-panel-episode"]')
+            .click();
+        expect(selected).toEqual([expect.objectContaining({ id: 11 })]);
+        expect(dock()).not.toBeNull();
+        expect(
+            collapse.closest('.player-shell__episode-heading')
+        ).not.toBeNull();
+        collapse.click();
+        fixture.detectChanges();
+        const toggle = fixture.nativeElement.querySelector(
+            '[data-test-id="inline-episodes-toggle"]'
+        ) as HTMLButtonElement;
+        expect(dock()).toBeNull();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(
+            fixture.nativeElement.getAttribute('data-inline-episodes-available')
+        ).toBe('true');
+        expect(fixture.nativeElement.querySelector('app-web-player-view')).toBe(
+            player
+        );
+        toggle.click();
+        fixture.detectChanges();
+        expect(dock()).not.toBeNull();
+        expect(
+            dock()
+                .querySelector('[data-test-id="inline-episodes-collapse"]')
+                .getAttribute('aria-expanded')
+        ).toBe('true');
+        panelEnabled.set(false);
+        fixture.detectChanges();
+        expect(component.episodePanel.panelTemplate()).toBeNull();
+        expect(dock()).not.toBeNull(); // Fullscreen opt-out is independent.
+        fixture.componentRef.setInput('playback', null);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.getAttribute('data-inline-episodes-available')
+        ).toBe('false');
+    });
 });

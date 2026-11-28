@@ -72,6 +72,28 @@ describe('WorkspaceShellHeaderComponent', () => {
         fixture.detectChanges();
     });
 
+    it('issue 1 keeps contextual search and the command palette while hiding redundant global actions', () => {
+        fixture.componentRef.setInput('isElectron', true);
+        fixture.componentRef.setInput('showAddSourceAction', false);
+        fixture.componentRef.setInput('showDownloadsAction', false);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="header-add-source"]'
+            )
+        ).toBeNull();
+        expect(fixture.componentInstance.overflowCandidates()).not.toContain(
+            'add-source'
+        );
+        const opened = jest.fn();
+        fixture.componentInstance.commandPaletteRequested.subscribe(opened);
+        fixture.nativeElement.querySelector('.command-trigger').click();
+        expect(opened).toHaveBeenCalledTimes(1);
+        expect(
+            fixture.nativeElement.querySelector('#workspace-shell-search-input')
+        ).not.toBeNull();
+    });
+
     it('emits search input changes as user types', () => {
         const emitted: string[] = [];
         component.searchChanged.subscribe((value) => emitted.push(value));
@@ -869,7 +891,7 @@ describe('WorkspaceShellHeaderComponent', () => {
                     'clientWidth',
                     'get'
                 ).mockImplementation(function (this: HTMLElement) {
-                    return this.classList.contains('workspace-header')
+                    return this.classList.contains('navigation-utilities')
                         ? headerWidth
                         : 0;
                 });
@@ -1006,7 +1028,9 @@ describe('WorkspaceShellHeaderComponent', () => {
             observedFixture.componentRef.setInput('canUseSearch', true);
             observedFixture.detectChanges();
             const root: HTMLElement = observedFixture.nativeElement;
-            const header = root.querySelector('.workspace-header') as Element;
+            const header = root.querySelector(
+                '.navigation-utilities'
+            ) as Element;
             const switcher = root.querySelector(
                 '.playlist-switcher'
             ) as Element;

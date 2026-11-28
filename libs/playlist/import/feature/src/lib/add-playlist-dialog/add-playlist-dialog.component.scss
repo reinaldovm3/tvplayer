@@ -36,9 +36,9 @@
         background: var(--app-card-hover-bg);
     }
     &.active {
-        background: var(--app-list-selected-bg);
-        color: var(--app-list-selected-fg);
-        border-color: var(--app-list-selected-outline);
+        background: var(--app-selection-surface);
+        color: var(--app-selection-text-color);
+        border-color: var(--app-brand-rose);
     }
     &:disabled {
         cursor: default;

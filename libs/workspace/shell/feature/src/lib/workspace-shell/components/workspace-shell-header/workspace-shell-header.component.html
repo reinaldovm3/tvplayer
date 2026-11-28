@@ -1,5 +1,5 @@
 <header
-    class="workspace-header"
+    class="navigation-utilities"
     [class.is-settings-route]="isSettingsRoute()"
     [appLayoutSlide]="leadingNavigationKey()"
     [layoutSlideRecordOn]="controlsLayoutKey()"
@@ -54,7 +54,7 @@
          playlist-scoped, but Settings is a global page. Per the UX
          audit, leaving them visible implied switching playlists changes
          which settings you're editing. -->
-    @if (!isSettingsRoute()) {
+    @if (!isSettingsRoute() && showSourceSwitcher()) {
         <app-playlist-switcher
             class="playlist-switcher"
             [currentTitle]="playlistTitle()"
@@ -233,7 +233,7 @@
             class="header-actions header-actions--global"
             [class.header-actions--divided]="hasInlineContextualActions()"
         >
-            @if (isActionInline('add-source')) {
+            @if (showAddSourceAction() && isActionInline('add-source')) {
                 <button
                     type="button"
                     mat-icon-button
@@ -268,7 +268,7 @@
                     <mat-icon>bolt</mat-icon>
                 </button>
             }
-            @if (isElectron()) {
+            @if (isElectron() && showDownloadsAction()) {
                 <span class="download-btn-wrap">
                     @if (hasActiveDownloads()) {
                         <span class="download-activity-bar" aria-hidden="true">

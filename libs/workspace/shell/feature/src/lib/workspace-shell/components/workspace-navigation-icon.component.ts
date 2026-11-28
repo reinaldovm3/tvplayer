@@ -10,6 +10,12 @@ import { APP_ICONS } from '@iptvnator/ui/components/app-icons';
 // Native SVG primitives keep the rail's existing icon semantics and currentColor.
 // No extra icon font or dependency. Provider context links retain Material Icons.
 const PATHS: Record<string, string[]> = {
+    download: ['M12 3v12', 'm7 10 5 5 5-5', 'M4 17v4h16v-4'],
+    new_releases: [
+        'M4 5h16v16H4z',
+        'M8 2v6M16 2v6M4 11h16',
+        'M12 14v4M10 16h4',
+    ],
     dashboard: ['M3 10 12 3 21 10', 'M5 9v12h5v-7h4v7h5V9'],
     live_tv: ['M4 7h16v14H4z', 'm8 3 4 4 4-4', 'm10 11 5 3-5 3z'],
     movie: ['M4 3h16v18H4z', 'M8 3v18M16 3v18M4 8h4m8 0h4M4 16h4m8 0h4'],

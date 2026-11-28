@@ -113,6 +113,11 @@ export class WorkspaceShellRouteStateService {
                 path: ['/workspace/search'],
                 exact: true,
             });
+            links.push({
+                icon: 'download',
+                tooltip: this.translateText('DOWNLOADS.TITLE'),
+                path: ['/workspace/downloads'],
+            });
         }
 
         links.push({
@@ -263,7 +268,18 @@ export class WorkspaceShellRouteStateService {
     readonly secondaryContextLinks = computed<PortalRailLink[]>(() => {
         this.languageTick();
 
-        const context = this.railContext();
+        const current = this.railContext();
+        const active =
+            this.activePlaylist() ??
+            (this.playlists().length === 1 ? this.playlists()[0] : null);
+        const context =
+            current ??
+            (active
+                ? {
+                      provider: getProviderFromPlaylist(active),
+                      playlistId: active._id,
+                  }
+                : null);
         if (!context) {
             return [];
         }
@@ -274,7 +290,11 @@ export class WorkspaceShellRouteStateService {
                 playlistId: context.playlistId,
                 supportsDownloads: this.runtime.supportsDownloads,
                 workspace: true,
-            }).secondary.filter((link) => link.section !== 'downloads'),
+            }).secondary.filter(
+                (link) =>
+                    link.section !== 'downloads' &&
+                    (current !== null || link.section === 'recently-added')
+            ),
             context.provider,
             (key, params) => this.translateText(key, params)
         );

@@ -38,10 +38,12 @@ import { WorkspaceKeyboardShortcutsService } from '../workspace-keyboard-shortcu
 import { WorkspaceLiveCategoriesPopoverService } from '../workspace-live-categories-popover/workspace-live-categories-popover.service';
 import { WorkspaceShellContextDrawerService } from '@iptvnator/workspace/shell/util';
 import { LIVE_CATEGORIES_POPOVER } from '@iptvnator/portal/shared/util';
+import { WorkspaceContextPanelComponent } from '../workspace-context-panel/workspace-context-panel.component';
 
 @Component({
     selector: 'app-workspace-shell',
     imports: [
+        WorkspaceContextPanelComponent,
         CdkTrapFocus,
         ExternalPlaybackDockComponent,
         LayoutSlideDirective,
@@ -80,6 +82,28 @@ import { LIVE_CATEGORIES_POPOVER } from '@iptvnator/portal/shared/util';
     ],
 })
 export class WorkspaceShellComponent {
+    readonly adaptiveCategories = viewChild(WorkspaceContextPanelComponent);
+    usesAdaptiveCategories(): boolean {
+        return (
+            this.facade.contextPanel() === 'category' &&
+            ['xtreams', 'stalker'].includes(
+                this.facade.currentContext()?.provider ?? ''
+            )
+        );
+    }
+    usesHorizontalFavorites(): boolean {
+        return (
+            this.facade.contextPanel() === 'collection' &&
+            (this.facade.currentSection() === 'favorites' ||
+                this.routeState.currentRoute().kind === 'global-favorites')
+        );
+    }
+    private readonly routeState = inject(WorkspaceShellRouteStateService);
+    openContextNavigation(): void {
+        if (this.usesAdaptiveCategories())
+            this.adaptiveCategories()?.openCategories();
+        else this.contextDrawer.toggle();
+    }
     readonly facade = inject(WorkspaceShellFacade);
     readonly keyboardShortcuts = inject(WorkspaceKeyboardShortcutsService);
     readonly contextDrawer = inject(WorkspaceShellContextDrawerService);

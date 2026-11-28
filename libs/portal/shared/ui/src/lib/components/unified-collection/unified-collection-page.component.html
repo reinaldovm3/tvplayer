@@ -131,7 +131,7 @@
                     }}</mat-icon>
                 </button>
             }
-            @if (currentTypeItems().length > 0) {
+            @if (currentTypeItems().length > 0 && !allFavorites()) {
                 <button
                     type="button"
                     mat-icon-button
@@ -157,27 +157,44 @@
         </div>
 
         <div class="collection-header-toggles">
-            @if (showContentToggle()) {
+            @if (showContentToggle() || mode() === 'favorites') {
                 <mat-button-toggle-group
                     class="content-toggle"
-                    [value]="selectedContentType()"
-                    (change)="onContentTypeChange($event.value)"
+                    [value]="allFavorites() ? 'all' : selectedContentType()"
+                    (change)="onFavoriteFilterChange($event.value)"
                     hideSingleSelectionIndicator
                 >
-                    @if (hasLive()) {
-                        <mat-button-toggle value="live">
-                            {{ 'PORTALS.LIVE_TV' | translate }}
-                        </mat-button-toggle>
+                    @if (mode() === 'favorites') {
+                        <mat-button-toggle value="all">{{
+                            'CINE.ALL' | translate
+                        }}</mat-button-toggle>
                     }
-                    @if (hasMovies()) {
-                        <mat-button-toggle value="movie">
-                            {{ 'PORTALS.MOVIES' | translate }}
-                        </mat-button-toggle>
+                    @if (hasMovies() || mode() === 'favorites') {
+                        <mat-button-toggle
+                            value="movie"
+                            [disabled]="!hasMovies()"
+                            >{{
+                                'PORTALS.MOVIES' | translate
+                            }}</mat-button-toggle
+                        >
                     }
-                    @if (hasSeries()) {
-                        <mat-button-toggle value="series">
-                            {{ 'PORTALS.SERIES' | translate }}
-                        </mat-button-toggle>
+                    @if (hasSeries() || mode() === 'favorites') {
+                        <mat-button-toggle
+                            value="series"
+                            [disabled]="!hasSeries()"
+                            >{{
+                                'PORTALS.SERIES' | translate
+                            }}</mat-button-toggle
+                        >
+                    }
+                    @if (hasLive() || mode() === 'favorites') {
+                        <mat-button-toggle
+                            value="live"
+                            [disabled]="!hasLive()"
+                            >{{
+                                'PORTALS.LIVE_TV' | translate
+                            }}</mat-button-toggle
+                        >
                     }
                 </mat-button-toggle-group>
             }
@@ -213,52 +230,51 @@
     <div
         class="collection-content"
         [class.collection-content--reloading]="showReloadIndicator()"
+        [class.collection-content--all]="allFavorites()"
         [attr.aria-busy]="isReloading() ? 'true' : null"
     >
-        @switch (selectedContentType()) {
-            @case ('live') {
-                @if (hasLive()) {
-                    <app-unified-live-tab
-                        [items]="liveItems()"
-                        [mode]="mode()"
-                        [searchTerm]="workspaceSearchTerm()"
-                        [autoOpenItem]="pendingAutoOpenLiveItem()"
-                        [favoriteUids]="favoriteUidSet()"
-                        [sortMode]="favSortMode()"
-                        [isSidebarCollapsed]="isSidebarCollapsed()"
-                        [reloading]="showReloadIndicator()"
-                        (removeItem)="onRemoveItem($event)"
-                        (favoriteToggled)="onFavoriteToggled($event)"
-                        (reorderItems)="onReorder($event)"
-                        (itemPlayed)="onItemPlayed($event)"
-                        (autoOpenHandled)="onLiveAutoOpenHandled()"
-                        (restoreSidebarRequested)="toggleSidebar()"
-                    />
-                }
+        @if (allFavorites() || selectedContentType() === 'live') {
+            @if (hasLive()) {
+                <app-unified-live-tab
+                    [items]="liveItems()"
+                    [mode]="mode()"
+                    [searchTerm]="workspaceSearchTerm()"
+                    [autoOpenItem]="pendingAutoOpenLiveItem()"
+                    [favoriteUids]="favoriteUidSet()"
+                    [sortMode]="favSortMode()"
+                    [isSidebarCollapsed]="isSidebarCollapsed()"
+                    [reloading]="showReloadIndicator()"
+                    (removeItem)="onRemoveItem($event)"
+                    (favoriteToggled)="onFavoriteToggled($event)"
+                    (reorderItems)="onReorder($event)"
+                    (itemPlayed)="onItemPlayed($event)"
+                    (autoOpenHandled)="onLiveAutoOpenHandled()"
+                    (restoreSidebarRequested)="toggleSidebar()"
+                />
             }
-            @case ('movie') {
-                @if (hasMovies()) {
-                    <app-unified-grid-tab
-                        [items]="movieItems()"
-                        [mode]="mode()"
-                        [contentType]="'movie'"
-                        [searchTerm]="workspaceSearchTerm()"
-                        (itemSelected)="onGridItemSelected($event)"
-                        (removeItem)="onRemoveItem($event)"
-                    />
-                }
+        }
+        @if (allFavorites() || selectedContentType() === 'movie') {
+            @if (hasMovies()) {
+                <app-unified-grid-tab
+                    [items]="movieItems()"
+                    [mode]="mode()"
+                    [contentType]="'movie'"
+                    [searchTerm]="workspaceSearchTerm()"
+                    (itemSelected)="onGridItemSelected($event)"
+                    (removeItem)="onRemoveItem($event)"
+                />
             }
-            @case ('series') {
-                @if (hasSeries()) {
-                    <app-unified-grid-tab
-                        [items]="seriesItems()"
-                        [mode]="mode()"
-                        [contentType]="'series'"
-                        [searchTerm]="workspaceSearchTerm()"
-                        (itemSelected)="onGridItemSelected($event)"
-                        (removeItem)="onRemoveItem($event)"
-                    />
-                }
+        }
+        @if (allFavorites() || selectedContentType() === 'series') {
+            @if (hasSeries()) {
+                <app-unified-grid-tab
+                    [items]="seriesItems()"
+                    [mode]="mode()"
+                    [contentType]="'series'"
+                    [searchTerm]="workspaceSearchTerm()"
+                    (itemSelected)="onGridItemSelected($event)"
+                    (removeItem)="onRemoveItem($event)"
+                />
             }
         }
 

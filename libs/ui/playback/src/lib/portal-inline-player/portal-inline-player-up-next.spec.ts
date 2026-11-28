@@ -415,10 +415,8 @@ describe('PortalInlinePlayerComponent up next rail', () => {
         expect(streak.length).toBe(0);
     });
 
-    /** Renders, then feeds a stage size as the ResizeObserver would. */
-    function renderWithStage(width: number, height: number): void {
-        fixture.detectChanges();
-        component.stageSize.set({ width, height });
+    /** Placement is container CSS; availability does not depend on video height. */
+    function renderPanel(): void {
         fixture.detectChanges();
     }
 
@@ -426,8 +424,7 @@ describe('PortalInlinePlayerComponent up next rail', () => {
         await setup(true);
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        // 1600 - 500 * 16/9 = ~711px leftover — plenty for the rail.
-        renderWithStage(1600, 500);
+        renderPanel();
 
         expect(component.upNextRailVisible()).toBe(true);
         expect(railEl()).toBeTruthy();
@@ -438,44 +435,39 @@ describe('PortalInlinePlayerComponent up next rail', () => {
         ).toBe(2);
     });
 
-    it('gates on the width the rail actually gets, after padding and gap', async () => {
+    it('keeps the enabled panel available independently of leftover video space', async () => {
         await setup(true);
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        // At 500px tall the docked layout spends 24px padding + 18px gap, so
-        // the rail clears 320px only above a ~1208px stage.
-        renderWithStage(1180, 500);
-        expect(component.upNextRailVisible()).toBe(false);
-        expect(railEl()).toBeNull();
+        renderPanel();
+        expect(component.upNextRailVisible()).toBe(true);
+        expect(railEl()).toBeTruthy();
 
-        renderWithStage(1230, 500);
+        renderPanel();
         expect(component.upNextRailVisible()).toBe(true);
         expect(railEl()).toBeTruthy();
     });
 
-    it('stays docked once shown — the modifier padding cannot flip the gate', async () => {
+    it('keeps the enabled panel available after another render', async () => {
         await setup(true);
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        renderWithStage(1600, 500);
+        renderPanel();
         expect(component.upNextRailVisible()).toBe(true);
 
-        // Border-box measurement: the observer reports the same size after
-        // the rail modifier adds its padding, so visibility does not oscillate.
-        component.stageSize.set({ width: 1600, height: 500 });
         fixture.detectChanges();
 
         expect(component.upNextRailVisible()).toBe(true);
     });
 
-    it('keeps the centered theater layout when the stage is near 16:9', async () => {
+    it('offers the panel on a normal 16:9 stage rather than hiding it', async () => {
         await setup(true);
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        renderWithStage(1280, 720);
+        renderPanel();
 
-        expect(component.upNextRailVisible()).toBe(false);
-        expect(railEl()).toBeNull();
+        expect(component.upNextRailVisible()).toBe(true);
+        expect(railEl()).toBeTruthy();
     });
 
     it('never shows the rail for movies (no episode content info)', async () => {
@@ -490,7 +482,7 @@ describe('PortalInlinePlayerComponent up next rail', () => {
             },
         });
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        renderWithStage(1600, 500);
+        renderPanel();
 
         expect(component.upNextRailVisible()).toBe(false);
         expect(railEl()).toBeNull();
@@ -500,7 +492,7 @@ describe('PortalInlinePlayerComponent up next rail', () => {
         await setup(false);
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        renderWithStage(1600, 500);
+        renderPanel();
 
         expect(component.upNextRailVisible()).toBe(false);
         expect(railEl()).toBeNull();
@@ -510,7 +502,7 @@ describe('PortalInlinePlayerComponent up next rail', () => {
         await setup(true, 'embedded-mpv');
         fixture.componentRef.setInput('playback', seriesPlayback);
         fixture.componentRef.setInput('upNextEpisodes', upNextItems);
-        renderWithStage(1600, 500);
+        renderPanel();
 
         expect(component.upNextRailVisible()).toBe(false);
         expect(railEl()).toBeNull();
@@ -528,7 +520,7 @@ describe('PortalInlinePlayerComponent up next rail', () => {
                 };
             }
         ).upNextEpisodeSelected.subscribe((item) => selected.push(item));
-        renderWithStage(1600, 500);
+        renderPanel();
 
         const buttons = fixture.nativeElement.querySelectorAll(
             '[data-testid="up-next-episode"]'

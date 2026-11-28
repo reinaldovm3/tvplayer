@@ -6,11 +6,13 @@ import {
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import {
     IsActiveMatchOptions,
     Router,
     RouterLink,
-    RouterLinkActive,
+    NavigationEnd,
 } from '@angular/router';
 import {
     PortalRailLink,
@@ -24,7 +26,6 @@ import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.c
         MatIcon,
         MatTooltip,
         RouterLink,
-        RouterLinkActive,
         WorkspaceNavigationIconComponent,
     ],
     templateUrl: './workspace-shell-rail-links.component.html',
@@ -33,6 +34,12 @@ import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.c
 })
 export class WorkspaceShellRailLinksComponent {
     private readonly router = inject(Router);
+    private readonly navigation = toSignal(
+        this.router.events.pipe(
+            filter((event) => event instanceof NavigationEnd)
+        ),
+        { initialValue: null }
+    );
 
     readonly links = input<PortalRailLink[]>([]);
     readonly showLabels = input(false);
@@ -53,7 +60,21 @@ export class WorkspaceShellRailLinksComponent {
     }
 
     isActive(link: PortalRailLink): boolean {
+        this.navigation();
         const selectedSection = this.selectedSection();
+        const path = link.path.join('/');
+        if (selectedSection && path.startsWith('/workspace/library/')) {
+            const sections: Record<string, string[]> = {
+                live: ['live', 'itv', 'radio', 'all', 'groups'],
+                movie: ['vod'],
+                series: ['series'],
+            };
+            return (
+                sections[path.split('/').slice(-1)[0] ?? '']?.includes(
+                    selectedSection
+                ) ?? false
+            );
+        }
         if (selectedSection && link.section) {
             return selectedSection === link.section;
         }

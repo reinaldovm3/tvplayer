@@ -2,6 +2,17 @@
      hardware Escape and cannot reach the inert header toggle or the
      aria-hidden backdrop, so the trapped drawer itself must always carry a
      dismiss control — even when a category list is loading or empty. -->
+@if (isContextPanelCollapsed()) {
+    <button
+        type="button"
+        class="category-restore"
+        data-test-id="context-show-categories"
+        [attr.aria-label]="'LAYOUT.SHOW_CATEGORIES' | translate"
+        (click)="showCategories()"
+    >
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </button>
+}
 <div class="context-drawer-header">
     <button
         type="button"
@@ -38,9 +49,9 @@
                 [class.context-panel--collapsed]="isContextPanelCollapsed()"
                 [attr.inert]="isContextPanelInert() ? '' : null"
                 appResizable
-                [minWidth]="240"
+                [minWidth]="220"
                 [maxWidth]="560"
-                [defaultWidth]="300"
+                [defaultWidth]="260"
                 storageKey="sidebar-width"
             >
                 <app-workspace-context-panel

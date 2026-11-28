@@ -25,7 +25,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { NotificationService } from '@iptvnator/services/notifications';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
     ChannelListSkeletonComponent,
     MenuItemRadioCheckDirective,
@@ -149,6 +149,14 @@ export class UnifiedCollectionPageComponent implements AfterContentInit {
         this.viewStateHistory.current()?.selectedContentType ?? 'live'
     );
     readonly selectedContentType = this.contentType.selected;
+    readonly showAllFavorites = signal(true);
+    readonly allFavorites = computed(
+        () => this.mode() === 'favorites' && this.showAllFavorites()
+    );
+    onFavoriteFilterChange(value: CollectionContentType | 'all'): void {
+        this.showAllFavorites.set(value === 'all');
+        if (value !== 'all') this.onContentTypeChange(value);
+    }
     readonly liveItems = this.contentType.liveItems;
     readonly movieItems = this.contentType.movieItems;
     readonly seriesItems = this.contentType.seriesItems;
@@ -264,7 +272,9 @@ export class UnifiedCollectionPageComponent implements AfterContentInit {
         setupClearCollectionViewCommand({
             mode: this.mode,
             selectedContentType: this.selectedContentType,
-            currentTypeItems: this.currentTypeItems,
+            currentTypeItems: computed(() =>
+                this.allFavorites() ? [] : this.currentTypeItems()
+            ),
             labelKey: this.clearButtonTooltipKey,
             typeLabelKey: this.currentTypeLabelKey,
             run: () => this.clearAllCurrent(),

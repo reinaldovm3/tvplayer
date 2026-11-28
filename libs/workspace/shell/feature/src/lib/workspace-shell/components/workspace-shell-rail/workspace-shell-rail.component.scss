@@ -4,6 +4,31 @@
     min-height: 0;
 }
 
+.rail-global-search {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.rail-utilities {
+    width: 100%;
+    min-width: 0;
+    app-region: no-drag;
+}
+
+@media (max-width: 640px) {
+    .app-rail {
+        flex-wrap: wrap;
+        overflow-x: hidden;
+        height: auto;
+        touch-action: auto;
+    }
+    .rail-utilities {
+        flex: 1 1 100%;
+        order: 2;
+    }
+}
+
 .app-rail {
     display: flex;
     flex-direction: column;
@@ -382,7 +407,7 @@
 // under them (a click on Settings closed the window).
 @media (max-width: 640px) {
     :host-context(body.frameless-platform) {
-        padding-right: 196px;
+        padding-right: 0;
         // Continues the rail's bottom border under the controls.
         box-shadow: inset 0 -1px 0 var(--mat-sys-outline-variant);
     }
@@ -424,5 +449,17 @@
         .rail-server__dot {
             background: var(--app-expiry-expired-text);
         }
+    }
+}
+
+// Keep transferred tools reachable below the native window-control band.
+@media (max-width: 640px) {
+    .app-rail {
+        height: auto;
+        max-height: 40vh;
+        flex-wrap: wrap;
+        overflow-x: hidden;
+        overflow-y: auto;
+        touch-action: pan-y pinch-zoom;
     }
 }

@@ -1,5 +1,8 @@
 {
     "CINE": {
+        "ADVANCED_SEARCH_SOURCES": "Advanced search by source",
+        "ALL": "All",
+        "CUSTOMIZE_CATEGORIES": "Personalize quick categories",
         "HOME_TITLE": "Your next session starts here.",
         "AMBIENT": "Artwork colours",
         "ON": "On",

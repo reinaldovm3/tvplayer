@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    effect,
     inject,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,6 +24,17 @@ import { StateViewComponent } from '@iptvnator/ui/state';
 import type { DashboardRailCard } from './dashboard-rail.component';
 
 export type CineLibraryKind = 'live' | 'movie' | 'series';
+
+export function isCineLibrarySource(
+    playlist: PlaylistMeta,
+    kind: CineLibraryKind
+): boolean {
+    return (
+        kind === 'live' ||
+        isXtreamAccountPlaylist(playlist) ||
+        isStalkerAccountPlaylist(playlist)
+    );
+}
 
 /** Select a source and enter its existing catalogue; never creates a new one. */
 export function cineLibraryPath(
@@ -79,9 +91,6 @@ export function cineLibraryPath(
                         </a>
                     }
                 </nav>
-                <p class="cine-library__note">
-                    {{ 'CINE.M3U_NOTE' | translate }}
-                </p>
             } @else {
                 <app-state-view
                     icon="video_library"
@@ -89,7 +98,10 @@ export function cineLibraryPath(
                         'HOME.PLAYLISTS.SOURCES_WELCOME_TITLE' | translate
                     "
                     [description]="
-                        'HOME.PLAYLISTS.SOURCES_WELCOME_BODY' | translate
+                        (hasIncompatibleSources()
+                            ? 'CINE.M3U_NOTE'
+                            : 'HOME.PLAYLISTS.SOURCES_WELCOME_BODY'
+                        ) | translate
                     "
                     [actionLabel]="'WORKSPACE.SOURCES.ADD_SOURCE' | translate"
                     actionIcon="add"
@@ -116,20 +128,33 @@ export class CineLibraryComponent {
               ? 'HOME.PLAYLISTS.CONTENT_SERIES'
               : 'HOME.PLAYLISTS.FEATURE_LIVE_TITLE';
     readonly cards = computed<DashboardRailCard[]>(() =>
-        this.playlists().map((playlist) => ({
-            id: playlist._id,
-            title: playlistDisplayLabel(
-                playlist.title || playlist.filename || ''
-            ),
-            icon:
-                this.kind === 'live'
-                    ? 'live_tv'
-                    : this.kind === 'movie'
-                      ? 'movie'
-                      : 'tv',
-            link: cineLibraryPath(playlist, this.kind),
-        }))
+        this.playlists()
+            .filter((playlist) => isCineLibrarySource(playlist, this.kind))
+            .map((playlist) => ({
+                id: playlist._id,
+                title: playlistDisplayLabel(
+                    playlist.title || playlist.filename || ''
+                ),
+                icon:
+                    this.kind === 'live'
+                        ? 'live_tv'
+                        : this.kind === 'movie'
+                          ? 'movie'
+                          : 'tv',
+                link: cineLibraryPath(playlist, this.kind),
+            }))
     );
+    readonly hasIncompatibleSources = computed(
+        () => this.playlists().length > 0 && this.cards().length === 0
+    );
+
+    constructor() {
+        effect(() => {
+            const cards = this.cards();
+            if (cards.length === 1)
+                void this.router.navigate(cards[0].link, { replaceUrl: true });
+        });
+    }
     openSources(): void {
         void this.router.navigate(['/workspace/sources']);
     }

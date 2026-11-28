@@ -297,7 +297,9 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             // rail itself takes focus.
             expect(panel.focusTarget).toHaveBeenCalledTimes(1);
             expect(document.activeElement).toBe(
-                fixture.nativeElement.querySelector('aside.context-panel--route')
+                fixture.nativeElement.querySelector(
+                    'aside.context-panel--route'
+                )
             );
 
             const control = document.createElement('button');
@@ -329,7 +331,7 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             );
         });
 
-        it('does not collapse the categories rail on non-live sections', () => {
+        it('collapses VOD categories and offers a keyboard-accessible restore button', () => {
             setupLiveCategory('vod');
 
             liveSidebarService.setState('portal', 'collapsed');
@@ -338,6 +340,15 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             const aside = fixture.nativeElement.querySelector(
                 'aside.context-panel--route'
             );
+            expect(aside.classList.contains('context-panel--collapsed')).toBe(
+                true
+            );
+            const restore = fixture.nativeElement.querySelector(
+                '[data-test-id="context-show-categories"]'
+            );
+            expect(restore).not.toBeNull();
+            restore.click();
+            fixture.detectChanges();
             expect(aside.classList.contains('context-panel--collapsed')).toBe(
                 false
             );

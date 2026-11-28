@@ -21,8 +21,16 @@
             />
         </span>
     </a>
+    @if (searchLinks().length) {
+        <app-workspace-shell-rail-links
+            class="rail-global-search"
+            [links]="searchLinks()"
+            [showLabels]="true"
+        />
+    }
     <app-workspace-shell-rail-links
         [links]="entertainmentLinks()"
+        [selectedSection]="selectedSection()"
         [showLabels]="true"
     />
     @if (toolLinks().length) {
@@ -34,24 +42,7 @@
         />
     }
 
-    @if (primaryContextLinks().length > 0) {
-        <div class="rail-context-region" [class]="railProviderClass()">
-            <app-workspace-shell-rail-links
-                activeClass="is-active"
-                [selectedSection]="selectedSection()"
-                [links]="primaryContextLinks()"
-            />
-
-            @if (secondaryContextLinks().length > 0) {
-                <div class="rail-divider"></div>
-                <app-workspace-shell-rail-links
-                    activeClass="is-active"
-                    [selectedSection]="selectedSection()"
-                    [links]="secondaryContextLinks()"
-                />
-            }
-        </div>
-    }
+    <div class="rail-utilities"><ng-content /></div>
 
     <div class="rail-footer">
         <div class="rail-section-divider" role="separator"></div>

@@ -29,7 +29,9 @@ autorizar suas implementações nesta etapa.
   96 falhas do gate sem origem comprovada, limite de sombras e Figtree 800.
 - Checkpoint de encerramento autorizado somente em `cine-session/development`,
   sem upload do instalador, release, merge ou force push. Não repetir builds/testes.
-  Missões 05A/05B registradas abaixo, aguardando autorização para implementar.
+  A Missão 05A foi posteriormente autorizada e implementada localmente, sem
+  publicação; aguarda avaliação visual. Ver [MISSION-05A-REPORT](MISSION-05A-REPORT.md).
+  A Missão 05B continua aguardando autorização.
 
 ## Missões de refinamento
 
@@ -59,6 +61,8 @@ desta revisão. Primeira missão pequena e checkpoint seguro propostos no
 [relatório da Issue #2](ISSUE-02-REPORT.md), ambos aguardando decisão do PO.
 
 ### 05A — Navegação fluida
+
+Implementação local entregue para avaliação visual; não consolidada em checkpoint.
 
 - Acesso direto ao catálogo quando existir apenas uma fonte.
 - Eliminação da navegação secundária redundante.

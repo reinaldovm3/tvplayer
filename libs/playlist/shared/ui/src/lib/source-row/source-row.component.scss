@@ -47,6 +47,17 @@
     cursor: default;
 }
 
+.source-row--dense {
+    min-height: 64px;
+    padding-block: 8px;
+    .source-row__name {
+        font-size: var(--app-text-md);
+    }
+    .source-row__meta {
+        font-size: var(--app-text-xs);
+    }
+}
+
 // ── Compact (playlist switcher) ──────────────────────────────────────────
 .source-row--compact {
     grid-template-columns: 32px minmax(0, 1fr) auto;

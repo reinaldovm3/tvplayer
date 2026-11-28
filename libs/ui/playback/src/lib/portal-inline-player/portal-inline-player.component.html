@@ -19,6 +19,30 @@
                     </h3>
                 </div>
                 <div class="player-shell__actions">
+                    @if (upNextRailVisible() && episodePanelCollapsed()) {
+                        <button
+                            mat-flat-button
+                            type="button"
+                            data-test-id="inline-episodes-toggle"
+                            [attr.aria-expanded]="!episodePanelCollapsed()"
+                            aria-controls="inline-episode-panel"
+                            [matTooltip]="
+                                'EMBEDDED_MPV.PLAYER.EPISODE_LIST' | translate
+                            "
+                            (click)="
+                                episodePanelCollapsed.set(
+                                    !episodePanelCollapsed()
+                                )
+                            "
+                        >
+                            <mat-icon>{{
+                                episodePanelCollapsed()
+                                    ? 'chevron_left'
+                                    : 'chevron_right'
+                            }}</mat-icon>
+                            {{ 'PORTALS.DETAIL.EPISODES' | translate }}
+                        </button>
+                    }
                     @if (allSources().length > 1) {
                         <app-vod-sources-chip
                             variant="secondary"
@@ -63,48 +87,90 @@
         </header>
 
         <div
-            class="player-shell__viewport"
-            #stageViewport
-            [class.player-shell__viewport--with-rail]="upNextRailVisible()"
+            class="player-shell__body"
+            [class.player-shell__body--with-episodes]="
+                upNextRailVisible() && !episodePanelCollapsed()
+            "
         >
-            @if (ambientEnabled()) {
-                <div
-                    class="player-shell__ambient"
-                    aria-hidden="true"
-                    [style.--ambient-image]="ambientImageStyle()"
-                ></div>
-            }
-            <app-web-player-view
-                [playbackSessionKey]="playbackSessionKey()"
-                [streamUrl]="streamUrl()"
-                [title]="title()"
-                [mediaTitle]="playerMediaTitle()"
-                [upNext]="playerUpNext()"
-                [playback]="playback()"
-                [volume]="volume()"
-                [playerOverride]="playerOverride()"
-                [startTime]="startTime()"
-                [seriesNavigation]="seriesNavigation()"
-                [alternativeSources]="alternativeSources()"
-                (alternativeSourceRequested)="
-                    alternativeSourceRequested.emit($event)
-                "
-                (sourceCheckRequested)="sourceCheckRequested.emit($event)"
-                (playbackFailed)="playbackFailed.emit($event)"
-                (timeUpdate)="onTimeUpdate($event)"
-                (playbackEnded)="onPlaybackEnded()"
-                (previousEpisodeRequested)="onPreviousEpisodeRequested()"
-                (nextEpisodeRequested)="onNextEpisodeRequested()"
-                (externalFallbackRequested)="
-                    onExternalFallbackRequested($event)
-                "
-            />
-            @if (upNextRailVisible()) {
-                <app-up-next-rail
-                    class="player-shell__rail"
-                    [items]="upNextRailItems()"
-                    (episodeSelected)="onUpNextEpisodeSelected($event)"
+            <div class="player-shell__viewport">
+                @if (ambientEnabled()) {
+                    <div
+                        class="player-shell__ambient"
+                        aria-hidden="true"
+                        [style.--ambient-image]="ambientImageStyle()"
+                    ></div>
+                }
+                <app-web-player-view
+                    [playbackSessionKey]="playbackSessionKey()"
+                    [streamUrl]="streamUrl()"
+                    [title]="title()"
+                    [mediaTitle]="playerMediaTitle()"
+                    [upNext]="playerUpNext()"
+                    [playback]="playback()"
+                    [volume]="volume()"
+                    [playerOverride]="playerOverride()"
+                    [startTime]="startTime()"
+                    [seriesNavigation]="seriesNavigation()"
+                    [alternativeSources]="alternativeSources()"
+                    (alternativeSourceRequested)="
+                        alternativeSourceRequested.emit($event)
+                    "
+                    (sourceCheckRequested)="sourceCheckRequested.emit($event)"
+                    (playbackFailed)="playbackFailed.emit($event)"
+                    (timeUpdate)="onTimeUpdate($event)"
+                    (playbackEnded)="onPlaybackEnded()"
+                    (previousEpisodeRequested)="onPreviousEpisodeRequested()"
+                    (nextEpisodeRequested)="onNextEpisodeRequested()"
+                    (externalFallbackRequested)="
+                        onExternalFallbackRequested($event)
+                    "
                 />
+            </div>
+            @if (upNextRailVisible() && !episodePanelCollapsed()) {
+                <aside
+                    class="player-shell__episode-dock"
+                    id="inline-episode-panel"
+                    [attr.aria-label]="'PORTALS.DETAIL.EPISODES' | translate"
+                >
+                    <header class="player-shell__episode-heading">
+                        <span>{{ 'PORTALS.DETAIL.EPISODES' | translate }}</span>
+                        <button
+                            mat-icon-button
+                            type="button"
+                            data-test-id="inline-episodes-collapse"
+                            aria-expanded="true"
+                            aria-controls="inline-episode-panel"
+                            [attr.aria-label]="
+                                'EMBEDDED_MPV.PLAYER.HIDE_EPISODE_LIST'
+                                    | translate
+                            "
+                            [matTooltip]="
+                                'EMBEDDED_MPV.PLAYER.HIDE_EPISODE_LIST'
+                                    | translate
+                            "
+                            (click)="episodePanelCollapsed.set(true)"
+                        >
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    </header>
+                    @if (episodePanel.seasons().length) {
+                        <app-fullscreen-episode-panel
+                            class="inline-episodes"
+                            [seasons]="episodePanel.seasons()"
+                            [open]="true"
+                            (seasonSelected)="
+                                episodePanelSeasonSelected.emit($event)
+                            "
+                            (episodeSelected)="onUpNextEpisodeSelected($event)"
+                        />
+                    } @else {
+                        <app-up-next-rail
+                            class="player-shell__rail"
+                            [items]="upNextRailItems()"
+                            (episodeSelected)="onUpNextEpisodeSelected($event)"
+                        />
+                    }
+                </aside>
             }
         </div>
     </section>

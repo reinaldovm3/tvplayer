@@ -123,26 +123,59 @@
     aspect-ratio: 16 / 9;
 }
 
-// "Up Next" rail: instead of centering, the player docks left and the
-// leftover column becomes the episode rail. The rail is an opaque panel on
-// top of the stage, so the ambient fill stays behind it (and shows in the
-// flexible gap between player and rail on very wide stages).
-.player-shell__viewport--with-rail {
-    justify-content: space-between;
-    gap: 18px;
-    // Insets the docked player and the rail from the stage edges; the player
-    // keeps sizing itself as the largest 16:9 box fitting the (now smaller)
-    // content height.
-    padding: 12px;
+.player-shell__body {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
 }
 
-.player-shell__rail {
-    position: relative;
-    z-index: 1;
-    flex: 1 1 auto;
-    align-self: stretch;
+.player-shell__episode-dock {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    max-width: 440px;
+    min-height: 0;
+    height: 400px;
+    background: var(--app-widget-bg);
+    color: var(--app-body-color);
+    // The reused component's episode list owns scrolling, not this pane.
+    > app-fullscreen-episode-panel,
+    > app-up-next-rail {
+        flex: 1;
+        min-height: 0;
+    }
+}
+
+.player-shell__body--with-episodes .player-shell__viewport {
+    min-height: 0;
+}
+
+.player-shell__episode-heading {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 12px;
+    color: var(--app-heading-color);
+    font-size: var(--app-text-md);
+    font-weight: 600;
+
+    button {
+        @include controls.ghost-icon-button(36px, 20px);
+        app-region: no-drag;
+    }
+}
+
+// Reserve a column before sizing the video, rather than requiring unused
+// horizontal letterbox space after sizing a full-width 16:9 stage.
+@container inline-player (min-width: 900px) {
+    .player-shell__body--with-episodes {
+        grid-template-columns: minmax(0, 1fr) 320px;
+
+        .player-shell__episode-dock {
+            contain: size;
+            height: auto;
+        }
+    }
 }
 
 // "Ambient mode": a blurred, dimmed copy of the poster fills the whole stage

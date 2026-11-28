@@ -26,6 +26,54 @@ its existing `all` view. These routes do not promise a new unified catalogue,
 classification or provider capability. Sources, history, search and Settings
 remain available under the original capability gates.
 
+Mission 05A enters the existing provider route directly when exactly one source
+supports the requested library. M3U supports the live entry; movie/series require
+Xtream or Stalker. Multiple compatible sources retain the chooser. Main library
+selection follows the provider section through detail routes. The former header
+controls were initially projected into the primary rail; Issue #1 supersedes
+that placement as described below. The floating context-link strip is removed.
+Unique provider tools remain available. VOD/series reuse the live category panel's collapse state,
+search and sort controls, with an accessible restore button outside the inert
+collapsed panel. Category prefix cleanup is a display helper, never a storage
+or identity change. The Windows drag strip remains separate from interactive
+controls. See the fork's Mission 05A report for runtime validation limitations.
+
+The subsequent Cine Session adaptive-category refinement mounts the existing
+context panel above the routed content with `presentation="adaptive"`, instead
+of the permanent category sidebar. Its controlled presentation component owns
+the quick bar and MatDialog surface; category data, counts, parental locks,
+sorting, management and selection still belong to the original panel/stores.
+The shell frame reserves an automatic row for this bar, preserving the route's
+scroll allocation. Xtream/Stalker live selection retains the playing item. Movie/series
+quick IDs and last category are profile-local, keyed by provider/source/section;
+restore only after readiness on an unscoped catalogue. Explicit routes win.
+Stalker lazy catalogues retain unknown counts instead of loading all pages.
+Favorites removes its category context sidebar and uses the existing unified
+collection type views, with an All overview and the existing source scope.
+
+Issue #1 places the existing contextual header inside the content frame, hidden
+on Home. Back, local search, source selection and the command palette retain
+their original handlers and capability guards. The frame has three rows
+(server banner, contextual header, content), or four with the adaptive category
+bar. No header controls are projected into the primary rail. Global Search sits
+below the unchanged brand; tools order History, source-scoped Recently added,
+Sources and Downloads, retaining other unique provider tools. Recently added
+requires an active or sole source and a supported provider route. Global Search
+and Downloads retain desktop availability; browser advanced-search links remain
+available when desktop Global Search is absent.
+
+Sources uses the existing filter component in horizontal presentation, without
+a permanent context sidebar. Counts and health availability still come from
+the original services; unknown health is not converted into success. Its header
+owns Add source; contextual search uses the original query state. Source rows
+use a presentation-only `dense` input, preserving normal keyboard and management
+actions independently of the compact source-switcher mode. All six import
+methods retain their original forms and validators.
+
+The Global Search page links to existing Xtream/Stalker advanced searches and
+passes the current query. This is navigation integration, not a replacement or
+unification of search engines. Source labels use the shared safe display helper.
+
 ## Startup recovery and desktop menus
 
 Source inventory readiness gates library views, but never sign-in or any

@@ -9,6 +9,26 @@
     display: none;
 }
 
+.category-restore {
+    width: 32px;
+    min-height: 44px;
+    padding: 4px;
+    border: 0;
+    background: var(--app-rail-bg);
+    color: var(--app-selection-text-color);
+    cursor: pointer;
+    app-region: no-drag;
+    &:focus-visible {
+        outline: 2px solid var(--app-focus-ring);
+        outline-offset: -2px;
+    }
+}
+@media (max-width: 640px) {
+    .category-restore {
+        display: none;
+    }
+}
+
 // Dismiss affordance for the phone drawer; the desktop sidebar is not
 // dismissable, so the whole row only exists below the breakpoint.
 .context-drawer-header {

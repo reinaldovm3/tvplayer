@@ -66,6 +66,19 @@
     flex-direction: column;
 }
 
+// Overview reuses the existing virtualized/type-specific tabs, each bounded;
+// type filters retain their full-height player/grid and bulk-management tools.
+.collection-content--all {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    gap: 16px;
+    > app-unified-grid-tab,
+    > app-unified-live-tab {
+        flex: none;
+        height: 420px;
+    }
+}
+
 // The grid dims as a whole; the live tab dims only its channel rail
 // (see unified-live-tab.component.scss), so a playing channel stays bright.
 .collection-content--reloading app-unified-grid-tab {

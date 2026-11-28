@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
+import { sourceDisplayName } from '@iptvnator/playlist/shared/util';
 import {
     buildStalkerDetailNavigationTarget,
     buildStalkerStateItem,
@@ -22,6 +23,7 @@ import { ParentalLockService } from '@iptvnator/services';
 import {
     GLOBAL_SEARCH_MIN_LENGTH,
     isStalkerAccountPlaylist,
+    isXtreamAccountPlaylist,
 } from '@iptvnator/shared/interfaces';
 import { StalkerGlobalSearchService } from './stalker-global-search.service';
 import type {
@@ -53,6 +55,24 @@ export class GlobalSearchRouteComponent {
     private readonly parentalLock = inject(ParentalLockService);
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
+    );
+    readonly advancedSources = computed(() =>
+        this.playlists()
+            .filter(
+                (playlist) =>
+                    isXtreamAccountPlaylist(playlist) ||
+                    isStalkerAccountPlaylist(playlist)
+            )
+            .map((playlist) => ({
+                id: playlist._id,
+                name: sourceDisplayName(playlist) ?? '',
+                path: [
+                    '/workspace',
+                    isStalkerAccountPlaylist(playlist) ? 'stalker' : 'xtreams',
+                    playlist._id,
+                    'search',
+                ],
+            }))
     );
     private readonly stalkerSources = computed(() =>
         this.playlists().filter(isStalkerAccountPlaylist)

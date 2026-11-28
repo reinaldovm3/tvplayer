@@ -53,11 +53,10 @@ The index is a barrel; consumers `@use` partials by relative path.
 
 ## Typography
 
-- Font weights are 400, 500, 600 or 700 only, and JetBrains Mono stays at 500
-  or lighter (also where a mono modifier inherits a heavier weight);
-  `pnpm run styles:font-weights:validate` enforces the scale, and the Mono
-  cap in rules that set that family. Read the
-  guidelines' Typography section before changing bundled fonts.
+- Weights: 400/500/600/700, plus the strict Cine Session Figtree 800 hero/face
+  exception. Mono stays at 500 or lighter, including inherited weights.
+  `pnpm run styles:font-weights:validate` enforces the scale and Mono cap.
+  Read the guidelines' Typography section before changing bundled fonts.
 
 ## Rendering Cost
 

@@ -1,23 +1,16 @@
 @use 'player-palette' as palette;
 
 :host {
-    // Overlay palette. Deliberately literal and theme-independent: the shared
-    // controls always sit on video, and the UI guidelines keep them on one
-    // light-on-dark palette in both app themes. The values are the design
-    // tokens of the "Hybrid" controls concept (accent blue = primary action
-    // and progress; cyan = something is on; violet = a value was changed).
-    // Accent blue and the progress fill come from the shared player palette,
-    // which the Up Next rail and the fullscreen episode panel also read.
-    --pc-accent-blue: #{palette.$accent-blue};
+    // Fixed light-on-dark palette over video, independent of app presets.
+    // Rosé marks actions/progress, champagne marks a changed value.
+    --pc-accent: #{palette.$accent-rose};
     @include palette.progress-token;
     @include palette.focus-ring-token;
-    // Fills that carry a white glyph (play, active tune) use deeper blues:
-    // white on #4f8eff is only 3.2:1, too close to the 3:1 floor once a
-    // 1x display antialiases the glyph. These give 4.4:1 and 5.3:1.
-    --pc-accent-blue-strong: #3474e8;
-    --pc-accent-blue-hover: #2a66d6;
-    --pc-accent-cyan: #5cd6ff;
-    --pc-accent-violet: #b599ff;
+    // Deep velvet retains contrast with the light play/tune glyph.
+    --pc-accent-strong: #993b44;
+    --pc-accent-hover: #843039;
+    --pc-accent-on: #{palette.$accent-rose};
+    --pc-accent-changed: #f6d8bb;
     // Reds, literal like the rest: the theme's error colour changes with the
     // theme, and its dark-theme tone is too pale to carry a white label.
     // White on the LIVE fill is 5.0:1; the earlier #e53935 gave only 4.2:1,
@@ -27,19 +20,17 @@
     --pc-danger: #ff5252;
     // Literal, like the rest (the palette spec reads it); `palette.$text`
     // repeats it for the focus ring over video.
-    --pc-text: #e7ecf3;
+    --pc-text: #ece8df;
     --pc-text-secondary: #9aa3b2;
     --pc-text-tertiary: #6b7384;
     --pc-text-dim: rgba(255, 255, 255, 0.82);
     --pc-scrim-ink: 4, 7, 11;
     --pc-track: rgba(255, 255, 255, 0.18);
-    // The seek bar's unplayed track: `--pc-track` over the scrim ink, made
-    // opaque so its contrast no longer depends on the frame. The white
-    // separators between programmes or chapters read 12.5:1 on it and 3.2:1
-    // on the played fill, which reads 4.0:1 on it. Translucent, over a
-    // bright frame, a separator fell to 2.5:1 and the fill to 1.1:1.
+    // Opaque track keeps progress visible over every video frame.
+    // Two-tone separators contrast with both the track and the rosé fill.
     --pc-timeline-track: #313437;
     --pc-timeline-separator: #ffffff;
+    --pc-timeline-separator-edge: #241617;
     --pc-hover: rgba(255, 255, 255, 0.1);
     --pc-glass-bg: rgba(12, 16, 23, 0.72);
     // The settings panel carries small secondary text over whatever frame is
@@ -372,7 +363,7 @@
 :host :is(.player-controls__tune--active),
 :host :is(.player-controls__tune--active:hover) {
     color: #ffffff;
-    background: var(--pc-accent-blue-strong);
+    background: var(--pc-accent-strong);
     --mat-icon-button-icon-color: #ffffff;
 }
 
@@ -393,11 +384,11 @@
 }
 
 .player-controls__tune-dot--cyan {
-    background: var(--pc-accent-cyan);
+    background: var(--pc-accent-on);
 }
 
 .player-controls__tune-dot--violet {
-    background: var(--pc-accent-violet);
+    background: var(--pc-accent-changed);
 }
 
 // Primary action: a filled circle in the accent colour. Not a Material icon
@@ -414,10 +405,10 @@
     border: 0;
     border-radius: 50%;
     color: #ffffff;
-    background: var(--pc-accent-blue-strong);
+    background: var(--pc-accent-strong);
     box-shadow:
-        0 0 0 6px rgba(79, 142, 255, 0.18),
-        0 6px 20px rgba(79, 142, 255, 0.35);
+        0 0 0 6px rgba(238, 157, 156, 0.18),
+        0 6px 20px rgba(238, 157, 156, 0.35);
     cursor: pointer;
     transition: background 120ms ease-out;
 }
@@ -433,7 +424,7 @@
 // keeps its contrast against the fill, and a scaled glyph is resampled and
 // blurred on 1x displays (the theme E2E rasterizes exactly this state).
 .player-controls__play:hover:not(:disabled) {
-    background: var(--pc-accent-blue-hover);
+    background: var(--pc-accent-hover);
 }
 
 .player-controls__play:focus-visible {
@@ -757,7 +748,7 @@
         width: 36px;
         height: 36px;
         margin: 0 4px;
-        box-shadow: 0 0 0 4px rgba(79, 142, 255, 0.18);
+        box-shadow: 0 0 0 4px rgba(238, 157, 156, 0.18);
     }
 
     .player-controls__play mat-icon {

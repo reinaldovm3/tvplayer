@@ -294,7 +294,8 @@ app text. Loader/stall and transient feedback overlays own a light foreground
 and dark scrim because they cover video. Video viewports remain black in both
 themes and fullscreen; frame-copy and built-in shared controls keep their
 light-on-dark overlay palette — the fixed `--pc-*` token set of the shared
-dock (accent blue, cyan, violet, the `--pc-live` / `--pc-danger` reds and a
+dock (Cine Session rosé progress, velvet actions, champagne changed-state cues,
+the `--pc-live` / `--pc-danger` reds and a
 light text ramp), never the app theme. The overlay styles in
 `player-controls/` never read a `--mat-sys-*` token, and their keyboard focus
 is a 2px `--pc-text` outline rather than Material's theme-coloured focus layer
@@ -1084,8 +1085,8 @@ colour per context, and never a literal of its own:
   declared. The capsule's green from 90 % marks a finished title; it is a
   status, not progress.
 - **Over video** — the dock timeline, the Up next card, the Up Next rail and
-  the fullscreen episode panel: the player's fixed `--pc-progress` (accent
-  blue `#4f8eff`), never an app token, because the player palette is
+  the fullscreen episode panel: the player's fixed `--pc-progress` (Cine Session
+  rosé `#ee9d9c`), never an app token, because the player palette is
   theme-independent (see Player And EPG Theme Boundaries). An episode
   therefore reads the same in every player surface. The rail and the episode
   panel render beside the controls host, outside its `--pc-*` scope, so they
@@ -1939,9 +1940,13 @@ browser fetches only the subsets the text on screen needs.
   more with no face of at least 600 gets Chromium's synthetic bold. CI runs
   `pnpm run styles:font-weights:validate`, which rejects any other value.
   The Product Owner explicitly requested a Figtree 800 Home hero for Mission
-  02C. Its existing reference face is bundled, but the upstream validator is
-  unchanged and still rejects that value; record the exception and failed check
-  explicitly. This does not authorize other off-scale weights or weaken Mono.
+  02C. Issue #3 implements its strict exception: only literal `font-weight: 800`
+  on the top-level `.hero__title` in
+  `libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.scss`,
+  plus the normal Figtree 800 face in `apps/web/src/_cine-fonts.scss`. The
+  exception requires that exact local WOFF2 source and the hero's display-family
+  alias. Other files, selectors, shorthand, computed values and missing faces
+  remain findings; the CLI checks the local WOFF2 signature. Mono is unchanged.
 - JetBrains Mono text stays at 500 or lighter, also where it is a fallback
   behind `ui-monospace` (only macOS resolves that). The check enforces this in
   any rule that sets the family, directly or through a variable, or inherits

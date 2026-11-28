@@ -115,7 +115,11 @@ describe('player watch-progress colour', () => {
                 !file.startsWith(CONTROLS_DIR + sep) &&
                 read(file).includes('var(--pc-progress')
         );
-        expect(readers.map((file) => relative(LIB_DIR, file)).sort()).toEqual([
+        expect(
+            readers
+                .map((file) => relative(LIB_DIR, file).split(sep).join('/'))
+                .sort()
+        ).toEqual([
             'fullscreen-episode-panel/fullscreen-episode-panel.component.scss',
             'portal-inline-player/up-next-rail.component.scss',
         ]);
@@ -128,11 +132,11 @@ describe('player watch-progress colour', () => {
     });
 
     it('gives ArtPlayer the same colour as the Sass palette', () => {
-        const accent = PALETTE.match(/\$accent-blue:\s*(#[0-9a-f]{6});/i)?.[1];
+        const accent = PALETTE.match(/\$accent-rose:\s*(#[0-9a-f]{6});/i)?.[1];
 
         expect(accent).toBeDefined();
         expect(PALETTE).toMatch(
-            /@mixin progress-token\s*\{\s*--pc-progress:\s*#\{\$accent-blue\};\s*\}/
+            /@mixin progress-token\s*\{\s*--pc-progress:\s*#\{\$accent-rose\};\s*\}/
         );
         expect(PLAYER_PROGRESS_COLOR.toLowerCase()).toBe(accent?.toLowerCase());
         expect(
@@ -152,5 +156,72 @@ describe('player watch-progress colour', () => {
 
         expect(sources.length).toBeGreaterThan(50);
         expect(offenders).toEqual([]);
+    });
+
+    it('uses Cine Session accents across the shared video controls', () => {
+        expect(PLAYER_PROGRESS_COLOR).toBe('#ee9d9c');
+        const controls = read(
+            resolve(CONTROLS_DIR, 'player-controls.component.scss')
+        );
+        expect(controls).toContain('--pc-accent-strong: #993b44;');
+        expect(controls).toContain('--pc-accent-hover: #843039;');
+        expect(controls).toContain('--pc-accent-changed: #f6d8bb;');
+        expect(controls).not.toMatch(/#3474e8|#2a66d6|#5cd6ff|#b599ff/i);
+        expect(
+            read(
+                resolve(
+                    LIB_DIR,
+                    'fullscreen-episode-panel/fullscreen-episode-panel.component.scss'
+                )
+            )
+        ).not.toMatch(/92,\s*214,\s*255|#5cd6ff/i);
+    });
+
+    it('keeps glyphs, progress and separator edges readable', () => {
+        const luminance = (hex: string) => {
+            const channels = hex
+                .replace('#', '')
+                .match(/../g)!
+                .map((value) => {
+                    const c = parseInt(value, 16) / 255;
+                    return c <= 0.04045
+                        ? c / 12.92
+                        : ((c + 0.055) / 1.055) ** 2.4;
+                });
+            return (
+                channels[0] * 0.2126 +
+                channels[1] * 0.7152 +
+                channels[2] * 0.0722
+            );
+        };
+        const contrast = (a: string, b: string) => {
+            const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+            return (values[0] + 0.05) / (values[1] + 0.05);
+        };
+        const controls = read(
+            resolve(CONTROLS_DIR, 'player-controls.component.scss')
+        );
+        const token = (name: string) =>
+            controls.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, 'i'))![1];
+        for (const name of ['--pc-accent-strong', '--pc-accent-hover']) {
+            expect(contrast('#ffffff', token(name))).toBeGreaterThanOrEqual(
+                4.5
+            );
+        }
+        expect(
+            contrast(PLAYER_PROGRESS_COLOR, token('--pc-timeline-track'))
+        ).toBeGreaterThanOrEqual(3);
+        expect(
+            contrast(
+                PLAYER_PROGRESS_COLOR,
+                token('--pc-timeline-separator-edge')
+            )
+        ).toBeGreaterThanOrEqual(3);
+        expect(
+            contrast(
+                token('--pc-timeline-separator'),
+                token('--pc-timeline-track')
+            )
+        ).toBeGreaterThanOrEqual(3);
     });
 });

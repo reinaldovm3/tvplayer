@@ -41,7 +41,7 @@
         "deps:vite:test": "node --test tools/dependencies/vite-transform-filter.test.mjs",
         "deps:electron-builder:test": "node --test tools/dependencies/app-builder-lib-keychain-password.test.mjs",
         "deps:mpegts:test": "node --test tools/dependencies/mpegts-loader-abort.test.mjs",
-        "styles:font-weights:test": "node --test tools/nx/check-font-weights.test.mjs",
+        "styles:font-weights:test": "node --test tools/nx/check-font-weights.test.mjs tools/nx/cine-font-weight-exception.test.mjs",
         "styles:font-weights:check": "node tools/nx/check-font-weights.mjs",
         "styles:font-weights:validate": "pnpm run styles:font-weights:test && pnpm run styles:font-weights:check",
         "styles:inputs:test": "node --test tools/nx/check-stylesheet-inputs.test.mjs",

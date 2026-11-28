@@ -47,19 +47,21 @@ Esta política está formalizada na orientação canônica do fork. O requisito
 upstream de gate pré-push continua aplicável a contribuições ao upstream;
 checkpoints do fork seguem as categorias acima e exigem autorização para push.
 
-## Figtree 800 — exceção estrita aprovada; implementação posterior
+## Figtree 800 — exceção estrita implementada na Issue #3
 
 Manter a escala geral 400/500/600/700. Exceção aprovada somente para
 `font-weight: 800` em `.hero__title` no arquivo
 `libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.scss`,
 com a face local 800 declarada em `apps/web/src/_cine-fonts.scss`.
 
-Na tarefa posterior, implementar uma lista mínima de exceções por arquivo,
-seletor, propriedade e valor, com justificativa documentada. Testar aceitação
-desse caso e rejeição de 800 fora dele, pesos não declarados e exceção sem a face
-correspondente. Não liberar 800 globalmente ou ampliar limites por conveniência.
-**Não implementar o validador na Missão 04**; seu resultado atual continua
-registrado como pendência técnica, sem ocultação. Sombras são uma pendência separada.
+A Issue #3 implementa a lista mínima por arquivo, seletor, propriedade e valor,
+exigindo a declaração da face local e verificando sua assinatura WOFF2 no CLI.
+Testes aceitam o caso aprovado e rejeitam outros arquivos/seletores, pesos não
+declarados, valores indiretos/computados e ausência da face correspondente.
+A escala geral e o limite Mono permanecem. Na Missão 04 o validador continuava
+pendente; esta entrega local resolve somente essa pendência, sujeita à avaliação
+do PO. Sombras são uma pendência separada.
+Ver [relatório da Issue #3](ISSUE-03-REPORT.md).
 
 ## Aplicação
 

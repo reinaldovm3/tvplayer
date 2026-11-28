@@ -79,6 +79,9 @@
     bottom: 0;
     width: 2px;
     background: var(--pc-timeline-separator);
+    // Two tones: light on the unplayed track, dark on the rosé fill.
+    box-sizing: border-box;
+    border-right: 1px solid var(--pc-timeline-separator-edge);
 }
 
 .player-controls__timeline-fill {

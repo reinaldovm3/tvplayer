@@ -11,6 +11,29 @@ futuras, sem apagar resultados anteriores ou autorizar alterações de runtime.
 Issue #1 continua aberta, aguardando avaliação visual conjunta pelo PO.
 Ver [relatório documental da Issue #2](ISSUE-02-REPORT.md).
 
+## Fundação visual — Issue #3, entrega local
+
+- Autorização específica do PO em 2026-11-28. Papéis primários Material passam
+  a resolver os tokens de seleção existentes em cada contexto de tema; switches,
+  seleção, progresso e ações compartilham rosé/veludo nos presets Cine Session.
+  Botões, seletores, menus e diálogos conservam os mixins compartilhados, formas,
+  foco e comportamento existentes. Preferências explícitas de realce e demais
+  presets continuam válidas; erro/sucesso e cores de provedores mantêm seus papéis.
+- Controles sobre vídeo conservam paleta fixa independente da arte/tema:
+  rosé no progresso e seleção, veludo profundo nas ações com glifos claros,
+  champanhe para valores alterados. Episódio ativo fullscreen usa o mesmo rosé.
+  Separadores da timeline têm duas tonalidades para contrastar com progresso e
+  trilha. YouTube e outros controles externos não recebem overrides novos.
+- Figtree continua em toda a UI. Big Shoulders fica reservado à identidade
+  original da marca, sem nova face carregada ou alteração dos SVGs. O validador
+  aceita 800 somente na face local Figtree e no hero autorizado, sem ampliar a
+  escala geral nem o limite Mono. Menções anteriores à rejeição de 800 são
+  registros históricos; a pendência é tratada nesta entrega.
+- Ambient art, opt-out, estrutura das páginas, motores, navegação e persistência
+  não mudam. Validação visual/uso real dependem do PO; não houve build ou captura.
+
+Ver [arquivos, verificações e limitações](ISSUE-03-REPORT.md).
+
 Resultados visuais das Missões 02A, 02B e 02C aprovados pelo Product Owner.
 A consolidação de 02B e 02C em um checkpoint foi autorizada exclusivamente
 em `cine-session/development`, preservando a interface aprovada. A pendência

@@ -23,7 +23,7 @@
         --app-search-bg: rgba(255, 255, 255, 0.7);
         --app-search-border: rgba(0, 0, 0, 0.1);
         --app-selection-text-color: #843039;
-        --app-selection-on-color: #eef4ff;
+        --app-selection-on-color: #fff8f0;
         --app-selection-surface: color-mix(
             in srgb,
             var(--app-selection-color) 14%,
@@ -148,7 +148,7 @@
         --app-search-bg: rgba(255, 255, 255, 0.05);
         --app-search-border: rgba(255, 255, 255, 0.09);
         --app-selection-text-color: #f6c7bd;
-        --app-selection-on-color: #071225;
+        --app-selection-on-color: #241617;
         --app-selection-surface: color-mix(
             in srgb,
             var(--app-selection-color) 18%,

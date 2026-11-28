@@ -33,12 +33,8 @@ $my-typography: mat.m2-define-typography-config(
 @include mat.typography-hierarchy($my-typography);
 
 // ─── M3 Themes ───────────────────────────────────────────────────────────────
-// One primary color across the app. Azure is the closest M3 prebuilt to the
-// product's "active/selection" blue (#2f7bff / #78adff), so checkboxes, radio
-// buttons, raised CTAs, etc. now read as the same blue as rail selection.
-//
-// Cyan stays on tertiary so the EPG "now" indicator (which uses Material
-// tertiary surfaces) keeps its existing visual role.
+// Material keeps its base palettes; app primary roles resolve the chosen
+// selection tokens below, including explicit user accents and dark overlays.
 $light-theme: mat.define-theme(
     (
         color: (
@@ -147,7 +143,7 @@ html {
         --mat-sys-surface: #080808;
         --mat-sys-surface-container-low: #171717;
         --mat-sys-surface-container: #171717;
-        --mat-sys-on-surface: #f5f5f5;
+        --mat-sys-on-surface: var(--app-on-surface);
     }
 }
 
@@ -184,6 +180,23 @@ html {
         @include dark-variants.high-contrast;
         @include palettes.high-contrast;
     }
+}
+
+// Resolve on each palette boundary: inherited aliases from html would retain
+// the light preset. Semantic error/success and third-party controls stay separate.
+html,
+body,
+html .light-theme,
+html .dark-theme {
+    --mat-sys-primary: var(--app-selection-color);
+    --mat-sys-on-primary: var(--app-selection-on-color);
+    --mat-sys-primary-container: color-mix(
+        in srgb,
+        var(--app-selection-color) 28%,
+        var(--app-widget-bg)
+    );
+    --mat-sys-on-primary-container: var(--app-selection-text-color);
+    --mat-sys-inverse-primary: var(--app-selection-color);
 }
 
 // ─── Global refined outlined inputs ──────────────────────────────────────────

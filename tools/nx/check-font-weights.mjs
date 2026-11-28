@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 import { extractStylesheetLoads } from './check-stylesheet-inputs.mjs';
 import {
+    applyCineWeightException,
+    CINE_FACE_ASSET,
+} from './cine-font-weight-exception.mjs';
+import {
     blocksOf,
     calleeOf,
     closingBrace,
@@ -59,12 +63,12 @@ import {
 } from './font-weight-scope.mjs';
 
 /**
- * The UI weight scale for Inter Variable, the face `apps/web/src/styles.scss`
- * bundles (JetBrains Mono stops at 500). Inter's weight axis renders any
+ * The UI weight scale for Figtree with Inter Variable fallback
+ * (JetBrains Mono stops at 500). Inter's weight axis renders any
  * value, so an off-scale weight would quietly add a fifth weight to the
  * type scale, and a 600 or 700 in a family without such a face gets
- * Chromium's synthetic bold. The workspace is
- * at zero exceptions; this check keeps it there.
+ * Chromium's synthetic bold. The workspace has one strict Cine Session
+ * hero/face exception (Issue #3).
  *
  * Sass is not compiled, so a weight must be written, not computed: arithmetic
  * and functions other than `var()` are findings in themselves. Every weight
@@ -2476,7 +2480,10 @@ export function findWorkspaceWeights(sources) {
         (sum, scan) => sum + scan.declarations,
         0
     );
-    return { declarations, findings };
+    return {
+        declarations,
+        findings: applyCineWeightException(findings, sources),
+    };
 }
 
 /** Every off-scale weight one file can reach on its own. */
@@ -2541,6 +2548,19 @@ if (isMain) {
         ...validateScanCoverage(files),
         ...findings.map(describeFinding),
     ];
+    // The exception requires the actual bundled WOFF2, not only a declaration.
+    try {
+        const face = await readFile(path.resolve(rootDir, CINE_FACE_ASSET));
+        if (face.toString('ascii', 0, 4) !== 'wOF2') {
+            diagnostics.push(
+                `${CINE_FACE_ASSET}: expected a local WOFF2 face.`
+            );
+        }
+    } catch {
+        diagnostics.push(
+            `${CINE_FACE_ASSET}: required local Figtree 800 face is missing.`
+        );
+    }
 
     if (diagnostics.length > 0) {
         console.error('Font weight scale check failed:');
@@ -2548,7 +2568,7 @@ if (isMain) {
         process.exitCode = 1;
     } else {
         console.log(
-            `Checked ${declarations} weight declarations across ${files.length} files; every weight is on the ${WEIGHT_SCALE.join('/')} scale and JetBrains Mono rules stay at ${MONO_WEIGHT_CAP} or lighter.`
+            `Checked ${declarations} weight declarations across ${files.length} files; ${WEIGHT_SCALE.join('/')} scale plus the strict Cine Session hero/face exception; JetBrains Mono stays at ${MONO_WEIGHT_CAP} or lighter.`
         );
     }
 }

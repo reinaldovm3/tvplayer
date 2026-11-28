@@ -202,16 +202,16 @@
     }
 }
 
-// The playing row wears the settings panel's selected-option tint: cyan means
+// The playing row wears the settings panel's selected-option tint: rosé means
 // "this is on" across the player chrome.
 .episode-panel__item--playing {
-    background: rgba(92, 214, 255, 0.14);
+    background: color-mix(in srgb, var(--pc-progress) 14%, transparent);
     cursor: default;
 
     // Keep the cue while the row is hovered or focused.
     &:hover,
     &:focus-visible {
-        background: rgba(92, 214, 255, 0.2);
+        background: color-mix(in srgb, var(--pc-progress) 20%, transparent);
     }
 }
 
@@ -319,7 +319,7 @@
     font-size: var(--app-text-2xs);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #5cd6ff;
+    color: var(--pc-progress);
 }
 
 .episode-panel__title {

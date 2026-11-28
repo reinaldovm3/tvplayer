@@ -394,19 +394,20 @@ It owns only transient presentation behavior:
 The controls render as a **dock** (`.player-controls__bar`) with no surface
 of its own: a timeline row above a three-column control row, sitting
 directly on the video over the bottom scrim. The palette is a fixed set of
-`--pc-*` custom properties on `:host` — accent blue `#4f8eff` for the
-primary action and progress, cyan `#5cd6ff` for "something is on", violet
-`#b599ff` for "a value was changed", the `#e7ecf3` / `#9aa3b2` /
+`--pc-*` custom properties on `:host` — rosé `#ee9d9c` for progress and
+"something is on", velvet for primary actions, champagne `#f6d8bb`
+for "a value was changed", the `#ece8df` / `#9aa3b2` /
 `#6b7384` text ramp, and two reds: `--pc-live` `#d32f2f` fills the LIVE
 badge (white label 5.0:1), and `--pc-danger` `#ff5252` colours the active
 record glyph and the recording status (6.2:1 on the glass over a black
 frame). The seek bar's unplayed track is the opaque `--pc-timeline-track`
-`#313437` and its segment separators are `--pc-timeline-separator` white,
+`#313437` and its segment separators pair `--pc-timeline-separator` white
+with a dark `--pc-timeline-separator-edge`,
 so their contrast does not depend on the frame (see Timeline segments).
 They are literal on purpose: the overlay is
 theme-independent (see the UI guidelines' player theme boundary), and the
-app's `--app-selection-color` is a different blue that would fight the video.
-Watch progress reads `--pc-progress`, the accent blue declared by the
+app's `--app-selection-color` varies with the selected preset/accent.
+Watch progress reads `--pc-progress`, the fixed rosé declared by the
 `progress-token` mixin of `_player-palette.scss`; the Up Next rail and the
 fullscreen episode panel include the same mixin, so one episode's bar has
 one colour in every player surface (UI guidelines, "Watch progress colour").
@@ -445,11 +446,11 @@ one colour in every player surface (UI guidelines, "Watch progress colour").
 - **Play button** (`.player-controls__play`, `data-test-id
   ="player-controls-play"`): a 52px filled accent circle with a white glyph,
   not a Material icon button. Fills under a white glyph (play, active
-  `tune`) use `--pc-accent-blue-strong` `#3474e8` (4.4:1) rather than the
-  `#4f8eff` accent (3.2:1), and hover darkens to `#2a66d6` (5.3:1) without
-  scaling — `player-theme.e2e.ts` rasterizes the hovered and focused
-  states, and on a 1x Windows display the antialiased or resampled glyph
-  measured below 3:1 against the lighter fills.
+  `tune`) use `--pc-accent-strong` `#993b44`, and hover darkens to
+  `--pc-accent-hover` `#843039` without scaling. The palette spec checks
+  at least 4.5:1 white-glyph contrast. The existing `player-theme.e2e.ts`
+  rasterization workflow remains available; it was not rerun for Issue #3,
+  whose installed visual evaluation belongs to the PO.
 - **Icon buttons** are 40px with a 12px radius (32px / 9px compact) through
   Material's `--mat-icon-button-*` tokens; their hover is a flat
   `rgba(255,255,255,.1)` layer. Keyboard focus draws a 2px `--pc-text`
@@ -688,8 +689,13 @@ while at least one group exists. If the last group disappears, settings close.
   `ControlsMenuSelection` no longer closes anything — so alternatives can be
   compared against the running video; Escape, the close button, the `tune`
   button, a click on the video surface or an outside pointerdown close it.
-- **Colors** follow the color-as-state rule of the dock: cyan means "on",
-  violet means "changed", and neutral rows/items read as the default.
+- **Colors** follow the color-as-state rule of the dock: Cine Session rosé
+  means "on", champagne means "changed", and neutral rows/items read as the
+  default (Issue #3). Progress is fixed rosé across the shared dock, episode
+  panels and ArtPlayer integration. Play/tune use deep velvet with white
+  glyphs; the timeline's two-tone separator preserves contrast on both the
+  played fill and unplayed track. Error/live/success meanings are preserved.
+  These overlay colors stay independent of app presets and artwork.
 
 ### Multiview action
 

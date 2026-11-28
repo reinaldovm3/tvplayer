@@ -1,5 +1,16 @@
 # Obsidian Adaptive
 
+## Direção aprovada — Issue #2
+
+A [revisão UX](UX-REVIEW.md) é a referência canônica das decisões de produto,
+critérios de aceitação, preservações e condições de viabilidade aprovados em
+2026-11-28. Define a evolução da experiência streaming premium; não declara
+esses requisitos implementados. As seções abaixo preservam o histórico de
+entregas e suas validações. Decisões posteriores da Issue #2 orientam missões
+futuras, sem apagar resultados anteriores ou autorizar alterações de runtime.
+Issue #1 continua aberta, aguardando avaliação visual conjunta pelo PO.
+Ver [relatório documental da Issue #2](ISSUE-02-REPORT.md).
+
 Resultados visuais das Missões 02A, 02B e 02C aprovados pelo Product Owner.
 A consolidação de 02B e 02C em um checkpoint foi autorizada exclusivamente
 em `cine-session/development`, preservando a interface aprovada. A pendência

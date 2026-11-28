@@ -31,7 +31,32 @@ autorizar suas implementações nesta etapa.
   sem upload do instalador, release, merge ou force push. Não repetir builds/testes.
   Missões 05A/05B registradas abaixo, aguardando autorização para implementar.
 
-## Próximas missões — registradas, não iniciadas
+## Missões de refinamento
+
+### Revisão UX — sequência de planejamento da Issue #2
+
+Decisões e critérios canônicos em [UX-REVIEW](UX-REVIEW.md). Sequência aprovada,
+a subdividir em missões pequenas, cada uma com autorização própria:
+
+1. Fundação visual.
+2. Metadados.
+3. Navegação e ajustes pontuais.
+4. Inteligência do catálogo.
+5. Home, Filmes, Séries e filtros.
+6. Minha biblioteca.
+7. Pesquisa.
+8. TV ao vivo.
+9. Fontes.
+10. Configurações.
+11. Consolidação e instalador.
+
+Essa ordem detalha a revisão UX dentro das prioridades gerais de versões abaixo;
+não antecipa Android/Together nem elimina requisitos previamente aprovados.
+Classificação, agrupamento, busca por elenco e personalização leve dependem de
+inspeção de viabilidade antes da implementação. A 05B continua sem autorização.
+Issue #1 permanece em AGUARDANDO VALIDAÇÃO VISUAL; sua aprovação não é inferida
+desta revisão. Primeira missão pequena e checkpoint seguro propostos no
+[relatório da Issue #2](ISSUE-02-REPORT.md), ambos aguardando decisão do PO.
 
 ### 05A — Navegação fluida
 

@@ -4,6 +4,8 @@ Estas instruções complementam o [AGENTS.md da raiz](../../AGENTS.md), fonte
 canônica das regras comuns e dos contratos técnicos upstream. Documentos do
 projeto: [PROJECT](PROJECT.md), [ARCHITECTURE](ARCHITECTURE.md),
 [DESIGN](DESIGN.md), [ROADMAP](ROADMAP.md) e [BOOTSTRAP](BOOTSTRAP.md).
+A [revisão UX](UX-REVIEW.md) consolida as decisões da Issue #2, sem autorizar
+implementação. Seu [relatório](ISSUE-02-REPORT.md) propõe checkpoint documental.
 O [relatório Foundation](FOUNDATION-REPORT.md) registra evidências e pendências;
 não amplia o escopo autorizado. A Missão 02 autoriza a primeira interface
 Obsidian Adaptive sobre a base aprovada. O checkpoint 02A foi validado pelo

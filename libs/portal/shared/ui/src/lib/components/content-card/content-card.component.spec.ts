@@ -24,6 +24,7 @@ describe('ContentCardComponent', () => {
                         onTranslationChange: EMPTY,
                         currentLang: 'en',
                         defaultLang: 'en',
+                        get: (key: string) => of(key),
                     },
                 },
             ],
@@ -38,6 +39,32 @@ describe('ContentCardComponent', () => {
     const overlay = () =>
         fixture.debugElement.query(By.css('.cover-title-overlay'));
     const info = () => fixture.debugElement.query(By.css('.card-info'));
+
+    it('cleans movie presentation while retaining raw title and click identity', () => {
+        fixture.componentRef.setInput('title', 'Viagem Sintética 4K [HDR]');
+        const clicked = jest.fn();
+        fixture.componentInstance.cardClick.subscribe(clicked);
+        fixture.detectChanges();
+        expect(overlay().nativeElement.textContent.trim()).toBe(
+            'Viagem Sintética'
+        );
+        expect(fixture.componentInstance.title()).toBe(
+            'Viagem Sintética 4K [HDR]'
+        );
+        fixture.nativeElement
+            .querySelector('.content-card__activation')
+            .click();
+        expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    it('preserves technical-looking suffixes on live channel names', () => {
+        fixture.componentRef.setInput('title', 'Canal Sintético 4K');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.detectChanges();
+        expect(info().nativeElement.textContent).toContain(
+            'Canal Sintético 4K'
+        );
+    });
 
     it('joins the posters-only wall by default: overlay instead of the info row', () => {
         fixture.detectChanges();

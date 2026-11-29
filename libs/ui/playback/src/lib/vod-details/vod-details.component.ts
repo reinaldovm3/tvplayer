@@ -345,6 +345,7 @@ export class VodDetailsComponent {
         configuredPlayer: this.settingsStore.player,
         translate: this.translate,
         language: this.languageTick,
+        locale: () => this.translate.currentLang || this.translate.defaultLang,
     });
 
     runMenuAction(actionId: string): void {

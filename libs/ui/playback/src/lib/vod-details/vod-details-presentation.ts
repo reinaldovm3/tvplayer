@@ -1,5 +1,6 @@
 import {
     formatDurationLabel,
+    localizedGenre,
     formatRemainingLabel,
     type ExternalPlaybackButtonLabel,
     parseDurationSeconds,
@@ -45,28 +46,36 @@ export const VOD_DETAILS_MENU_ACTION = {
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 export function buildGenreChips(
-    meta: NormalizedVodMeta
+    meta: NormalizedVodMeta,
+    locale?: string
 ): VodFacetChip<TmdbGenreFacet>[] {
     if (meta.tmdbGenres?.length) {
-        return meta.tmdbGenres.map((facet) => ({ label: facet.name, facet }));
+        return meta.tmdbGenres.map((facet) => ({
+            label: localizedGenre(facet.name, locale),
+            facet,
+        }));
     }
     return (meta.genre ?? '')
         .split(/[,/|]/)
         .map((genre) => genre.trim())
         .filter((genre) => genre.length > 0)
-        .map((label) => ({ label, facet: null }));
+        .map((label) => ({
+            label: localizedGenre(label, locale),
+            facet: null,
+        }));
 }
 
 export function buildCountryChips(
-    meta: NormalizedVodMeta
+    meta: NormalizedVodMeta,
+    locale?: string
 ): VodFacetChip<TmdbCountryFacet>[] {
     if (meta.tmdbCountries?.length) {
         return meta.tmdbCountries.map((facet) => ({
-            label: shortCountryName(facet.name, facet.code),
+            label: shortCountryName(facet.name, facet.code, locale),
             facet,
         }));
     }
-    return shortCountryList(meta.country).map((label) => ({
+    return shortCountryList(meta.country, locale).map((label) => ({
         label,
         facet: null,
     }));
@@ -92,7 +101,10 @@ export function vodDurationSeconds(
     meta: NormalizedVodMeta,
     playbackDurationSeconds: number | null
 ): number {
-    return playbackDurationSeconds || parseDurationSeconds(meta.duration);
+    return (
+        parseDurationSeconds(playbackDurationSeconds) ||
+        parseDurationSeconds(meta.duration)
+    );
 }
 
 export function buildSimilarRailItems(

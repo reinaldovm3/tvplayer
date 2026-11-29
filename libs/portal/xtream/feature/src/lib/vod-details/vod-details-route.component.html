@@ -238,7 +238,9 @@
 @let item = selectedItem();
 @if (selectedVodInfo(); as info) {
     <app-portal-detail-shell
-        [title]="info.name || item?.movie_data?.name"
+        [title]="
+            hero.title(info.name || item?.movie_data?.name, info.releasedate)
+        "
         [kindLabel]="hero.kindLabel()"
         [description]="info.description || info.plot"
         [posterUrl]="info.movie_image || info.cover_big"

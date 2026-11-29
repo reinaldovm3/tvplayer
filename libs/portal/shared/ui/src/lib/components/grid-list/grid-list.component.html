@@ -52,7 +52,7 @@
                 [attr.aria-label]="
                     variant() === 'logo' && showEpg() ? null : title
                 "
-                [attr.title]="variant() === 'logo' ? title : null"
+                [attr.title]="i.title ?? i.o_name ?? i.name ?? title"
                 (click)="onItemClick(item, $event)"
                 (dblclick)="onItemDoubleClick(item)"
                 (keydown.enter)="itemClicked.emit(item)"

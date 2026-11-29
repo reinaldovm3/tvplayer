@@ -71,10 +71,10 @@
                     }
                 </app-meta-chip>
             }
-            @if (info.episode_run_time) {
+            @if (heroPresenter.runtimeMinutes(); as runtime) {
                 <app-meta-chip>{{
                     'XTREAM.EPISODE_RUN_TIME_MINUTES'
-                        | translate: { minutes: info.episode_run_time }
+                        | translate: { minutes: runtime }
                 }}</app-meta-chip>
             }
             @for (country of hero.countryChips(); track country.label) {

@@ -2,6 +2,7 @@ import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import {
     formatSeriesEpisodeCode,
+    positiveMetadataNumber,
     type SeriesQuickStartAction,
 } from '@iptvnator/portal/shared/util';
 import { XtreamStore } from '@iptvnator/portal/xtream/data-access';
@@ -30,6 +31,9 @@ interface SerialDetailsHeroBindings {
 /** Hero presentation of the Xtream series page, see `createSeriesHeroState`. */
 @Injectable()
 export class SerialDetailsHeroPresenter {
+    readonly runtimeMinutes = computed(() =>
+        positiveMetadataNumber(this.info()?.episode_run_time)
+    );
     private readonly translate = inject(TranslateService);
     private readonly languageTick = injectTranslationTick();
     private readonly xtreamStore = inject(XtreamStore);
@@ -84,6 +88,7 @@ export class SerialDetailsHeroPresenter {
         quickStart: this.quickStart,
         translate: this.translate,
         language: this.languageTick,
+        locale: () => this.translate.currentLang || this.translate.defaultLang,
     });
 
     readonly similarRailItems = computed<SimilarRailItem[]>(() => [

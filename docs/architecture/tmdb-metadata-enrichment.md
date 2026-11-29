@@ -471,8 +471,12 @@ detail views lazily fetch `/tv/{tmdbId}/season/{n}` via
   are replaced with real episode names; meaningful provider titles are kept
 - overviews and stills are TMDB-preferred; air date and rating only fill
   empty provider fields; durations stay provider-owned
-- episodes without a TMDB counterpart (by episode number) pass through
-  untouched
+- matching requires the resolved season and a positive integer episode number.
+  A TMDB row without `season_number` may use the explicitly resolved request
+  season; an explicitly different season never matches. Duplicate TMDB keys,
+  unknown provider seasons and invalid episode numbers pass through untouched.
+  Xtream and Stalker pass the existing resolved season separately, preserving
+  provider numbering for single-season slices and all stream/progress identities
 
 Season enrichment re-fires from the serial detail view after every
 selection write, so its own write is convergent: a repeat cache-served run

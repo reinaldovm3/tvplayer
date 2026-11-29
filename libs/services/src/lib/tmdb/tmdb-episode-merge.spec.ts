@@ -31,6 +31,89 @@ const tmdbEpisode: TmdbEpisode = {
 };
 
 describe('mergeEpisodesWithTmdb', () => {
+    it('uses request season evidence for TMDB rows without a season field', () => {
+        const episode = providerEpisode();
+        const row = { ...tmdbEpisode, season_number: undefined };
+        expect(mergeEpisodesWithTmdb([episode], [row], 2)[0].title).toBe(
+            tmdbEpisode.name
+        );
+        expect(mergeEpisodesWithTmdb([episode], [row])[0]).toBe(episode);
+    });
+    it('does not choose an arbitrary duplicate episode number', () => {
+        const episode = providerEpisode();
+        expect(
+            mergeEpisodesWithTmdb(
+                [episode],
+                [
+                    tmdbEpisode,
+                    { ...tmdbEpisode, name: 'Outro episódio sintético' },
+                ]
+            )[0]
+        ).toBe(episode);
+    });
+
+    it('does not attach another season metadata to an episode', () => {
+        const episode = providerEpisode();
+        expect(
+            mergeEpisodesWithTmdb(
+                [episode],
+                [{ ...tmdbEpisode, season_number: 2 }]
+            )[0]
+        ).toBe(episode);
+    });
+
+    it('preserves stream identity and the provider object when enriching', () => {
+        const episode = providerEpisode({
+            direct_source: 'https://media.example.test/episode.mp4',
+        });
+        const before = structuredClone(episode);
+        const [merged] = mergeEpisodesWithTmdb([episode], [tmdbEpisode]);
+        expect(episode).toEqual(before);
+        expect(merged).toMatchObject({
+            id: before.id,
+            season: before.season,
+            episode_num: before.episode_num,
+            direct_source: before.direct_source,
+        });
+    });
+
+    it('honors an explicitly resolved season without changing provider numbering', () => {
+        const episode = providerEpisode();
+        const [merged] = mergeEpisodesWithTmdb(
+            [episode],
+            [{ ...tmdbEpisode, season_number: 2 }],
+            2
+        );
+        expect(merged.title).toBe(tmdbEpisode.name);
+        expect(merged.season).toBe(1);
+        expect(merged.id).toBe(episode.id);
+    });
+
+    it('keeps unknown season and missing episode number untouched', () => {
+        for (const episode of [
+            providerEpisode({ seasonUnknown: true }),
+            providerEpisode({ episode_num: 0 }),
+        ]) {
+            expect(mergeEpisodesWithTmdb([episode], [tmdbEpisode])[0]).toBe(
+                episode
+            );
+        }
+    });
+
+    it('selects the matching season even when episode numbers repeat across seasons', () => {
+        const [merged] = mergeEpisodesWithTmdb(
+            [providerEpisode()],
+            [
+                tmdbEpisode,
+                {
+                    ...tmdbEpisode,
+                    season_number: 2,
+                    name: 'Outra temporada sintética',
+                },
+            ]
+        );
+        expect(merged.title).toBe(tmdbEpisode.name);
+    });
     it('replaces generic titles and fills editorial fields', () => {
         const [merged] = mergeEpisodesWithTmdb(
             [providerEpisode()],

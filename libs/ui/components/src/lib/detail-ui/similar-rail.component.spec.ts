@@ -28,6 +28,26 @@ describe('SimilarRailComponent', () => {
         expect(host.textContent).not.toContain('http');
     });
 
+    it('separates displayed title/year while emitting the original item', () => {
+        const item = {
+            key: 'synthetic',
+            title: 'Filme Sintético (2024) 4K',
+            posterUrl: null,
+            year: 2024,
+        };
+        fixture.componentRef.setInput('items', [item]);
+        const selected = jest.fn();
+        fixture.componentInstance.selected.subscribe(selected);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector('.similar-card__title')
+                .textContent
+        ).toBe('Filme Sintético');
+        fixture.nativeElement.querySelector('.similar-card').click();
+        expect(selected).toHaveBeenCalledWith(item);
+        expect(item.title).toBe('Filme Sintético (2024) 4K');
+    });
+
     it('emits the item on click and swaps a broken poster for the fallback', () => {
         const host = fixture.nativeElement as HTMLElement;
         const spy = jest.fn();

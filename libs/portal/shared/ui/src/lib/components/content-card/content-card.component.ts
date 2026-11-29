@@ -12,6 +12,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { normalizeDateLocale } from '@iptvnator/pipes';
+import { displayTitle } from '@iptvnator/portal/shared/util';
 import { injectTranslationTick } from '@iptvnator/services';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CoverTitlesService } from '../../cover-titles/cover-titles.service';
@@ -38,11 +39,28 @@ export class ContentCardComponent {
 
     /** Title to display */
     readonly title = input.required<string>();
+    readonly displayTitle = computed(() =>
+        this.type() === 'movie' || this.type() === 'series'
+            ? displayTitle(this.title())
+            : this.title()
+    );
     readonly disabled = input(false);
     readonly statusLabel = input('');
 
     /** Content type (live, movie, series) */
     readonly type = input<string>();
+    readonly typeLabelKey = computed(() => {
+        switch (this.type()) {
+            case 'movie':
+                return 'WORKSPACE.DASHBOARD.TYPE_MOVIE';
+            case 'series':
+                return 'WORKSPACE.DASHBOARD.TYPE_SERIES';
+            case 'live':
+                return 'WORKSPACE.DASHBOARD.TYPE_LIVE';
+            default:
+                return this.type() ?? '';
+        }
+    });
 
     /** Optional date to display (Date, string, or timestamp number) */
     readonly date = input<Date | string | number>();

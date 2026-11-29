@@ -63,11 +63,16 @@ export class StalkerSeriesTmdbSeasonsService {
 
         const merged: Record<string, XtreamSerieEpisode[]> = {};
         for (const [seasonKey, episodes] of Object.entries(seasons)) {
-            const forSeason = fetched.get(`${tmdbId}|${seasonKey}`)?.episodes;
+            const entry = fetched.get(`${tmdbId}|${seasonKey}`);
+            const forSeason = entry?.episodes;
             merged[seasonKey] =
                 !episodes.some((episode) => episode.seasonUnknown) &&
                 forSeason?.length
-                    ? mergeEpisodesWithTmdb(episodes, forSeason)
+                    ? mergeEpisodesWithTmdb(
+                          episodes,
+                          forSeason,
+                          entry?.seasonNumber
+                      )
                     : episodes;
         }
         return merged;

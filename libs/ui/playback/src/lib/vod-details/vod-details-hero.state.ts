@@ -2,6 +2,7 @@ import { computed, type Signal } from '@angular/core';
 import type { TranslateService } from '@ngx-translate/core';
 import {
     formatDurationLabel,
+    displayTitle,
     playbackProgressPercent,
     type ExternalPlaybackButtonLabel,
 } from '@iptvnator/portal/shared/util';
@@ -50,6 +51,7 @@ export interface VodDetailsHeroStateDeps {
      * language (or the raw keys) they first ran with.
      */
     readonly language: Signal<unknown>;
+    readonly locale?: () => string | undefined;
 }
 
 /**
@@ -80,11 +82,20 @@ export function createVodDetailsHeroState(deps: VodDetailsHeroStateDeps) {
     );
 
     return {
+        title: computed(() =>
+            displayTitle(deps.meta().title, deps.meta().year)
+        ),
         kindLabel,
         durationSeconds,
         durationLabel,
-        genreChips: computed(() => buildGenreChips(deps.meta())),
-        countryChips: computed(() => buildCountryChips(deps.meta())),
+        genreChips: computed(() => {
+            deps.language();
+            return buildGenreChips(deps.meta(), deps.locale?.());
+        }),
+        countryChips: computed(() => {
+            deps.language();
+            return buildCountryChips(deps.meta(), deps.locale?.());
+        }),
         castMembers,
         directorMembers,
         castNames: computed(() => castMembers().map((member) => member.name)),

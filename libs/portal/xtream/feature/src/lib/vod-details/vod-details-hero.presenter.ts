@@ -2,6 +2,8 @@ import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import {
     formatDurationLabel,
+    displayTitle,
+    localizedGenre,
     formatRemainingLabel,
     parseDurationSeconds,
     playbackProgressPercent,
@@ -95,8 +97,14 @@ export class VodDetailsHeroPresenter {
 
     readonly durationSeconds = computed(() => {
         const info = this.info();
-        return info?.duration_secs || parseDurationSeconds(info?.duration);
+        return (
+            parseDurationSeconds(info?.duration_secs) ||
+            parseDurationSeconds(info?.duration)
+        );
     });
+
+    readonly title = (value: string | undefined, year?: string) =>
+        displayTitle(value, year);
 
     readonly durationLabel = computed(() => {
         this.languageTick();
@@ -105,10 +113,12 @@ export class VodDetailsHeroPresenter {
 
     /** One chip per TMDB genre facet, else the provider's list split up. */
     readonly genreChips = computed<VodHeroGenreChip[]>(() => {
+        this.languageTick();
+        const locale = this.translate.currentLang || this.translate.defaultLang;
         const info = this.info();
         if (info?.tmdb_genres?.length) {
             return info.tmdb_genres.map((facet) => ({
-                label: facet.name,
+                label: localizedGenre(facet.name, locale),
                 facet,
             }));
         }
@@ -116,18 +126,23 @@ export class VodDetailsHeroPresenter {
             .split(/[,/|]/)
             .map((genre) => genre.trim())
             .filter((genre) => genre.length > 0)
-            .map((label) => ({ label, facet: null }));
+            .map((label) => ({
+                label: localizedGenre(label, locale),
+                facet: null,
+            }));
     });
 
     readonly countryChips = computed<VodHeroCountryChip[]>(() => {
+        this.languageTick();
+        const locale = this.translate.currentLang || this.translate.defaultLang;
         const info = this.info();
         if (info?.tmdb_countries?.length) {
             return info.tmdb_countries.map((facet) => ({
-                label: shortCountryName(facet.name, facet.code),
+                label: shortCountryName(facet.name, facet.code, locale),
                 facet,
             }));
         }
-        return shortCountryList(info?.country).map((label) => ({
+        return shortCountryList(info?.country, locale).map((label) => ({
             label,
             facet: null,
         }));

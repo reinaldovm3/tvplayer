@@ -51,4 +51,6 @@ export * from './lib/pending-playback-start';
 export * from './lib/detail/season-title';
 export * from './lib/detail/playback-progress';
 export * from './lib/detail/country-short-name';
+export * from './lib/detail/display-title';
+export * from './lib/detail/metadata-locale';
 export * from './lib/category-display-label';

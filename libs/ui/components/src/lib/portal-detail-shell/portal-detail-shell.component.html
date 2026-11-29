@@ -2,7 +2,7 @@
 <div class="shell__hero" [class.shell__hero--collapsed]="isWatch()">
     <div class="shell__hero-inner">
         <app-content-hero
-            [title]="title()"
+            [title]="displayTitle()"
             [kindLabel]="kindLabel()"
             [description]="description()"
             [posterUrl]="posterUrl()"
@@ -56,7 +56,7 @@
 @if (isWatch() && !isLoading() && !errorMessage()) {
     <app-content-about
         class="shell__about"
-        [title]="title()"
+        [title]="displayTitle()"
         [posterUrl]="posterUrl()"
         [description]="description()"
         [tagsTemplate]="tagsTemplate()?.templateRef ?? null"

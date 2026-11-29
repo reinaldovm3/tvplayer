@@ -96,13 +96,18 @@ function createHero(loader: TranslateLoader, defaultLanguage?: string) {
     const language = TestBed.runInInjectionContext(() =>
         injectTranslationTick()
     );
+    const title = signal('Show');
+    const year = signal<string | null>(null);
+    const genre = signal<string | undefined>(undefined);
+    const country = signal<string | undefined>(undefined);
     const hero = createSeriesHeroState({
-        title: signal('Show'),
+        title,
         sourceLabel: signal('Portal'),
         status: signal(null),
-        year: signal(null),
+        year,
         tmdbGenres: signal(undefined),
-        genre: signal(undefined),
+        genre,
+        country,
         tmdbCountries: signal(undefined),
         tmdbCast: signal(undefined),
         cast: signal(undefined),
@@ -119,11 +124,35 @@ function createHero(loader: TranslateLoader, defaultLanguage?: string) {
         }),
         translate,
         language,
+        locale: () => translate.currentLang || translate.defaultLang,
     });
-    return { translate, hero };
+    return { translate, hero, title, year, genre, country };
 }
 
 describe('createSeriesHeroState', () => {
+    it('cleans confirmed title metadata and reacts to locale changes without changing originals', () => {
+        const { translate, hero, title, year, genre, country } = createHero({
+            getTranslation: () => of({}),
+        });
+        title.set('Série Sintética (2024) [HDR]');
+        year.set('2024');
+        genre.set('Action / Experimental');
+        country.set('United States / Germany');
+        translate.use('pt-BR');
+        expect(hero.title()).toBe('Série Sintética');
+        expect(hero.genreChips().map((chip) => chip.label)).toEqual([
+            'Ação',
+            'Experimental',
+        ]);
+        expect(hero.countryChips().map((chip) => chip.label)).toEqual([
+            'Estados Unidos',
+            'Alemanha',
+        ]);
+        translate.use('en');
+        expect(hero.genreChips()[0].label).toBe('Action');
+        expect(title()).toBe('Série Sintética (2024) [HDR]');
+        expect(genre()).toBe('Action / Experimental');
+    });
     it('re-words its labels after a runtime language switch', () => {
         const { translate, hero } = createHero({
             getTranslation: () => of({}),

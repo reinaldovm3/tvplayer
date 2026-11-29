@@ -35,6 +35,7 @@ export function playbackProgressPercent(
     if (
         !position ||
         position.durationSeconds == null ||
+        !Number.isFinite(position.durationSeconds) ||
         position.durationSeconds <= 0
     ) {
         return null;
@@ -55,6 +56,8 @@ export function formatRemainingLabel(
     if (
         !position ||
         position.durationSeconds == null ||
+        !Number.isFinite(position.durationSeconds) ||
+        !Number.isFinite(position.positionSeconds) ||
         position.durationSeconds <= 0
     ) {
         return null;
@@ -116,26 +119,31 @@ export function formatDurationLabel(
 export function parseDurationSeconds(
     duration: string | number | null | undefined
 ): number {
-    if (!duration) {
+    if (duration == null || duration === '') {
         return 0;
     }
     if (typeof duration === 'number') {
-        return duration;
+        return Number.isFinite(duration) && duration > 0 ? duration : 0;
     }
     // "45 min" (Stalker VOD) and "1h 30min" (Xtream): keep the hour part.
-    const minutesMatch = duration.match(/(?:(\d+)\s*h\w*)?\s*(\d+)\s*min/);
+    const value = duration.trim();
+    const minutesMatch = value.match(
+        /^(?:(\d+)\s*(?:h|hr|hours?)\s*)?(\d+)\s*(?:min|mins|minutes?)$/i
+    );
     if (minutesMatch) {
         return (
             parseInt(minutesMatch[1] ?? '0', 10) * 3600 +
             parseInt(minutesMatch[2], 10) * 60
         );
     }
-    const parts = duration.split(':').map(Number);
-    if (parts.length === 3 && parts.every(Number.isFinite)) {
+    const parts = value.split(':').map(Number);
+    const clock = /^\d+:\d{2}(?::\d{2})?$/.test(value);
+    if (clock && parts.length === 3 && parts[1] < 60 && parts[2] < 60) {
         return parts[0] * 3600 + parts[1] * 60 + parts[2];
     }
-    if (parts.length === 2 && parts.every(Number.isFinite)) {
+    if (clock && parts.length === 2 && parts[1] < 60) {
         return parts[0] * 60 + parts[1];
     }
-    return Number(duration) || 0;
+    const seconds = /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : 0;
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
 }

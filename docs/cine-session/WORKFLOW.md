@@ -142,7 +142,7 @@ e informar sua URL. Não duplicar um retorno já publicado ao retomar uma sessã
 
 Uma missão por vez. O protocolo não inicia missões seguintes, não compila
 instaladores automaticamente e não cria infraestrutura adicional. A compilação
-e avaliação visual continuam manuais pelo PO. Commits e pushes seguem a delegação abaixo; merge e release exigem
+e avaliação visual continuam manuais pelo PO. Commits e pushes seguem a delegação acima; merge e release exigem
 sempre autorização explícita específica.
 
 ## Economia de contexto e validação

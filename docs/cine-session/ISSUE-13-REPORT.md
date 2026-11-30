@@ -1,5 +1,27 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Adendo documental — validação real permanente
+
+PO solicitou nesta sessão incorporar ao WORKFLOW.md a
+[diretriz permanente 7292470891](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292470891),
+no mesmo PR #14. Incluída em Economia de contexto e validação: eficácia medida
+somente leitura em dados reais pertinentes antes da implementação/recomendação
+de build, baseline versus simulação no mesmo universo, limites/falsas fusões,
+fixtures complementares, privacidade, leitura segura e proporcionalidade.
+A orientação canônica do fork já referencia WORKFLOW.md; sem duplicar a regra
+em AGENTS.md. A seção de segurança agora explicita a publicação somente de
+agregados sanitizados como evidência real, com exemplos/fixtures sintéticos.
+
+Este adendo não retoma a implementação bloqueada nem recomenda build. O
+checkpoint anterior contém comparação de pares candidatos; não fornece uma
+estimativa de redução de cards por uma regra nova, pois nenhuma foi escolhida.
+Essa estimativa e a avaliação de falsas fusões permanecem necessárias antes de
+recomendar uma futura implementação automática/build. Não houve nova leitura de
+dados reais, testes de produto ou build nesta alteração exclusivamente documental.
+Revisão integral do diff/links/privacidade, `git diff --check` e
+`pnpm run agents:validate` aprovados. Sem nota de release por ser documentação.
+Publicação na mesma branch/PR; SHA e retorno na Issue. Aguardar avaliação do PO.
+
 ## Modelo híbrido — checkpoint de decisão, 2026-11-30
 
 Estado desta intervenção: **BLOQUEADA — decisão de produto pendente**.

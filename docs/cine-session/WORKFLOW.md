@@ -135,6 +135,34 @@ Adendo autorizado pelo Product Owner na Issue #1:
   WORKFLOW.md, Issue e estado local do Git como contexto. Preservar alterações
   locais; uma sessão nova não reinicia a cota de uso.
 
+### Validação com dados reais locais
+
+Diretriz permanente autorizada pelo PO na
+[Issue #13](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292470891),
+em 2026-11-30, incorporada no mesmo PR #14, sem missão separada.
+
+- Para funcionalidades dependentes de catálogo, metadados ou comportamento de
+  dados existentes, investigar e medir eficácia sobre dados reais locais, quando
+  disponíveis e pertinentes, em modo somente leitura, antes de implementar e
+  antes de recomendar build do PO.
+- Comparar baseline e resultado simulado dos critérios propostos sobre o mesmo
+  universo real; registrar método, redução estimada de duplicidades quando
+  aplicável, limitações e falsas fusões potenciais. Pares candidatos não são
+  identidades confirmadas; contagem de pares não equivale a redução de cards.
+  Essa comparação também se aplica à intervenção híbrida da Issue #13.
+- Mocks e fixtures sintéticas continuam necessários para regressões e casos
+  controlados, mas não substituem evidência de eficácia real. Distinguir resultado
+  simulado de comportamento implementado e validado no aplicativo.
+- Não escrever no banco instalado nem baixar capas em massa. Não publicar dados
+  privados, URLs, IDs, credenciais, títulos reais ou screenshots; compartilhar
+  somente agregados sanitizados e exemplos sintéticos.
+- Se dados reais estiverem indisponíveis ou a leitura não for segura, declarar
+  a limitação e seu impacto na conclusão; nunca inventar evidência.
+- Aplicar proporcionalmente ao risco, sem baterias extras para alterações
+  puramente visuais ou documentais. Preservar a avaliação visual pelo PO e a
+  diretriz permanente Windows/Android. Esta diretriz não autoriza novo build,
+  merge ou expansão de escopo.
+
 ## Registro permanente por missão
 
 Toda missão deve registrar sua autorização e manter no documento canônico
@@ -193,7 +221,8 @@ Não publicar arquivos pendentes nem o relatório completo sem autorização apl
 - Publicar exclusivamente informação técnica sanitizada. Nunca publicar tokens,
   credenciais, listas reais, endpoints privados, dados pessoais, informações sobre
   usuários finais, históricos ou capturas com conteúdo privado. Usar somente dados
-  sintéticos em exemplos e evidências compartilhadas.
+  sintéticos em exemplos e fixtures; evidências de eficácia real compartilhadas
+  limitam-se a agregados sanitizados, conforme a diretriz acima.
 - Revisar o comentário e seus anexos antes de enviar. Antes de publicar código,
   revisar também todo o diff e os arquivos novos; caches, binários, instaladores,
   capturas reais e `docs/design-reference/` não integram um checkpoint documental.

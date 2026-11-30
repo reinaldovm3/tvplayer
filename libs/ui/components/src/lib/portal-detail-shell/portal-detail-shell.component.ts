@@ -14,6 +14,7 @@ import {
     ChangeDetectionStrategy,
 } from '@angular/core';
 import { registerWorkspaceBack } from '@iptvnator/portal/shared/data-access';
+import { displayTitle } from '@iptvnator/portal/shared/util';
 import { ContentHeroComponent } from '../content-hero/content-hero.component';
 import { ContentAboutComponent } from './content-about.component';
 import {
@@ -48,7 +49,7 @@ import {
     host: {
         tabindex: '0',
         role: 'region',
-        '[attr.aria-label]': 'title() || backLabel()',
+        '[attr.aria-label]': 'displayTitle() || backLabel()',
         '(keydown)': 'onScrollKey($event)',
         // Handle descendant shortcuts before Material tooltips consume them
         // on body, while preserving already-handled events and overlay guards.
@@ -66,6 +67,7 @@ export class PortalDetailShellComponent {
     private readonly injector = inject(Injector);
 
     readonly title = input<string>();
+    readonly displayTitle = computed(() => displayTitle(this.title()));
     /** "Movie · playlist name" eyebrow above the hero title. */
     readonly kindLabel = input<string | null>(null);
     readonly description = input<string>();

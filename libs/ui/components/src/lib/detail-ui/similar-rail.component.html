@@ -11,7 +11,7 @@
                     <img
                         class="similar-card__poster"
                         [src]="poster"
-                        [alt]="item.title"
+                        [alt]="displayTitle(item)"
                         loading="lazy"
                         (error)="markFailed(poster)"
                     />
@@ -19,10 +19,12 @@
                     <span
                         class="similar-card__poster similar-card__poster--fallback"
                         aria-hidden="true"
-                        >{{ item.title.charAt(0) }}</span
+                        >{{ displayTitle(item).charAt(0) }}</span
                     >
                 }
-                <span class="similar-card__title">{{ item.title }}</span>
+                <span class="similar-card__title">{{
+                    displayTitle(item)
+                }}</span>
                 @if (item.year) {
                     <span class="similar-card__year">{{ item.year }}</span>
                 }

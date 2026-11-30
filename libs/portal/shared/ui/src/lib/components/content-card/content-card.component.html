@@ -6,7 +6,8 @@
         class="content-card__activation"
         role="button"
         tabindex="0"
-        [attr.aria-label]="title()"
+        [attr.aria-label]="displayTitle()"
+        [attr.title]="title()"
         [attr.aria-disabled]="disabled() || null"
         (click)="onCardClick()"
         (keydown.enter)="onCardKey($event)"
@@ -16,7 +17,7 @@
             @if (posterUrl() && !artworkFailed()) {
                 <img
                     [src]="posterUrl()"
-                    [alt]="title()"
+                    [alt]="displayTitle()"
                     (error)="onImageError()"
                     class="poster"
                     loading="lazy"
@@ -29,7 +30,7 @@
             } @else {
                 <img
                     src="./assets/images/default-poster.png"
-                    [alt]="title()"
+                    [alt]="displayTitle()"
                     class="poster"
                     loading="lazy"
                     decoding="async"
@@ -44,20 +45,22 @@
                     [class.cover-title-overlay--pinned]="artworkMissing()"
                     aria-hidden="true"
                 >
-                    <span class="cover-title-overlay__text">{{ title() }}</span>
+                    <span class="cover-title-overlay__text">{{
+                        displayTitle()
+                    }}</span>
                 </div>
             }
 
             @if (type() && showTypeBadge()) {
                 <span class="type-badge" [class]="type()">
-                    {{ type() }}
+                    {{ typeLabelKey() | translate }}
                 </span>
             }
         </div>
 
         @if (!postersOnly()) {
             <div class="card-info">
-                <h3>{{ title() }}</h3>
+                <h3>{{ displayTitle() }}</h3>
                 @if (statusLabel()) {
                     <p class="date-info" data-testid="favorite-catalog-status">
                         {{ statusLabel() }}

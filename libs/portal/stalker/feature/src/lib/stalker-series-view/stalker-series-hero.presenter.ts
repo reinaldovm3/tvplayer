@@ -93,6 +93,7 @@ export class StalkerSeriesHeroPresenter {
         quickStart: this.quickStart,
         translate: this.translate,
         language: this.languageTick,
+        locale: () => this.translate.currentLang || this.translate.defaultLang,
     });
 
     readonly similarRailItems = computed(() =>

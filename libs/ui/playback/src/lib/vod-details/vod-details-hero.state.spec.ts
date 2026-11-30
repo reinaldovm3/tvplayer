@@ -28,8 +28,9 @@ function createHero(loader: TranslateLoader, defaultLanguage?: string) {
     const language = TestBed.runInInjectionContext(() =>
         injectTranslationTick()
     );
+    const meta = signal({} as NormalizedVodMeta);
     const hero = createVodDetailsHeroState({
-        meta: signal({} as NormalizedVodMeta),
+        meta,
         sourceLabel: signal('Portal'),
         playbackPosition: signal(null),
         playbackDurationSeconds: signal(null),
@@ -45,11 +46,36 @@ function createHero(loader: TranslateLoader, defaultLanguage?: string) {
         configuredPlayer: signal(null),
         translate,
         language,
+        locale: () => translate.currentLang || translate.defaultLang,
     });
-    return { translate, hero };
+    return { translate, hero, meta };
 }
 
 describe('createVodDetailsHeroState', () => {
+    it('localizes labels while preserving original facets and hides an invalid duration', () => {
+        const { translate, hero, meta } = createHero({
+            getTranslation: () => of({}),
+        });
+        const facet = { id: 28, name: 'Action' };
+        const original = {
+            title: 'Filme Sintético (2024) [DV]',
+            year: '2024',
+            duration: '-1 min',
+            tmdbGenres: [facet],
+            country: 'USA',
+        } as NormalizedVodMeta;
+        meta.set(original);
+        translate.use('pt-BR');
+        expect(hero.title()).toBe('Filme Sintético');
+        expect(hero.durationLabel()).toBeNull();
+        expect(hero.genreChips()[0]).toEqual({ label: 'Ação', facet });
+        expect(hero.genreChips()[0].facet).toBe(facet);
+        expect(hero.countryChips()[0].label).toBe('Estados Unidos');
+        translate.use('en');
+        expect(hero.genreChips()[0].label).toBe('Action');
+        expect(meta()).toBe(original);
+        expect(original.title).toBe('Filme Sintético (2024) [DV]');
+    });
     it('re-words its labels after a runtime language switch', () => {
         const { translate, hero } = createHero({
             getTranslation: () => of({}),

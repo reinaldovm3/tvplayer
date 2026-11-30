@@ -2,6 +2,8 @@ import { computed, type Signal } from '@angular/core';
 import type { TranslateService } from '@ngx-translate/core';
 import {
     formatRemainingLabel,
+    displayTitle,
+    localizedGenre,
     shortCountryList,
     shortCountryName,
     splitSeasonSuffix,
@@ -67,6 +69,7 @@ export interface SeriesHeroStateDeps {
      * language (or the raw keys) they first ran with.
      */
     readonly language: Signal<unknown>;
+    readonly locale?: () => string | undefined;
 }
 
 /**
@@ -79,7 +82,9 @@ export function createSeriesHeroState(deps: SeriesHeroStateDeps) {
         deps.language();
         return deps.translate.instant(key, params);
     };
-    const titleParts = computed(() => splitSeasonSuffix(deps.title()));
+    const titleParts = computed(() =>
+        splitSeasonSuffix(displayTitle(deps.title(), deps.year()))
+    );
     const castMembers = computed<TmdbEnrichedCastMember[]>(() =>
         deps.tmdbCast()?.length
             ? [...(deps.tmdbCast() ?? [])]
@@ -97,7 +102,7 @@ export function createSeriesHeroState(deps: SeriesHeroStateDeps) {
             const source = deps.sourceLabel()?.trim();
             return source ? `${kind} · ${source}` : kind;
         }),
-        title: computed(() => titleParts().title),
+        title: computed(() => displayTitle(titleParts().title, deps.year())),
         seasonChip: computed(() => titleParts().season),
         year: computed(() => deps.year() ?? null),
         statusLabel: computed(() => {
@@ -105,28 +110,41 @@ export function createSeriesHeroState(deps: SeriesHeroStateDeps) {
             return status ? translate(seriesStatusLabelKey(status)) : null;
         }),
         genreChips: computed<SeriesHeroFacetChip<TmdbGenreFacet>[]>(() => {
+            deps.language();
+            const localize = (label: string) =>
+                localizedGenre(label, deps.locale?.());
             const facets = deps.tmdbGenres();
             if (facets?.length) {
-                return facets.map((facet) => ({ label: facet.name, facet }));
+                return facets.map((facet) => ({
+                    label: localize(facet.name),
+                    facet,
+                }));
             }
             return (deps.genre() ?? '')
                 .split(/[,/|]/)
                 .map((genre) => genre.trim())
                 .filter((genre) => genre.length > 0)
-                .map((label) => ({ label, facet: null }));
+                .map((label) => ({ label: localize(label), facet: null }));
         }),
         countryChips: computed<SeriesHeroFacetChip<TmdbCountryFacet>[]>(() => {
+            deps.language();
             const facets = deps.tmdbCountries();
             if (facets?.length) {
                 return facets.map((facet) => ({
-                    label: shortCountryName(facet.name, facet.code),
+                    label: shortCountryName(
+                        facet.name,
+                        facet.code,
+                        deps.locale?.()
+                    ),
                     facet,
                 }));
             }
-            return shortCountryList(deps.country?.()).map((label) => ({
-                label,
-                facet: null,
-            }));
+            return shortCountryList(deps.country?.(), deps.locale?.()).map(
+                (label) => ({
+                    label,
+                    facet: null,
+                })
+            );
         }),
         castMembers,
         directorMembers,

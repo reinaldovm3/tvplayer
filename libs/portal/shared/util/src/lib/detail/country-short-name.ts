@@ -1,3 +1,5 @@
+import { localizedCountry } from './metadata-locale';
+
 /** Short display names for the countries providers spell out in full. */
 const SHORT_BY_CODE: Record<string, string> = {
     US: 'USA',
@@ -74,18 +76,23 @@ const SHORT_BY_NAME: Record<string, string> = {
  */
 export function shortCountryName(
     name: string | null | undefined,
-    code?: string | null
+    code?: string | null,
+    locale?: string
 ): string {
     const trimmed = (name ?? '').trim();
     const byCode = code ? SHORT_BY_CODE[code.trim().toUpperCase()] : undefined;
     if (byCode) {
-        return byCode;
+        return localizedCountry(byCode, locale, code);
     }
     const byName = SHORT_BY_NAME[trimmed.toLowerCase()];
     if (byName) {
-        return byName;
+        return localizedCountry(byName, locale);
     }
-    return trimmed || (code ?? '').trim().toUpperCase();
+    return localizedCountry(
+        trimmed || (code ?? '').trim().toUpperCase(),
+        locale,
+        code
+    );
 }
 
 /** Canonical names that carry a comma themselves ("Korea, Republic of"). */
@@ -94,13 +101,16 @@ const COMMA_NAMES = new Set(
 );
 
 /** Every country of a provider list, shortened. */
-export function shortCountryList(value: string | null | undefined): string[] {
+export function shortCountryList(
+    value: string | null | undefined,
+    locale?: string
+): string[] {
     const parts: string[] = [];
     for (const group of (value ?? '').split(/[;/]/)) {
         parts.push(...splitCommaList(group));
     }
     return parts
-        .map((part) => shortCountryName(part))
+        .map((part) => shortCountryName(part, undefined, locale))
         .filter((part) => part.length > 0);
 }
 

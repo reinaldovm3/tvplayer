@@ -10,7 +10,9 @@ import {
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { displayTitle, localizedGenre } from '@iptvnator/portal/shared/util';
+import { injectTranslationTick } from '@iptvnator/services';
 import { MetaChipComponent } from '@iptvnator/ui/components';
 import { DashboardHeroSlidesPresenter } from './dashboard-hero-slides.presenter';
 import { HERO_ROTATION_MS } from './dashboard-hero-slides.utils';
@@ -56,6 +58,19 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
     },
 })
 export class DashboardHeroComponent {
+    private readonly translate = inject(TranslateService);
+    private readonly languageTick = injectTranslationTick();
+    readonly displayTitle = (slide: DashboardHeroSlide) =>
+        slide.contentType === 'live'
+            ? slide.title
+            : displayTitle(slide.title, slide.year);
+    genreLabel(label: string): string {
+        this.languageTick();
+        return localizedGenre(
+            label,
+            this.translate.currentLang || this.translate.defaultLang
+        );
+    }
     readonly ambientEnabled = input(true);
     readonly presenter = inject(DashboardHeroSlidesPresenter);
     readonly slides = this.presenter.slides;

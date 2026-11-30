@@ -6,6 +6,7 @@ import {
     signal,
 } from '@angular/core';
 import { DetailRailComponent } from './detail-rail.component';
+import { displayTitle } from '@iptvnator/portal/shared/util';
 
 /** One poster of the "Similar" row. */
 export interface SimilarRailItem {
@@ -29,6 +30,8 @@ export interface SimilarRailItem {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SimilarRailComponent {
+    readonly displayTitle = (item: SimilarRailItem) =>
+        displayTitle(item.title, item.year);
     readonly title = input.required<string>();
     readonly items = input.required<readonly SimilarRailItem[]>();
 

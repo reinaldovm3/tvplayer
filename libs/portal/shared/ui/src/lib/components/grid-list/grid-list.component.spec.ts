@@ -78,6 +78,20 @@ describe('GridListComponent', () => {
         fixture = TestBed.createComponent(GridListComponent);
     });
 
+    it('cleans VOD text without changing the item emitted for playback', () => {
+        const item = { id: 42, name: 'Viagem Sintética 4K [HDR]' };
+        fixture.componentRef.setInput('type', 'movie');
+        fixture.componentRef.setInput('items', [item]);
+        const clicked = jest.fn();
+        fixture.componentInstance.itemClicked.subscribe(clicked);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.textContent).toContain('Viagem Sintética');
+        expect(fixture.componentInstance.items()[0]).toBe(item);
+        expect(item.name).toBe('Viagem Sintética 4K [HDR]');
+        fixture.nativeElement.querySelector('mat-card').click();
+        expect(clicked).toHaveBeenCalledWith(item);
+    });
+
     it('renders optional live programme metadata and keeps it hidden when EPG is off', () => {
         fixture.componentRef.setInput('variant', 'logo');
         fixture.componentRef.setInput('type', 'live');

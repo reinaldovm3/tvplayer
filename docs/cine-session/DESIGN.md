@@ -11,6 +11,31 @@ futuras, sem apagar resultados anteriores ou autorizar alterações de runtime.
 Issue #1 continua aberta, aguardando avaliação visual conjunta pelo PO.
 Ver [relatório documental da Issue #2](ISSUE-02-REPORT.md).
 
+## Metadados — Issue #5, checkpoint para revisão
+
+Implementação autorizada pelo PO em 2026-11-29 sobre `ca6fe1bcb`.
+Publicação posterior autorizada somente em `cine-session/issue-05-metadata`,
+com PR para `cine-session/development`; não implica aprovação ou merge.
+Cards, grade, hero da Home, detalhes e similares apresentam sufixos técnicos
+terminais reconhecidos separadamente do título bruto, preservado nos objetos
+originais e nos tooltips de cards/grade/Home/similares. `[L]` e palavras ambíguas
+continuam no título, sem inferir idioma ou versão. Ano entre parênteses/colchetes
+sai do título somente quando repete o ano informado separadamente nos detalhes,
+hero ou similares. Não há agrupamento ou deduplicação de registros.
+
+Gêneros com equivalência exata e países conhecidos usam PT-BR quando o idioma
+é português; os demais rótulos preservam o fallback. Facetas mantêm os objetos
+originais para navegação. Rótulos de tipo dos cards usam as traduções existentes.
+Status e classificações de idade conservam a localização e as certificações
+existentes, sem conversão entre países. Duração ausente, zero, negativa ou
+inválida não gera informação de tempo; nenhum valor é inventado.
+
+A associação de episódios exige temporada e número inequívocos, aceitando a
+temporada resolvida pela requisição quando o TMDB omite esse campo. Duplicatas
+ambíguas e temporadas desconhecidas não recebem overlay editorial; IDs,
+numeração do provedor, reprodução e chaves de progresso permanecem originais.
+Ver [relatório e limitações](ISSUE-05-REPORT.md). Avaliação visual cabe ao PO.
+
 ## Fundação visual — Issue #3, entrega local
 
 - Autorização específica do PO em 2026-11-28. Papéis primários Material passam

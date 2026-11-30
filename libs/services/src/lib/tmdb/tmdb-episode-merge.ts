@@ -9,7 +9,7 @@ import { isGenericEpisodeTitle } from '@iptvnator/shared/tmdb';
 /**
  * Field-level merge of TMDB season data into an episode list (shared by
  * Xtream serial details and the Stalker series view, which map episodes to
- * the same `XtreamSerieEpisode` shape). Matching is by episode number.
+ * the same `XtreamSerieEpisode` shape). Matching requires season and number.
  *
  * TMDB wins for editorial fields (real episode names, overviews, stills),
  * the provider keeps everything stream-related. Episodes without a TMDB
@@ -30,18 +30,43 @@ function hasProviderRuntime(info: Partial<XtreamSerieEpisodeInfo>): boolean {
 
 export function mergeEpisodesWithTmdb(
     episodes: readonly XtreamSerieEpisode[],
-    tmdbEpisodes: readonly TmdbEpisode[]
+    tmdbEpisodes: readonly TmdbEpisode[],
+    resolvedSeasonNumber?: number
 ): XtreamSerieEpisode[] {
     if (!tmdbEpisodes.length) {
         return [...episodes];
     }
 
-    const byNumber = new Map(
-        tmdbEpisodes.map((episode) => [episode.episode_number, episode])
-    );
+    const byNumber = new Map<string, TmdbEpisode | null>();
+    for (const episode of tmdbEpisodes) {
+        // The wire contract allows a missing season on rows returned by a
+        // season request. Only that caller's explicit resolution may fill it.
+        const season = episode.season_number ?? resolvedSeasonNumber;
+        if (
+            season == null ||
+            !Number.isInteger(season) ||
+            season < 0 ||
+            !Number.isInteger(episode.episode_number) ||
+            episode.episode_number <= 0
+        )
+            continue;
+        const key = `${season}:${episode.episode_number}`;
+        // Conflicting rows provide no evidence for picking either one.
+        byNumber.set(key, byNumber.has(key) ? null : episode);
+    }
 
     return episodes.map((episode) => {
-        const tmdb = byNumber.get(Number(episode.episode_num));
+        const season = resolvedSeasonNumber ?? Number(episode.season);
+        const number = Number(episode.episode_num);
+        if (
+            episode.seasonUnknown ||
+            !Number.isInteger(season) ||
+            season < 0 ||
+            !Number.isInteger(number) ||
+            number <= 0
+        )
+            return episode;
+        const tmdb = byNumber.get(`${season}:${number}`);
         if (!tmdb) {
             return episode;
         }

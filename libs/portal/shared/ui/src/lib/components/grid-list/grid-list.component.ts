@@ -9,6 +9,7 @@ import {
     signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { displayTitle } from '@iptvnator/portal/shared/util';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -203,7 +204,7 @@ export class GridListComponent {
             this.isLiveGrid() && this.settingsStore.stripCountryPrefix?.()
         );
         // Empty: the template shows the translated "Untitled" label.
-        return stripped;
+        return this.isLiveGrid() ? stripped : displayTitle(stripped);
     };
 
     readonly skeletonRows = computed(() =>

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DashboardHeroComponent } from './dashboard-hero.component';
 import { DashboardHeroSlidesPresenter } from './dashboard-hero-slides.presenter';
 import type { DashboardHeroSlide } from './dashboard-hero.utils';
@@ -107,6 +107,28 @@ describe('DashboardHeroComponent', () => {
         finishActiveDot();
         finishActiveDot();
         expect(activeTitle()).toBe('First');
+    });
+
+    it('cleans movie title/year and localizes genres without changing links or live names', () => {
+        const movie = {
+            ...slide('synthetic', 'Filme Sintético (2024) [HDR]'),
+            year: 2024,
+            genres: ['Action'],
+        };
+        slides.set([movie]);
+        render();
+        TestBed.inject(TranslateService).use('pt-BR');
+        fixture.detectChanges();
+        expect(activeTitle()?.trim()).toBe('Filme Sintético');
+        expect(host().textContent).toContain('Ação');
+        expect(movie.title).toBe('Filme Sintético (2024) [HDR]');
+        expect(movie.primaryAction.link).toEqual(['/workspace', 'synthetic']);
+        expect(
+            fixture.componentInstance.displayTitle({
+                ...movie,
+                contentType: 'live',
+            })
+        ).toBe(movie.title);
     });
 
     it('does not advance while the pointer or focus is inside the hero', () => {

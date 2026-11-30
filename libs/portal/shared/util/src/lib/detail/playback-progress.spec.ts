@@ -77,6 +77,15 @@ describe('formatRemainingLabel', () => {
 
     it('returns null without a duration', () => {
         expect(formatRemainingLabel({ positionSeconds: 5 })).toBeNull();
+        expect(
+            formatRemainingLabel({
+                positionSeconds: 5,
+                durationSeconds: Infinity,
+            })
+        ).toBeNull();
+        expect(
+            formatRemainingLabel({ positionSeconds: NaN, durationSeconds: 100 })
+        ).toBeNull();
     });
 });
 
@@ -108,6 +117,13 @@ describe('parseDurationSeconds', () => {
         [120, 120],
         ['', 0],
         [undefined, 0],
+        [-20, 0],
+        [Infinity, 0],
+        ['-1 min', 0],
+        ['garbage 45 min', 0],
+        ['01:99:00', 0],
+        ['00:00:00', 0],
+        ['Infinity', 0],
     ])('parses %p', (input, expected) => {
         expect(parseDurationSeconds(input)).toBe(expected);
     });

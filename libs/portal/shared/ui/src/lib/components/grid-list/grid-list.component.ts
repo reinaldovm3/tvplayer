@@ -33,6 +33,7 @@ import {
 import { CoverTitlesService } from '../../cover-titles/cover-titles.service';
 import { StateViewComponent } from '@iptvnator/ui/state';
 import { createGridWindow } from './grid-window.controller';
+import { CatalogTraitsComponent } from '../catalog-versions/catalog-traits.component';
 
 interface GridListItem {
     id?: number | string;
@@ -107,6 +108,7 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
         MatTooltip,
         ProgressCapsuleComponent,
         WatchedBadgeComponent,
+        CatalogTraitsComponent,
     ],
     host: {
         '[class.grid-list--posters-only]': 'postersOnly()',

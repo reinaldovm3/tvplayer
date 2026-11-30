@@ -7,6 +7,20 @@ export function catalogTitleKey(value: string): string {
     return value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
+/** Presentation retains original casing; the matching key intentionally does not. */
+export function catalogDisplayTitle(value: string): string {
+    let title = value.trim();
+    for (;;) {
+        const tag =
+            technical.exec(title) ??
+            /\s*(?:\((?:18|19|20|21)\d{2}\)|\[(?:18|19|20|21)\d{2}\])$/.exec(
+                title
+            );
+        if (!tag || !title.slice(0, tag.index).trim()) return title;
+        title = title.slice(0, tag.index).trim();
+    }
+}
+
 export function parseCatalogTitle(value: string) {
     let title = value.trim();
     const markers: string[] = [];
@@ -39,24 +53,21 @@ export function parseCatalogTitle(value: string) {
         ['L', 'LEG', 'LEGENDADO'].includes(tag)
     );
     const qualities = new Set(
-        markers.flatMap((tag) => {
-            if (['4K', 'UHD', '2160P'].includes(tag)) return [2160];
-            if (tag === '1080P') return [1080];
-            if (tag === '720P') return [720];
-            if (['480P', 'SD'].includes(tag)) return [480];
-            return [];
-        })
+        markers.reduce<number[]>((all, tag) => {
+            if (['4K', 'UHD', '2160P'].includes(tag)) all.push(2160);
+            if (tag === '1080P') all.push(1080);
+            if (tag === '720P') all.push(720);
+            if (['480P', 'SD'].includes(tag)) all.push(480);
+            return all;
+        }, [])
     );
     // Unrecognized bracketed suffixes (including DVR) are identity evidence,
     // never guessed technical metadata. Explicit cuts stay separate even by TMDB.
-    const edition = Array.from(
-        title.matchAll(
+    const editions =
+        title.match(
             /\[[^\]]+\]|\([^)]*\)|\b(?:extended|director'?s cut|theatrical|unrated|remastered|final cut|special edition|ultimate edition|redux|uncut|vers[aã]o estendida|corte do diretor|edi[cç][aã]o especial)\b/gi
-        )
-    )
-        .map((match) => catalogTitleKey(match[0]))
-        .sort()
-        .join('|');
+        ) ?? [];
+    const edition = editions.map(catalogTitleKey).sort().join('|');
     return {
         title: catalogTitleKey(title),
         year: taggedYear,

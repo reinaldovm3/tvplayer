@@ -33,6 +33,28 @@ Arquitetura e limites técnicos em [ARCHITECTURE](ARCHITECTURE.md#catálogo-inte
 Divisão das quatro entregas em [ROADMAP](ROADMAP.md#catálogo-inteligente--quatro-etapas).
 Avaliação visual continua com o PO, sem capturas ou refinamento autônomo.
 
+## Etapa 2 do catálogo — Issue #13
+
+Execução autorizada expressamente pelo PO em 2026-11-30, conforme a
+[Issue #13](https://github.com/reinaldovm3/tvplayer/issues/13) e WORKFLOW.md.
+Listagens Xtream de Filmes/Séries usam um card por obra quando o índice está
+pronto, respeitando a fonte/categoria atuais. O título visual conserva caixa e
+retira somente sufixos reconhecidos; título bruto permanece no tooltip.
+Indicadores DUB/LEG/Não identificado mostram qualidade e HDR/DV da mesma versão,
+ordenados por idioma e qualidade, sem inferir capacidade do player.
+
+Assistir abre a escolha quando há múltiplas versões, ou usa diretamente a única
+versão disponível. O modal identifica fonte, ID original e título bruto de cada
+variante; possui grupos, páginas adicionais, cancelamento, foco/Escape e limites
+de viewport. Séries oferecem escolha na entrada agrupada e ação nos detalhes,
+conservando temporadas e episódios de cada variante. Nenhum progresso é transferido;
+o card agrupado não apresenta progresso agregado antes da etapa 3.
+
+Pesquisa local/filtro de assistidos e superfícies adiadas mantêm comportamento
+anterior. Avaliação instalada, toque real e usabilidade permanecem com o PO;
+configuração responsiva e contrato de foco testados não equivalem à aprovação
+visual ou a validação Android. Ver [relatório](ISSUE-13-REPORT.md).
+
 ## Direção aprovada — Issue #2
 
 A [revisão UX](UX-REVIEW.md) é a referência canônica das decisões de produto,

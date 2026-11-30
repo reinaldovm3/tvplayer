@@ -1,5 +1,14 @@
 export { classifyCatalogEntry } from './lib/catalog-index/catalog-identity';
-export { parseCatalogTitle } from './lib/catalog-index/catalog-title';
+export {
+    parseCatalogTitle,
+    catalogDisplayTitle,
+} from './lib/catalog-index/catalog-title';
+export type {
+    CatalogQuery,
+    CatalogVersion,
+    CatalogWork,
+    CatalogPage,
+} from './lib/catalog-index/catalog-query';
 
 /** Portable catalog evidence. Addresses, credentials and personal data stay upstream. */
 export interface CatalogIndexInput {

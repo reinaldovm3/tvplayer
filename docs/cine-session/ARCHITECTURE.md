@@ -67,6 +67,43 @@ não é ainda contrato global de sincronização.
 Limitações e verificações: [ISSUE-11-REPORT](ISSUE-11-REPORT.md). A integração
 progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
+## Leitura do catálogo — Issue #13
+
+A etapa 2 adiciona `readCatalogPage` ao adaptador do índice e o canal opcional
+`DB_CATALOG_PAGE`, encaminhado por preload/main ao worker. A consulta é somente
+leitura, transacional e parametrizada: fontes Xtream explicitamente filtradas,
+tipos habilitados, categoria visível e bloqueio parental corrente antecedem
+agrupamento, contagem, indicadores e opções. Cópias de categoria do mesmo ID
+original contam como uma versão. A resposta não inclui endereços ou credenciais.
+Páginas de cards usam 48 itens; o leitor limita qualquer página a 100.
+
+Índice ausente, incompleto, com fila/varredura pendente ou registro elegível sem
+projeção retorna `null`, preservando a listagem legada. O consumidor tenta novamente
+a cada três segundos somente enquanto aguarda o índice, até sair da sessão.
+Revisões incompatíveis reiniciam a paginação; retornos tardios de outra fonte ou
+permissão são descartados. A janela previamente visitada é restaurada em páginas
+antes do retorno de scroll dos detalhes. O carregamento inicial legado não foi
+reescrito: o novo leitor não transfere o catálogo inteiro ao renderer, mas esta
+entrega não elimina os arrays históricos já mantidos pelo store.
+
+`CatalogReaderService` exige a capacidade SQLite Xtream e a função específica do
+bridge. Regras/DTOs e modal não dependem de Electron; PWA/Android sem adaptador de
+índice mantêm o comportamento legado. A UI conserva o filtro atual de fonte: não
+cria catálogo global ou seletor adicional. O leitor aceita múltiplas fontes para
+futuros consumidores; isso não altera a navegação por fonte existente.
+
+O modal reutiliza MatDialog/DialogShell. Seleção é revalidada por fonte, ID
+original, linha atual e obra; relock, troca/refresh de fonte ou categorias encerram
+opções antigas. Outra versão de filme navega para seus próprios detalhes, valida
+novamente e lê somente seu progresso antes de iniciar pelo player existente.
+Cancelamento/navegação concorrente não inicia playback. Séries navegam para a
+variante escolhida, sem tratar ID de série como stream de episódio.
+
+Pesquisa local e filtro de assistidos conservam a listagem anterior para preservar
+semântica. Home, busca geral, Descobrir, similares e coleções permanecem adiados;
+favoritos/histórico/progresso não são agregados ou migrados. Ver
+[ISSUE-13-REPORT](ISSUE-13-REPORT.md).
+
 ## Identidade desktop e persistência — Missão 03
 
 - Produto: **Cine Session Player**; pacote técnico `cine-session-player`;

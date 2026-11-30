@@ -279,3 +279,14 @@ is what coverage counts) and under Electron on better-sqlite3;
 `connection-upgrades.spec.ts` takes populated 0.21 and 0.22 catalogs
 through `initDatabase()`; `apps/electron-backend/src/app/workers/content-title-fts-build.spec.ts`
 runs the real worker bundle on a deferred profile.
+
+## Leitura paginada da projeção Cine Session
+
+`@iptvnator/shared/database/catalog-index` também publica `readCatalogPage`.
+Executar somente no worker com o estado parental corrente. O filtro explícito
+de fontes, visibilidade e tipos habilitados precede contagens/agrupamento.
+Páginas são limitadas a 100; ausência/incompletude/filas do índice retornam `null`
+para fallback legado. `anchor` encontra versões pelo ID original tipado;
+`versionId` permite revalidar a linha selecionada sem endereços/credenciais.
+Não altera registros originais nem dados pessoais. Integração e limitações:
+[Issue #13](../../../docs/cine-session/ISSUE-13-REPORT.md).

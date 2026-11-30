@@ -65,6 +65,7 @@ import { createSerialPlaybackSessionKey } from './serial-playback-session-key';
 import { SerialDetailsHeroPresenter } from './serial-details-hero.presenter';
 import { SerialDetailsMenuService } from './serial-details-menu.service';
 import { SerialDetailsDownloadAdapterService } from './serial-details-download-adapter.service';
+import { CatalogVersionsService } from '../catalog-versions.service';
 
 @Component({
     selector: 'app-serial-details',
@@ -124,6 +125,15 @@ export class SerialDetailsComponent implements OnDestroy {
     private readonly notifications = inject(NotificationService);
 
     readonly heroPresenter = inject(SerialDetailsHeroPresenter);
+    readonly catalogVersions = inject(CatalogVersionsService, {
+        optional: true,
+    });
+    async chooseSeriesVersion() {
+        const id = this.selectedItem()?.series_id;
+        if (!id || !this.catalogVersions) return;
+        const choice = await this.catalogVersions.choose('series', Number(id));
+        if (choice.row) await this.catalogVersions.open(choice.row, 'series');
+    }
     readonly menu = inject(SerialDetailsMenuService);
     readonly seasonContainer =
         viewChild<SeasonContainerComponent>('seasonContainer');

@@ -1,4 +1,10 @@
 {
+    "CATALOG_VERSIONS": {
+        "heading": "Escolher versão", "claims": "Rótulos da fonte não garantem suporte HDR/DV na reprodução.",
+        "dubbed": "DUB", "subtitled": "LEG", "unknown": "Não identificado",
+        "group_dubbed": "Dublado", "group_subtitled": "Legendado", "group_unknown": "Não identificado",
+        "more": "Carregar mais / Tentar novamente", "cancel": "Cancelar", "unavailable": "Versões indisponíveis. Tente novamente."
+    },
     "CINE": {
         "DISCOVER": "Descobrir",
         "SIDEBAR_PIN": "Fixar sidebar expandida",

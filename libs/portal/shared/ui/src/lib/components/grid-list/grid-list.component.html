@@ -37,7 +37,10 @@
             track gridWindow.trackKey($index, item)
         ) {
             @let i = $any(item);
-            @let title = channelTitle(i) || ('PORTALS.UNTITLED' | translate);
+            @let title =
+                i.catalog_title ||
+                channelTitle(i) ||
+                ('PORTALS.UNTITLED' | translate);
             <mat-card
                 [attr.data-catalog-focus-key]="
                     i.id ??
@@ -132,6 +135,9 @@
                     }
                 </div>
                 @let rating = resolveRating(i);
+                @if (i.catalog_traits) {
+                    <app-catalog-traits [traits]="i.catalog_traits" />
+                }
                 @if (rating) {
                     <div
                         class="rating"
@@ -242,11 +248,7 @@
 </div>
 @if (loadMorePaused() && !isAppending() && !appendError()) {
     <div class="grid-list__tail">
-        <button
-            type="button"
-            mat-flat-button
-            (click)="continueLoading.emit()"
-        >
+        <button type="button" mat-flat-button (click)="continueLoading.emit()">
             {{ 'WORKSPACE.REFINE_HIDE_WATCHED_MORE' | translate }}
         </button>
     </div>

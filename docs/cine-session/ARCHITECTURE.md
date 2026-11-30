@@ -13,6 +13,60 @@ agregação, indexadores, consultas massivas ou motor de recomendação.
 
 Renderer isolado; IPC mínimo e validado; rede e persistência pelos serviços existentes. Auditar armazenamento de URLs e credenciais, proteger com mecanismos Windows quando necessário. Dados e identificadores próprios, sem colidir com instalação IPTVnator. Desativar ou redirecionar updater upstream antes de distribuir. Sem nuvem obrigatória. TMDB opcional com chave do usuário, respeitando atribuição e limites. MPV incorporado é experimental: validar antes de torná-lo padrão; manter player web existente como alternativa. Auditar licença do binário MPV e FFmpeg/dependências antes de redistribuir; MIT do projeto não cobre tudo. VLC, 2k-Player e Stremio apenas referências nesta fase; não copiar código GPL sem decisão explícita de licenciamento.
 
+## Catálogo inteligente — fundação da Issue #11
+
+Execução autorizada pelo PO em 2026-11-30, sobre `4e6d8f4503f3208428b66a63642b8cc5a837808f`.
+Decisões de produto em [DESIGN](DESIGN.md#catálogo-inteligente--decisões-aprovadas-da-issue-11).
+A inspeção confirmou colunas existentes de título/TMDB/ano/título original e um
+worker SQLite apropriado: não foi necessário modificar importadores, transporte,
+tabelas pessoais ou migrações de inicialização.
+
+- O motor puro e DTOs são publicados por `@iptvnator/shared/interfaces/catalog-index`,
+  entrada sem Angular, Electron ou SQLite. Essa localização permite consumo pela
+  biblioteca buildable de banco e por futuros adaptadores Android, respeitando Nx.
+  O adaptador `@iptvnator/shared/database/catalog-index` recebe o classificador.
+- A identidade de versão conserva fonte + tipo + ID do provedor; cada projeção
+  também referencia o ID local do conteúdo. URLs, credenciais e registros originais
+  continuam exclusivamente nas estruturas existentes; não são copiados ao índice.
+  Cópias do mesmo ID em categorias diferentes retêm referências individuais e a
+  mesma chave de versão, sem alterar o conteúdo original.
+- Agrupamento por tipo e TMDB inteiro positivo ou título original/exibido exato
+  com ano conhecido. Anos conflitantes, edições explícitas e marcadores desconhecidos
+  permanecem separados. Não há aproximação por similaridade ou ponte transitiva
+  entre IDs TMDB conflitantes. Títulos sem ano e sem TMDB ficam independentes;
+  evidência ausente não é inferida. Anos/títulos originais ausentes e conhecidos,
+  e registros sem TMDB versus confirmados, ficam conservadoramente separados.
+  Títulos originais conflitantes separam mesmo IDs TMDB iguais.
+- O registro persistente de identidades estabiliza a obra em atualizações técnicas,
+  reconstruções e reimportações com a mesma evidência. Enriquecimento compatível de
+  uma obra com um único registro pode conservar seu ID. Evidência que exige fusão
+  ou separação pode reagrupar; não se migram favoritos, histórico ou progresso.
+- Tabelas `cine_catalog_*` e triggers são criados aditivamente pelo worker, três
+  segundos após a primeira operação normal, depois das migrações históricas.
+  Cursores, fila de alterações e projeção são duráveis. Cada lote transacional tem
+  até 250 registros; o worker cede entre lotes e verifica alterações externas quando
+  ocioso. Mudanças de fonte/categoria são reavaliadas em varreduras paginadas, com
+  escrita somente dos registros alterados. Inicialização não faz indexação síncrona.
+- Fontes elegíveis nesta fundação: fontes cadastradas do tipo Xtream, tipos de
+  conteúdo habilitados em `xtreamContentTypes` e categorias não ocultas. Não há
+  verificação de conta/rede. TV/Stalker/M3U não entram na projeção. O índice ainda
+  não tem leitor na UI; consumidores futuros devem reaplicar visibilidade atual e
+  bloqueio parental antes de expor resultados, inclusive durante filas pendentes.
+- `catalog-index-rebuild` é controle interno do worker, sem novo IPC/preload.
+  A reconstrução revisita os registros e conserva projeção/registro de identidades;
+  falhas revertem o lote, mantêm a fila e o catálogo anterior utilizável. Há três
+  tentativas automáticas, depois retomada no próximo worker. Nenhum erro inclui
+  SQL, valores ou títulos nos logs da nova rotina.
+
+Android reutilizará as mesmas regras/DTOs, com adaptador local próprio e trabalho
+paginado fora da UI. Toque, modal responsivo, memória/energia móveis e equivalência
+essencial são critérios das etapas futuras; os números Windows desta missão não
+validam desempenho Android. Together permanece futuro: identidade local de obra
+não é ainda contrato global de sincronização.
+
+Limitações e verificações: [ISSUE-11-REPORT](ISSUE-11-REPORT.md). A integração
+progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
+
 ## Identidade desktop e persistência — Missão 03
 
 - Produto: **Cine Session Player**; pacote técnico `cine-session-player`;

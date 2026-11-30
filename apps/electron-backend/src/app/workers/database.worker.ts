@@ -6,6 +6,7 @@ import type { ActivityLocalRequest } from '@iptvnator/shared/interfaces/activity
 import { activityLocalOperation } from '../database/operations/activity-local.operations';
 import { getWorkerSqlite } from './database.worker-connection';
 import { startContentTitleFtsBuild } from './content-title-fts-build';
+import { createCatalogIndexBuild } from './catalog-index-build';
 import type {
     ElectronBridgeFavoriteReorderUpdate,
     XtreamFavoriteRemovalRef,
@@ -158,6 +159,7 @@ import {
 } from './operation-progress-throttle';
 
 const loggerLabel = '[DB Worker]';
+const catalogIndexBuild = createCatalogIndexBuild(getWorkerSqlite);
 // Seeded by the main process so a (re)started worker is locked before its
 // first read; DB_SET_PARENTAL_LOCK_STATE updates it afterwards.
 setParentalLockActive(
@@ -438,6 +440,7 @@ async function executeRequest(
     performanceCapture: WorkerPerformanceCapture | null = null
 ) {
     const db = await getWorkerDatabase();
+    catalogIndexBuild.start();
 
     switch (message.operation) {
         case 'DB_HISTORY_LOCAL':
@@ -1383,6 +1386,12 @@ parentPort.on('message', async (message: DbWorkerIncomingMessage) => {
         return;
     }
 
+    if (message.type === 'catalog-index-rebuild') {
+        await getWorkerDatabase();
+        catalogIndexBuild.rebuild();
+        return;
+    }
+
     if (message.type === 'close') {
         // The 'exit' hook below closes SQLite.
         process.exit(0);
@@ -1468,6 +1477,7 @@ parentPort.on('message', async (message: DbWorkerIncomingMessage) => {
 });
 
 process.on('exit', () => {
+    catalogIndexBuild.stop();
     closeWorkerDatabase();
 });
 

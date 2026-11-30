@@ -4,6 +4,12 @@ Player independente para fontes autorizadas fornecidas pelo usuário. Projeto ex
 ## Plataformas e prioridades
 
 - Windows x64 e Android ARM64 são as plataformas prioritárias.
+- Diretriz permanente da [Issue #11](https://github.com/reinaldovm3/tvplayer/issues/11):
+  Windows primeiro define a ordem de desenvolvimento, não a importância.
+  Android deve receber experiência e funcionalidades essenciais equivalentes.
+  Toda decisão futura deve avaliar compartilhamento das regras, adaptadores de
+  plataforma/persistência, toque, responsividade, custo móvel e futura sincronização
+  Together. Isso não autoriza APK ou Together nesta missão.
 - Galaxy A17 4G: dispositivo de desenvolvimento e testes Android.
 - Motorola Edge 60 Neo: dispositivo Android de referência para a experiência final.
 - Ordem aprovada: instalador Windows funcional; experiência de reprodução;

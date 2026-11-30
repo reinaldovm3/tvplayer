@@ -4,6 +4,10 @@ Estas instruções complementam o [AGENTS.md da raiz](../../AGENTS.md), fonte
 canônica das regras comuns e dos contratos técnicos upstream. Documentos do
 projeto: [PROJECT](PROJECT.md), [ARCHITECTURE](ARCHITECTURE.md),
 [DESIGN](DESIGN.md), [ROADMAP](ROADMAP.md) e [BOOTSTRAP](BOOTSTRAP.md).
+Aplicar permanentemente a equivalência essencial Windows/Android definida em
+[PROJECT](PROJECT.md#plataformas-e-prioridades); avaliar impacto Android em cada
+decisão, sem antecipar APK/Together. A Issue #11 autoriza somente a fundação do
+catálogo e seu índice; entregas visuais e dados pessoais têm missões próprias.
 A [revisão UX](UX-REVIEW.md) consolida as decisões da Issue #2, sem autorizar
 implementação. Seu [relatório](ISSUE-02-REPORT.md) propõe checkpoint documental.
 O [relatório Foundation](FOUNDATION-REPORT.md) registra evidências e pendências;

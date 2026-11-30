@@ -35,6 +35,24 @@ autorizar suas implementações nesta etapa.
 
 ## Missões de refinamento
 
+### Catálogo inteligente — quatro etapas
+
+Divisão aprovada na [Issue #11](https://github.com/reinaldovm3/tvplayer/issues/11).
+Somente a etapa 1 recebeu autorização de execução do PO em 2026-11-30;
+entregar PR para revisão não equivale a aprovação ou autorização das próximas.
+
+| Etapa | Entrega | Estado |
+| --- | --- | --- |
+| 1 — Issue #11 | Motor puro e índice persistente incremental/reconstruível, sem migrar dados pessoais | Implementado para revisão; ver ISSUE-11-REPORT.md |
+| 2 | Cards únicos, indicadores e modal reutilizável de versões | Aguarda missão/autorização própria |
+| 3 | Séries/episódios unificados, continuidade e dados pessoais preservados | Aguarda missão/autorização própria |
+| 4 | Filtros finais e enriquecimento progressivo facultativo | Aguarda missão/autorização própria |
+
+Requisitos detalhados em [DESIGN](DESIGN.md#catálogo-inteligente--decisões-aprovadas-da-issue-11),
+sem ampliar a antiga autorização 05B. Todas as etapas seguem a diretriz permanente
+Windows/Android de [PROJECT](PROJECT.md#plataformas-e-prioridades), com equivalência
+essencial, sem antecipar APK ou Together.
+
 ### Direção estratégica de protocolos — Issue #9
 
 Decisão do PO em 2026-11-29: Xtream Codes é o único protocolo prioritário para as

@@ -1,5 +1,38 @@
 # Obsidian Adaptive
 
+## Catálogo inteligente — decisões aprovadas da Issue #11
+
+Entrevista consolidada na [Issue #11](https://github.com/reinaldovm3/tvplayer/issues/11),
+com execução da etapa 1 autorizada pelo PO em 2026-11-30. São requisitos de produto;
+esta etapa implementa somente motor/índice, sem alterar a apresentação atual.
+
+- Um card por obra, com indicadores técnicos por idioma, sem inventar combinações.
+  Versão única reproduz diretamente; múltiplas versões exigem escolha manual em
+  modal reutilizável para filmes/episódios. Grupos Dublado, Legendado e Não
+  identificado, com qualidade decrescente dentro de cada grupo.
+- Temporadas/episódios unificados; escolha inicial manual. Próximo episódio mantém
+  idioma/qualidade na sessão quando disponível e solicita escolha quando não houver
+  correspondência. Não implementar essa continuidade na etapa 1.
+- Agrupamento cauteloso: ambiguidade permanece separada, sem editor manual.
+  `[L]` significa legendado por confirmação do PO; ausência não significa dublado.
+  Marcadores contíguos inequívocos, como `[DV][HDR]`, são reconhecidos. `DVR`
+  permanece desconhecido. Qualidade anunciada não comprova reprodução compatível.
+- Progresso individual por versão; retomada entre versões compatíveis exige
+  confirmação. Favoritos por obra e Continuar assistindo sem duplicatas, preservando
+  o histórico original. Nenhuma migração de dados pessoais nesta etapa.
+- Filtros persistentes independentes para Filmes/Séries, com Limpar tudo. Idioma,
+  qualidade e HDR devem coincidir na mesma versão; nunca combinar atributos de cópias
+  diferentes para satisfazer um filtro.
+- Unificar fontes Xtream ativas, identificando origem e permitindo filtro por fonte.
+  Índice local persistente, incremental em segundo plano e reconstruível.
+- TMDB facultativo, com enriquecimento progressivo dos metadados obtidos no uso
+  normal; sem consultas massivas nem filas adicionais. A integração progressiva
+  pertence à etapa 4; o motor já utiliza a evidência armazenada disponível.
+
+Arquitetura e limites técnicos em [ARCHITECTURE](ARCHITECTURE.md#catálogo-inteligente--fundação-da-issue-11).
+Divisão das quatro entregas em [ROADMAP](ROADMAP.md#catálogo-inteligente--quatro-etapas).
+Avaliação visual continua com o PO, sem capturas ou refinamento autônomo.
+
 ## Direção aprovada — Issue #2
 
 A [revisão UX](UX-REVIEW.md) é a referência canônica das decisões de produto,

@@ -197,6 +197,7 @@ export interface DbWorkerResponseMessage<TResult = unknown> {
 }
 
 export type DbWorkerIncomingMessage =
+    | { type: 'catalog-index-rebuild' }
     | DbWorkerRequestMessage
     | DbWorkerCancelMessage
     | DbWorkerParentalLockMessage

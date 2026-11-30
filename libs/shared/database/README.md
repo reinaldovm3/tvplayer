@@ -81,6 +81,31 @@ clock rollback without scanning all histories for every operation.
 Historical schema tests preserve populated 0.19–0.24 tables through rollback and reopening.
 See [Recently Viewed sync](../../../docs/architecture/pwa-self-hosted.md#recently-viewed-synchronization).
 
+## Cine Session catalog index
+
+`@iptvnator/shared/database/catalog-index` owns the optional additive
+`cine_catalog_*` projection, durable dirty queue and identity registry. It accepts
+the portable classifier from `@iptvnator/shared/interfaces/catalog-index`; it has
+no renderer, network or native-module runtime import. The Electron database worker
+installs it lazily after normal historical initialization, then processes bounded
+transactions between requests. Catalog reads continue through the existing path.
+Content changes invalidate individual rows; source/category visibility changes
+schedule paginated source rescans. Only eligible Xtream movies/series enter it.
+
+`store.rebuild()` revisits authoritative rows while retaining the last projection
+and identity registry. The worker accepts the internal `catalog-index-rebuild`
+control message; no renderer API is added. Failure rolls back a batch including
+its cursor/queue acknowledgements. Reopening resumes committed work. Work IDs
+survive unchanged evidence, technical updates and reconstruction; stronger or
+conflicting evidence can merge/split identities. Personal tables are untouched.
+Entry reads are internal and bounded; future consumers must apply current source,
+category and parental visibility before exposing even a cached result.
+
+Historical native SQLite tests cover fresh, 0.17.1 and 0.24.0 initialization,
+repeated startup and reconstruction. See the fork's
+[architecture](../../../docs/cine-session/ARCHITECTURE.md#catálogo-inteligente--fundação-da-issue-11)
+and [report](../../../docs/cine-session/ISSUE-11-REPORT.md).
+
 ## Database Location
 
 The SQLite database is stored at `<data root>/databases/iptvnator.db`. The data

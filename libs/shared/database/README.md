@@ -290,3 +290,11 @@ para fallback legado. `anchor` encontra versões pelo ID original tipado;
 `versionId` permite revalidar a linha selecionada sem endereços/credenciais.
 Não altera registros originais nem dados pessoais. Integração e limitações:
 [Issue #13](../../../docs/cine-session/ISSUE-13-REPORT.md).
+
+O leitor também expõe versões originais paginadas para correções. `adjustCatalog`
+é exclusivo do worker: revalida escopo/revisão/permissões na transação e escreve
+somente `cine_catalog_override` e a revisão derivada. Exceções por identidade
+original sobrevivem a reindexação; assinatura conflitante as torna inativas.
+Restaurar remove a exceção selecionada. Regra 3 conserva os critérios anteriores
+e acrescenta agrupamento esparso por título/tipo/fonte/nota válida sem exigir arte;
+buckets afetados são recalculados atomicamente. Não altera dados pessoais.

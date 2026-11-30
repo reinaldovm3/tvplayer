@@ -10,9 +10,13 @@ import type {
     XtreamFavoriteRemovalRef,
     XtreamBackupFavoriteItem,
     XtreamCatalogStateCondition,
+    XtreamContentType,
 } from '@iptvnator/shared/interfaces';
 import type { SourceProbeContext } from '@iptvnator/shared/interfaces';
-import type { CatalogQuery } from '@iptvnator/shared/interfaces/catalog-index';
+import type {
+    CatalogQuery,
+    CatalogAdjustment,
+} from '@iptvnator/shared/interfaces/catalog-index';
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron';
 import {
     APP_MENU_OPEN,
@@ -912,7 +916,7 @@ const electronApi: ElectronBridgeApi = {
     dbDeleteXtreamContent: (
         playlistId: string,
         operationId?: string,
-        contentTypes?: import('@iptvnator/shared/interfaces').XtreamContentType[]
+        contentTypes?: XtreamContentType[]
     ) =>
         ipcRenderer.invoke(
             'DB_DELETE_XTREAM_CONTENT',
@@ -993,6 +997,8 @@ const electronApi: ElectronBridgeApi = {
         ipcRenderer.invoke('DB_GET_CONTENT', playlistId, type),
     dbCatalogPage: (request: CatalogQuery) =>
         ipcRenderer.invoke('DB_CATALOG_PAGE', request),
+    dbCatalogAdjust: (request: CatalogAdjustment) =>
+        ipcRenderer.invoke('DB_CATALOG_ADJUST', request),
     dbSaveContent: (
         playlistId: string,
         streams: ElectronBridgeXtreamContentStream[],

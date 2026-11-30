@@ -59,6 +59,31 @@ export function classifyCatalogEntry(
                 ]
               : ['single', versionKey];
     return {
+        rating:
+            typeof input.rating === 'number' &&
+            Number.isFinite(input.rating) &&
+            input.rating > 0 &&
+            input.rating <= 10
+                ? input.rating
+                : null,
+        // Strict tuples keep missing evidence separate, preventing transitive conflicts.
+        ratingKey:
+            !ambiguous &&
+            typeof input.rating === 'number' &&
+            Number.isFinite(input.rating) &&
+            input.rating > 0 &&
+            input.rating <= 10
+                ? JSON.stringify([
+                      input.sourceId,
+                      input.kind,
+                      parsed.title,
+                      year,
+                      tmdbId,
+                      original.title,
+                      edition,
+                      input.rating,
+                  ])
+                : null,
         versionKey,
         matchKey: JSON.stringify([2, input.kind, ...identity]),
         title: parsed.title,

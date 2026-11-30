@@ -1179,6 +1179,9 @@ export interface ElectronBridgeApi {
         lockedXtreamIds: number[]
     ) => Promise<ElectronBridgeResult>;
     dbHasContent: (playlistId: string, type: string) => Promise<boolean>;
+    dbCatalogAdjust?: (
+        request: import('../catalog-index').CatalogAdjustment
+    ) => Promise<void>;
     dbCatalogPage?: (
         request: import('../catalog-index').CatalogQuery
     ) => Promise<import('../catalog-index').CatalogPage | null>;

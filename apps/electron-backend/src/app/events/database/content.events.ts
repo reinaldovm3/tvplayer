@@ -4,7 +4,10 @@
  */
 
 import { ipcMain } from 'electron';
-import type { CatalogQuery } from '@iptvnator/shared/interfaces/catalog-index';
+import type {
+    CatalogQuery,
+    CatalogAdjustment,
+} from '@iptvnator/shared/interfaces/catalog-index';
 import {
     handleWorkerRequest,
     requestWorkerWithEvents,
@@ -16,6 +19,10 @@ import type {
 } from '@iptvnator/shared/interfaces';
 
 handleWorkerRequest('DB_CATALOG_PAGE', (request: CatalogQuery) => request);
+handleWorkerRequest(
+    'DB_CATALOG_ADJUST',
+    (request: CatalogAdjustment) => request
+);
 
 handleWorkerRequest(
     'DB_HAS_CONTENT',

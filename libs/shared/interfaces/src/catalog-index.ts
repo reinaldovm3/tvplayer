@@ -1,10 +1,16 @@
 export { classifyCatalogEntry } from './lib/catalog-index/catalog-identity';
 export {
+    resolveSparseCatalogGroups,
+    compatibleCatalogGroup,
+    catalogOverrideGuard,
+} from './lib/catalog-index/catalog-groups';
+export {
     parseCatalogTitle,
     catalogDisplayTitle,
 } from './lib/catalog-index/catalog-title';
 export type {
     CatalogQuery,
+    CatalogAdjustment,
     CatalogVersion,
     CatalogWork,
     CatalogPage,
@@ -12,6 +18,7 @@ export type {
 
 /** Portable catalog evidence. Addresses, credentials and personal data stay upstream. */
 export interface CatalogIndexInput {
+    rating?: number | null;
     /** Opaque digest of convergent artwork/rating evidence, supplied by the adapter. */
     corroboration?: string;
     sourceId: string;
@@ -24,6 +31,8 @@ export interface CatalogIndexInput {
 }
 
 export interface CatalogIndexEvidence {
+    rating?: number | null;
+    ratingKey?: string | null;
     versionKey: string;
     matchKey: string;
     title: string;

@@ -19,20 +19,28 @@ describe('catalog version selection', () => {
         total,
         items,
     });
-    let reader: { available: boolean; read: jest.Mock };
+    let reader: {
+        available: boolean;
+        canAdjust: boolean;
+        read: jest.Mock;
+        adjust: jest.Mock;
+    };
     let dialog: { open: jest.Mock };
     let router: { navigate: jest.Mock };
     beforeEach(() => {
         source = signal({ id: 'a' });
         version = signal(0);
-        reader = { available: true, read: jest.fn().mockResolvedValue(page()) };
+        reader = {
+            available: true,
+            canAdjust: true,
+            read: jest.fn().mockResolvedValue(page()),
+            adjust: jest.fn().mockResolvedValue(undefined),
+        };
         dialog = {
-            open: jest
-                .fn()
-                .mockReturnValue({
-                    afterClosed: () => of(row),
-                    close: jest.fn(),
-                }),
+            open: jest.fn().mockReturnValue({
+                afterClosed: () => of(row),
+                close: jest.fn(),
+            }),
         };
         router = { navigate: jest.fn().mockResolvedValue(true) };
         TestBed.configureTestingModule({
@@ -125,5 +133,28 @@ describe('catalog version selection', () => {
         ]);
         expect(service.pendingPlay()).toEqual(row);
         expect(service.card(row)['catalog_title']).toBe('Synthetic Journey');
+    });
+    it('retires correction callbacks and closes their dialog when the owner changes', async () => {
+        const closed = new Subject<void>();
+        const close = jest.fn(() => closed.next());
+        dialog.open.mockReturnValue({ afterClosed: () => closed, close });
+        const result = service.manage('movie');
+        const data = dialog.open.mock.calls[0][1].data;
+        await data.adjust('separate', page(), [row]);
+        expect(reader.adjust).toHaveBeenCalledWith(
+            expect.objectContaining({
+                sourceId: 'a',
+                kind: 'movie',
+                revision: 1,
+                versions: [{ providerId: row.xtream_id, workId: row.work_id }],
+            })
+        );
+        TestBed.tick();
+        source.set({ id: 'other' });
+        TestBed.tick();
+        await result;
+        expect(close).toHaveBeenCalled();
+        expect(await data.read('', 0)).toBeNull();
+        await expect(data.adjust('reset', page(), [row])).rejects.toThrow();
     });
 });

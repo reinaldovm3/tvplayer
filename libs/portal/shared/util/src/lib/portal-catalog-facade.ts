@@ -83,6 +83,8 @@ export interface PortalCatalogFacade<
     /** First-page failure, distinct from a successfully empty category. */
     readonly contentError?: Signal<boolean>;
     retryContent?(): void;
+    readonly canAdjustGrouping?: Signal<boolean>;
+    adjustGrouping?(): Promise<void>;
     loadMore(): void;
     retryAppend(): void;
     /**

@@ -17,6 +17,10 @@ export function ensureCatalogIndexSchema(db: Database.Database): void {
                 source_id TEXT NOT NULL, work_id TEXT NOT NULL, evidence TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS cine_catalog_entry_work ON cine_catalog_entry(work_id);
+            CREATE INDEX IF NOT EXISTS cine_catalog_entry_title ON cine_catalog_entry(json_extract(evidence,'$.title'));
+            CREATE TABLE IF NOT EXISTS cine_catalog_override (
+                version_key TEXT PRIMARY KEY, group_id TEXT NOT NULL, guard TEXT NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS cine_catalog_entry_source ON cine_catalog_entry(source_id, content_id);
             CREATE TABLE IF NOT EXISTS cine_catalog_dirty (content_id INTEGER PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS cine_catalog_source_scan (
@@ -52,12 +56,12 @@ export function ensureCatalogIndexSchema(db: Database.Database): void {
         const rules = db
             .prepare('SELECT version FROM cine_catalog_rules WHERE id=1')
             .get() as { version: number } | undefined;
-        if (rules?.version !== 2) {
+        if (rules?.version !== 3) {
             db.prepare(
                 'UPDATE cine_catalog_state SET cursor=0,seeded=0 WHERE id=1'
             ).run();
             db.prepare(
-                'INSERT OR REPLACE INTO cine_catalog_rules VALUES(1,2)'
+                'INSERT OR REPLACE INTO cine_catalog_rules VALUES(1,3)'
             ).run();
         }
         db.exec(`CREATE TRIGGER IF NOT EXISTS cine_catalog_artwork_update AFTER UPDATE OF poster_url,rating ON content BEGIN

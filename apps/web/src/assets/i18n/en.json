@@ -2902,5 +2902,19 @@
             "LEAVE_KIDS_TITLE": "Leave the kids profile",
             "LEAVE_KIDS_DESCRIPTION": "Enter the parental PIN to switch to another profile."
         }
+    },
+    "CATALOG_ADJUST": {
+        "heading": "Correct grouping",
+        "help": "Select up to 100 original versions from this source. Grouping requires matching titles and compatible metadata. Separate keeps each selected version independent; restore removes its manual adjustment.",
+        "search": "Search versions",
+        "selected": "{{count}} selected",
+        "empty": "No versions found",
+        "error": "The catalog changed or the adjustment could not be saved. Search again and reselect the versions.",
+        "confirm_help": "Confirm this adjustment for the selected versions? Playback progress, favorites and history stay with each original version.",
+        "confirm": "Confirm adjustment",
+        "group": "Group selected versions",
+        "separate": "Separate selected versions",
+        "reset": "Restore automatic grouping",
+        "close": "Close"
     }
 }

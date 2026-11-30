@@ -1266,3 +1266,12 @@ transaction. Renderer retries preserve sibling-window changes and recheck the
 captured consent/source ownership. No callback, SQL or media address crosses this
 bridge. The worker bundler explicitly maps the favorites secondary entries before
 the parent interface/database aliases.
+
+### Cine Session catalog corrections
+
+`DB_CATALOG_ADJUST` follows the same preload/main/worker chain as
+`DB_CATALOG_PAGE`. The bounded request carries source, kind, revision and up to
+100 original provider identities with their current work IDs. The worker
+revalidates current visibility, enabled types and parental state inside the
+sidecar-only transaction. Group, separate and reset never modify original
+content or personal records. Details: [Issue #13](../cine-session/ISSUE-13-REPORT.md).

@@ -1,5 +1,129 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Decisão definitiva — implementação híbrida, 2026-11-30
+
+Estado: **AGUARDANDO REVISÃO**. PO autorizou nesta sessão executar a
+[decisão 7292613781](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781),
+aceitando expressamente o risco residual de falsas fusões reversíveis e
+substituindo a parada anterior. Base: `bd07cd98c275f154c002cea54d0b7389f1e7e95b`;
+mesma branch `cine-session/issue-13-catalog-cards`, PR #14 para
+`cine-session/development`. O histórico abaixo descreve checkpoints anteriores;
+suas menções a BLOQUEADA/não implementado não representam esta entrega.
+
+### Código entregue
+
+- Regra 3 conserva os critérios anteriores e acrescenta fonte/tipo/título
+  normalizado/nota numérica válida igual, sem exigir arte, no universo esparso.
+  Ano/TMDB conhecidos já usam os critérios anteriores sem arte. Igualdade estrita
+  de título original/edição/ano/TMDB, inclusive ausências, mantém as barreiras;
+  não há ponte entre evidência ausente e conflitante nem inferência de DUB.
+  Componentes preservam os vínculos anteriores de arte+nota entre fontes.
+  O worker recalcula somente títulos afetados na transação do lote. Marcador 3
+  agenda revarredura única, incremental e retomável; não modifica originais.
+- **Corrigir agrupamento** nas listagens Xtream de Filmes/Séries abre versões
+  pesquisáveis e paginadas da fonte atual, sem incluir ocultas/bloqueadas.
+  Seleção de até 100 versões e confirmação explícita permitem agrupar, separar
+  individualmente ou restaurar o automático corrente das selecionadas. Versões
+  não selecionadas conservam seu estado. Restaurar remove a exceção; não é um
+  histórico de comandos nem restauração de metadados antigos.
+- Exceções em `cine_catalog_override` usam fonte/tipo/provider ID e assinatura
+  semântica, sem URLs ou dados pessoais. Sobrevivem a reinício, atualização
+  técnica, reindexação e troca do ID local SQLite. Evidência conflitante deixa a
+  exceção inativa; ausência não reaponta para outro ID. A operação worker
+  `DB_CATALOG_ADJUST` revalida revisão, obra atual e permissões na transação.
+  Falha reverte todas as escritas, inclusive revisão. Originais, IDs, URLs,
+  favoritos, histórico e progresso permanecem nas estruturas existentes.
+- Regras/DTOs e assinaturas são portáteis Windows/Android; adaptador SQLite/IPC
+  continua desktop. Runtime sem bridge específico conserva fallback. Sem APK,
+  Together, integração de episódios, Home, busca geral ou dependências novas.
+  Texto PT-BR/PT-PT; novas chaves nos outros idiomas usam inglês até tradução.
+
+Arquivos centrais: `libs/shared/interfaces/src/lib/catalog-index/catalog-groups.ts`,
+`libs/shared/database/src/lib/catalog-index/catalog-index-{groups,adjust}.ts`,
+`libs/portal/xtream/feature/src/lib/catalog-adjustments-dialog.component.ts`,
+leitor/serviço/facade e cadeia preload/main/worker. Contratos atualizados em
+ARCHITECTURE/DESIGN/ROADMAP, README do banco e guia do worker. Nota nova:
+`.changes/cine-session-catalog-corrections.md`.
+
+### Comparação real agregada da regra implementada
+
+Sem nova investigação de viabilidade. Uma leitura SQLite
+`mode=ro&immutable=1`, `query_only=ON`, em transação, selecionou apenas campos
+necessários das fontes Xtream habilitadas/categorias visíveis. Cópias de categoria
+deduplicadas pela menor linha local, no mesmo universo para ambas as regras.
+O classificador atual e `resolveSparseCatalogGroups` foram compilados diretamente
+do código entregue; baseline usa a chave da regra 2, preservada no classificador,
+e resultado usa seus componentes adicionais. Sem exceções manuais simuladas,
+downloads, consultas externas ou escrita no perfil instalado. Dados privados
+ficaram em memória; scripts temporários excluídos do checkpoint.
+
+| Tipo | Versões originais | Cards baseline | Cards pela regra implementada | Redução simulada |
+| --- | ---: | ---: | ---: | ---: |
+| Filmes | 32.921 | 32.735 | 23.224 | 9.511 |
+| Séries | 9.961 | 9.918 | 9.652 | 266 |
+| Total | 42.882 | 42.653 | 32.876 | 9.777 |
+
+Ausência de processos da aplicação e de WAL/SHM verificada antes da leitura;
+tamanho/mtime e ausência de sidecars estáveis ao terminar. A contagem agora é de
+cards por componentes, não dos 11.141 pares candidatos anteriores. Baseline e
+resultado são simulação do código sobre o catálogo local, sem alterar/aprovar o
+aplicativo instalado. Não existe referência independente para quantificar falsas
+fusões: título/nota podem coincidir entre obras distintas. Esse risco foi aceito
+pelo PO e pode ser corrigido manualmente; não se declara equivalência garantida.
+
+### Validação proporcional e limites
+
+Matriz: regras → testes puros; persistência/permissões → SQLite real, rollback e
+upgrade histórico Electron; IPC → contrato e worker real; UI/sessão → testes
+Material, cancelamento/troca de fonte e templates. Resultados desta intervenção:
+
+- Node 24.22.1/pnpm 10.33.0 somente no PATH do processo; instalação congelada com
+  store existente, sem mudanças de dependências. Nx discovery aprovado.
+- `pnpm nx test shared-interfaces --runInBand --testPathPatterns=catalog-`: 42
+  testes; `database` com `--testPathPatterns=catalog-index`: 24 testes. Incluem
+  originais/dados pessoais preservados, separar/agrupar/restaurar, persistência,
+  conflitos, permissões, revisão obsoleta e rollback após escrita parcial.
+  Fresh/0.17.1/0.24.0 passam pelo inicializador real e SQLite nativo Electron,
+  com reinício/rebuild e exceção preservada/restaurada.
+- `electron-backend` com `--testPathPatterns='worker-ipc-contract|catalog-index-build'`:
+  102 testes. `portal-xtream-feature` com
+  `--testPathPatterns='catalog-adjustments|catalog-versions|catalog-browse|xtream-catalog-facade'`:
+  29 testes; leitor/capacidades: quatro testes no runner ESM do web.
+- Builds `database:build` e `electron-backend:build-worker`, smoke do worker
+  reconstruído sob Electron com perfil sintético descartável, tipos dos testes
+  database/xtream, `ngc` do web e `tsc` do Electron aprovados. Smoke cobre nota
+  igual com artes distintas, separação, agrupamento, restauração, bloqueio parental
+  e fallback sujo. O erro fixo de seleção rejeitada é esperado no caso negativo.
+- ESLint direcionado aprovado, com avisos de non-null em testes/harness e dois
+  argumentos já existentes no preload; imports de tipo explícitos resolvem a
+  classificação equivocada de lazy dependency pelo Nx. Templates mantêm cinco
+  avisos de imports não usados fora da alteração. Notas: 172 válidas;
+  `agents:validate`: três arquivos aprovados. Diff/escopo/privacidade revisados.
+
+Tentativas iniciais: sandbox bloqueou processos Nx/store; executados depois com
+permissão. Adapter Node SQLite de testes não suportava transações aninhadas;
+agora usa savepoints, exercitados pelo rollback. O template novo exigia subtitle
+do DialogShell; corrigido. Três suítes no runner ESM alternativo falharam ao
+transformar `video.js` (`_a is not defined`); o target canônico das quatro suítes
+passou sem mocks/supressões. Isso não é declarado como aprovação daquele runner.
+
+Sem instalador/full gate/release/merge, conforme decisão. Não foi executado
+Playwright do aplicativo completo: não há fluxo de correções existente; integração
+Electron/SQLite/worker e diálogo Material foram exercitados diretamente para este
+checkpoint. Avaliação visual instalada, toque e reprodução completa permanecem
+com o PO; nenhum resultado Android foi inferido. Não foram feitas capturas ou
+refinamento estético autônomo. Pesquisa local/filtro de assistidos mantêm fallback
+anterior; a ação de correção aparece com listagem agrupada pronta.
+
+Limitações: enriquecimento semântico legítimo pode tornar uma exceção inativa;
+reutilização do mesmo provider ID com evidência exatamente igual é indistinguível.
+Exceções não migram para novos IDs nem sincronizam com Android/Together. Regra
+adicional conserva a separação estrita entre evidência conhecida e ausente.
+
+Checkpoint será publicado somente na branch/PR da missão; SHA remoto e link
+imutável serão confirmados no comentário da Issue. Próxima ação: revisão do
+assistente e avaliação instalada do PO quando autorizada. Sem próxima missão.
+
 ## Adendo documental — validação real permanente
 
 PO solicitou nesta sessão incorporar ao WORKFLOW.md a

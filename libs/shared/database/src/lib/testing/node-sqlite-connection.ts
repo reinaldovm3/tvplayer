@@ -29,17 +29,21 @@ const { DatabaseSync } = createRequire(__filename)('node:sqlite') as {
  */
 export function openNodeSqlite(path: string): Database.Database {
     const db = new DatabaseSync(path);
+    let savepoint = 0;
     const transaction = (fn: () => unknown) => {
         const run = (begin: string) => () => {
-            // content-title-fts.ts never nests transactions.
-            if (db.isTransaction) throw new Error('nested transaction');
-            db.exec(begin);
+            const nested = db.isTransaction;
+            const name = `node_sqlite_${++savepoint}`;
+            db.exec(nested ? `SAVEPOINT ${name}` : begin);
             try {
                 const result = fn();
-                db.exec('COMMIT');
+                db.exec(nested ? `RELEASE ${name}` : 'COMMIT');
                 return result;
             } catch (error) {
-                if (db.isTransaction) db.exec('ROLLBACK');
+                if (db.isTransaction) {
+                    db.exec(nested ? `ROLLBACK TO ${name}` : 'ROLLBACK');
+                    if (nested) db.exec(`RELEASE ${name}`);
+                }
                 throw error;
             }
         };

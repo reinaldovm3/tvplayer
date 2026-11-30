@@ -55,16 +55,23 @@ anterior. Avaliação instalada, toque real e usabilidade permanecem com o PO;
 configuração responsiva e contrato de foco testados não equivalem à aprovação
 visual ou a validação Android. Ver [relatório](ISSUE-13-REPORT.md).
 
-Em 2026-11-30, o PO autorizou o
-[modelo híbrido](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292343603):
-automático melhorado sem exigir URL de capa idêntica e ajuste manual de exceções
-nas listagens Filmes/Séries, permitindo selecionar versões/obras compatíveis,
-confirmar, desfazer e separar agrupamento automático incorreto. Essa decisão
-substitui o adiamento do ajuste manual, preservando barreiras, permissões e dados
-pessoais. Ainda não implementado: evidência local insuficiente nos critérios
-comparados acionou a condição de parada exigida pelo PO. Proposta para avaliação:
-entregar primeiro ajuste manual reversível, mantendo o automático atual. Nenhuma
-mudança de interface foi executada; ver [checkpoint](ISSUE-13-REPORT.md).
+A [decisão definitiva](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781)
+autoriza o híbrido e aceita o risco residual reversível. A ação **Corrigir
+agrupamento**, nas listagens Xtream de Filmes/Séries com índice pronto e bridge
+compatível, abre diálogo pesquisável/paginado da fonte atual. Seleção de até 100
+versões originais permite agrupar metadados compatíveis, separar cada selecionada
+ou restaurar seu automático; toda alteração exige confirmação explícita. O ajuste
+pode reunir parte de uma obra: versões não selecionadas conservam seu estado.
+Restaurar significa remover as exceções selecionadas, sem desfazer atualizações
+de metadados nem restaurar um snapshot antigo. Dados pessoais ficam por versão.
+
+As permissões atuais antecedem opções, contagens e gravação. Troca de fonte,
+refresh ou relock fecha o diálogo; revisão obsoleta exige pesquisar/selecionar
+novamente. Foco, teclado, viewport e controles Material existentes são reutilizados.
+PT-BR/PT-PT recebem texto português; outros idiomas usam texto inglês para as
+novas ações até tradução. O automático adicional usa título/tipo/fonte/nota
+válida, dispensando arte e sem inferir DUB. A avaliação visual instalada e toque
+permanecem com o PO. Ver [relatório](ISSUE-13-REPORT.md).
 
 ## Direção aprovada — Issue #2
 

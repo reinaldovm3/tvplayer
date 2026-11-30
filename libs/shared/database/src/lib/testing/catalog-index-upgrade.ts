@@ -6,6 +6,8 @@ import { closeDatabase, getDatabasePath, initDatabase } from '../connection';
 import {
     createCatalogIndexStore,
     ensureCatalogIndexSchema,
+    readCatalogPage,
+    adjustCatalog,
 } from '../../catalog-index';
 import { classifyCatalogEntry } from '@iptvnator/shared/interfaces/catalog-index';
 
@@ -93,6 +95,47 @@ async function main() {
             assert.equal(JSON.parse(entry.evidence).language, 'subtitled');
             if (workId) assert.equal(entry.work_id, workId);
             workId = entry.work_id;
+            const query = { sourceIds: ['synthetic'], kind: 'movie' as const };
+            let page = readCatalogPage(db, query, false)!;
+            if (!startup) {
+                adjustCatalog(
+                    db,
+                    {
+                        sourceId: 'synthetic',
+                        kind: 'movie',
+                        action: 'separate',
+                        revision: page.revision,
+                        versions: [
+                            { providerId: 7, workId: page.items[0].work_id },
+                        ],
+                    },
+                    false
+                );
+            }
+            page = readCatalogPage(db, query, false)!;
+            assert.equal(
+                page.items[0].work_id,
+                `separate:${entry.version_key}`
+            );
+            if (startup) {
+                adjustCatalog(
+                    db,
+                    {
+                        sourceId: 'synthetic',
+                        kind: 'movie',
+                        action: 'reset',
+                        revision: page.revision,
+                        versions: [
+                            { providerId: 7, workId: page.items[0].work_id },
+                        ],
+                    },
+                    false
+                );
+                assert.equal(
+                    readCatalogPage(db, query, false)!.items[0].work_id,
+                    entry.work_id
+                );
+            }
             assert.deepEqual(snapshot(db), before);
             assert.deepEqual(db.pragma('foreign_key_check'), []);
             assert.deepEqual(db.pragma('integrity_check'), [

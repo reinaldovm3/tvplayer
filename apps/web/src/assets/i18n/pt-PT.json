@@ -2885,5 +2885,19 @@
             "LEAVE_KIDS_TITLE": "Sair do perfil infantil",
             "LEAVE_KIDS_DESCRIPTION": "Introduz o PIN parental para mudar para outro perfil."
         }
+    },
+    "CATALOG_ADJUST": {
+        "heading": "Corrigir agrupamento",
+        "help": "Selecione até 100 versões originais desta fonte. Agrupar exige título e metadados compatíveis. Separar mantém cada versão selecionada independente; restaurar remove seu ajuste manual.",
+        "search": "Pesquisar versões",
+        "selected": "{{count}} selecionadas",
+        "empty": "Nenhuma versão encontrada",
+        "error": "O catálogo mudou ou o ajuste não pôde ser salvo. Pesquise novamente e selecione as versões.",
+        "confirm_help": "Confirmar este ajuste nas versões selecionadas? Progresso, favoritos e histórico continuam em cada versão original.",
+        "confirm": "Confirmar ajuste",
+        "group": "Agrupar versões selecionadas",
+        "separate": "Separar versões selecionadas",
+        "reset": "Restaurar agrupamento automático",
+        "close": "Fechar"
     }
 }

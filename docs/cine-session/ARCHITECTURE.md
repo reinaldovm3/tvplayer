@@ -69,15 +69,31 @@ progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
 ## Leitura do catálogo — Issue #13
 
-O [modelo híbrido autorizado](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292343603)
-prevê melhorar o automático e persistir exceções manuais mínimas por
-fonte/tipo/provider ID, preservando originais e dados pessoais, com reversão e
-revalidação de visibilidade/bloqueio parental. Não está implementado: a comparação
-somente leitura de critérios locais não encontrou evidência corroborante suficiente
-para selecionar uma regra nova. Conforme a condição expressa do PO, a intervenção
-parou antes de alterar runtime/schema/IPC. Regra 2 permanece vigente; overrides,
-tratamento conservador de IDs ausentes/reutilizados e atualização versionada
-continuam pendentes. Decisão e agregados em [ISSUE-13-REPORT](ISSUE-13-REPORT.md).
+A [decisão definitiva do PO](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781)
+substitui a parada anterior e aceita falsas fusões reversíveis. A regra 3 conserva
+TMDB/título+ano e arte+nota da regra 2, acrescentando título normalizado, fonte,
+tipo e nota válida idênticos para o universo esparso. Tuplas estritas de ano,
+TMDB, título original e edição (inclusive ausências) impedem pontes conflitantes;
+ambiguidade permanece independente. Registros com ano/TMDB conservam os critérios
+anteriores, que já dispensam arte. O motor portátil resolve os componentes;
+o adaptador revisita somente buckets de títulos afetados, com índice de expressão,
+na mesma transação dos lotes. O marcador 3 agenda revarredura incremental única.
+
+`cine_catalog_override` guarda somente chave original fonte/tipo/provider ID,
+grupo opaco e assinatura semântica. `DB_CATALOG_ADJUST` aceita até 100 versões,
+revalida revisão, obra corrente, existência e permissões dentro da transação,
+e altera apenas essa tabela e a revisão derivada. Agrupar exige compatibilidade
+estrita de todas as versões selecionadas; separar atribui identidade individual;
+restaurar remove a exceção selecionada e volta ao automático corrente. Não há
+histórico de comandos ou migração de progresso/favoritos/histórico.
+
+O leitor aplica exceções válidas depois da elegibilidade e antes da paginação.
+Mudança semântica conflitante deixa a exceção inativa, sem apagá-la; retorno da
+mesma identidade pode reativá-la. IDs ausentes não são reapontados por título.
+Reutilização de ID com exatamente a mesma evidência continua indistinguível,
+limitação explícita. A assinatura conservadora também pode suspender a exceção
+após enriquecimento legítimo. Regras/DTOs são portáteis para Android; o adaptador
+SQLite/IPC permanece desktop, sem antecipar APK/Together.
 
 Correção após avaliação instalada: a regra 2 permite evidência convergente para
 registros sem ano/TMDB, exigindo título exato, tipo/edição/título original

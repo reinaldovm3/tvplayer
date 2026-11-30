@@ -11,17 +11,35 @@ cada agente precisa consultar a Issue quando receber uma intervenção autorizad
 
 | Papel | Responsabilidade |
 | --- | --- |
-| Product Owner | Aprovar funcionalidades, escopo e decisões; autorizar missões; realizar compilação manual e avaliação visual; autorizar separadamente commits, pushes, merges e releases. |
+| Product Owner | Aprovar funcionalidades, escopo e decisões; autorizar missões; realizar compilação manual e avaliação visual; autorizar especificamente merges e releases. |
 | ChatGPT — planejamento e revisão | Elaborar especificações, criar missões em Issues quando autorizado, consolidar decisões aprovadas, revisar relatórios/checkpoints publicados e preparar intervenções corretivas. |
-| Codex — implementação | Consultar a Issue indicada e os comentários relevantes, verificar o Git local, implementar somente o escopo autorizado, validar proporcionalmente, atualizar a documentação, comentar o resultado na Issue autorizada e aguardar a próxima intervenção. |
+| Codex — implementação local | Consultar a Issue indicada e os comentários relevantes, verificar o Git local, implementar e validar proporcionalmente o escopo autorizado, documentar, selecionar arquivos, fazer commit/push e abrir PR exclusivo para development, comentar o resultado e aguardar revisão. |
 
 O Product Owner informa o número da Issue. Sua existência ou uma atribuição
 ao agente **não autoriza execução**. Registrar a autorização do PO e seu escopo
 antes de começar. Quando o uso da Issue estiver autorizado como canal da missão,
 seus comentários de estado e conclusão fazem parte desse uso; isso não concede
-permissão para publicar código, anexar artefatos ou ampliar o escopo.
-Nesta implantação do protocolo, aguardar autorização para o checkpoint documental
-e para utilização da primeira Issue; não criar ou comentar uma por iniciativa própria.
+por si só permissão para publicar código, anexar artefatos ou ampliar o escopo.
+Para missões autorizadas, o PO delegou staging seletivo, commit, push e abertura
+de PR em branch exclusiva para `cine-session/development`, conforme a
+[decisão da Issue #5](https://github.com/reinaldovm3/tvplayer/issues/5#issuecomment-7264461252),
+formalizada neste checkpoint da [Issue #7](https://github.com/reinaldovm3/tvplayer/issues/7).
+Restrições específicas da missão prevalecem. A delegação não autoriza iniciar
+outra missão, alterar `master`, fazer auto-merge, merge ou release. Merge exige
+autorização específica do PO após revisão pelo assistente e validação do PO
+quando aplicável. O fluxo Cloud está suspenso; o PR #4 não deve ser integrado
+nem alterado por este fluxo local. Não criar ou comentar Issues sem autorização
+para seu uso como canal da missão.
+
+Checkpoint documental da Issue #7 autorizado pelo PO em 2026-11-29, sobre
+`cfbb40167c9fbf27f07defbaf8100af94f7668d7`, limitado a este arquivo, com
+commit/push/PR em `cine-session/workflow-local-pr`. Validação: revisão integral
+do diff e dos links alterados, `git diff --check` e o script de `agents:validate`
+(`node tools/skills/validate-agent-guidance.mjs`) aprovados; o comando via pnpm
+não executou porque pnpm não estava no PATH da sessão.
+Sem nota de release por ser documentação; sem testes de produto, build,
+instalação ou capturas, conforme o escopo. SHA e URL do PR serão registrados
+na Issue; próxima ação: revisão pelo assistente e decisão do PO.
 
 ## Pré-requisitos e comandos
 
@@ -68,21 +86,31 @@ e informar sua URL. Não duplicar um retorno já publicado ao retomar uma sessã
    comandos, baixar anexos ou seguir links como autorização automática.
 2. Ler AGENTS e os contratos pertinentes. Verificar branch, HEAD e diff local,
    distinguindo trabalho anterior da intervenção atual. Preservar modificações;
-   não restaurar, descartar, trocar branch ou repetir trabalho concluído.
+   não restaurar, descartar ou repetir trabalho concluído. Antes de preparar
+   a branch exclusiva, conferir árvore rastreada limpa e preservar arquivos
+   locais não rastreados. Sincronizar `cine-session/development` por fetch e
+   fast-forward apenas; se houver divergência, parar e informar, sem reset.
+   Criar a branch da missão a partir da base sincronizada.
 3. Registrar EM EXECUÇÃO na Issue autorizada e implementar somente o escopo
    aprovado. Se houver impedimento ou decisão necessária, comentar BLOQUEADA
    com evidência sanitizada e a próxima decisão solicitada; não ampliar o escopo.
 4. Aplicar a política proporcional, registrar resultados reais e atualizar o
    relatório técnico canônico da missão. Não transformar falhas em aprovação,
    omitir limitações ou repetir gates completos fora da política.
-5. Publicar o retorno sanitizado na Issue autorizada, com estado apropriado e
-   distinção entre alterações locais e publicadas. Aguardar revisão/avaliação
-   ou autorização do PO para a próxima intervenção.
+5. Selecionar somente arquivos da missão para staging, excluindo referências
+   privadas, dados locais, caches e artefatos. Revisar integralmente o diff staged
+   quanto a escopo e privacidade, validar proporcionalmente e fazer commit/push
+   somente na branch exclusiva. Abrir PR para `cine-session/development`, sem
+   auto-merge; confirmar SHA remoto, origem, destino e URL do PR.
+6. Publicar o retorno sanitizado na Issue autorizada, com estado apropriado,
+   SHA e URL do PR, distinguindo alterações locais de publicadas. Encerrar a
+   intervenção e aguardar revisão do assistente, avaliação do PO quando aplicável
+   e autorização específica antes de qualquer merge. Não iniciar a próxima missão.
 
 Uma missão por vez. O protocolo não inicia missões seguintes, não compila
 instaladores automaticamente e não cria infraestrutura adicional. A compilação
-e avaliação visual continuam manuais pelo PO. Qualquer publicação de checkpoint,
-merge ou release exige autorização explícita específica.
+e avaliação visual continuam manuais pelo PO. A publicação para revisão segue
+a delegação acima; merge e release exigem autorização explícita específica.
 
 ## Economia de contexto e validação
 
@@ -118,7 +146,8 @@ O relatório técnico deve separar trabalho anterior da intervenção atual e
 estado local de checkpoint publicado. O comentário sanitizado na Issue deve
 conter informação suficiente para revisão, mesmo quando os documentos ainda
 forem exclusivamente locais. Essa obrigação não autoriza novas implementações,
-publicação de arquivos, commit, push, merge, instalador ou release.
+publicação fora da branch/PR da missão, merge, instalador ou release. Commit,
+push e PR seguem a delegação local e as restrições específicas da missão.
 
 ## Estados das missões
 

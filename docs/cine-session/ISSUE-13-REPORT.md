@@ -1,5 +1,39 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Intervenção corretiva — agrupamento e seletor
+
+Autorizada pelo PO conforme comentário 7286868341, sobre `8f42af6a8`.
+Diagnóstico instalado somente leitura: 56.353 entradas, 53.655 sem ano e 56.326
+sem TMDB. A regra anterior usava identidade individual nesses casos; fixture
+sintética reproduziu a separação entre título limpo sem idioma e versão LEG.
+Não se confirmou fallback permanente nem se usou título/capa isoladamente.
+
+Para registros sem ano/TMDB, a regra 2 exige título exato, tipo, título original
+e edição compatíveis, mais convergência exata de arte e avaliação válida positiva
+até 10. O adaptador fornece SHA-256 dessa evidência; URL de arte não é copiada
+ao índice. Divergência/ausência mantém separação; anos conhecidos, tipos, edições
+e ambiguidades preservam os limites anteriores. Ausência de idioma permanece
+desconhecida. Não se promete eliminar todas as duplicatas de metadados escassos.
+
+Tabela derivada de versão das regras dispara revarredura paginada única no
+próximo worker, mantendo projeção/registro de identidades e todos os originais.
+Enquanto pendente, o leitor usa fallback; reinício retoma o cursor. Alteração de
+arte/avaliação agora também invalida a entrada. O banco instalado não foi escrito
+durante o diagnóstico; atualização instalada depende do próximo build do PO.
+
+Modal: título da obra no cabeçalho, idioma apenas no grupo, números de opção
+em lugar dos IDs originais, aviso HDR/DV condicionado às versões carregadas,
+contorno de foco alinhado ao botão. IDs continuam internos para seleção exata.
+
+Verificações: database:build aprovado; 25 testes de identidade; 13 testes iniciais
+store/leitor e nove finais leitor/upgrade histórico (com novo caso de reindexação),
+todos aprovados; quatro testes do modal; ngc web aprovado com avisos de imports
+antigos; ESLint direcionado aprovado; worker recompilado e smoke Electron real
+com banco sintético aprovado. Dados originais preservados no teste de revarredura.
+Sem instalador/full gate/capturas ou dependências novas. Geometria visual, toque,
+reprodução instalada e agrupamento real de filmes/séries aguardam revalidação do
+PO. Home permanece fora do escopo. Merge continua bloqueado.
+
 ## Correção pontual após build do PO
 
 Autorizada em 2026-11-30 no comentário 7285893379 da Issue #13, sobre

@@ -12,6 +12,8 @@ export type {
 
 /** Portable catalog evidence. Addresses, credentials and personal data stay upstream. */
 export interface CatalogIndexInput {
+    /** Opaque digest of convergent artwork/rating evidence, supplied by the adapter. */
+    corroboration?: string;
     sourceId: string;
     providerId: number;
     kind: 'movie' | 'series';

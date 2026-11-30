@@ -12,6 +12,30 @@ const key = (patch: Partial<CatalogIndexInput> = {}) =>
     classify({ ...base, ...patch }).matchKey;
 
 describe('portable catalog identity', () => {
+    it('groups sparse exact titles only with convergent adapter evidence, preserving ambiguity and language', () => {
+        const a = {
+            ...base,
+            title: 'Synthetic Journey',
+            corroboration: 'synthetic-art-rating-digest',
+        };
+        const b = { ...a, providerId: 2, title: 'Synthetic Journey [L]' };
+        expect(classify(a).matchKey).toBe(classify(b).matchKey);
+        expect(classify(a).language).toBe('unknown');
+        expect(classify(b).language).toBe('subtitled');
+        for (const patch of [
+            { corroboration: 'other' },
+            { year: 2024 },
+            { kind: 'series' as const },
+            { title: 'Another Journey' },
+            { originalTitle: 'Another Original' },
+        ])
+            expect(classify({ ...b, ...patch }).matchKey).not.toBe(
+                classify(a).matchKey
+            );
+        expect(classify({ ...a, corroboration: undefined }).matchKey).not.toBe(
+            classify({ ...b, corroboration: undefined }).matchKey
+        );
+    });
     it('groups exact title/year versions across sources without changing input', () => {
         const before = { ...base };
         expect(key()).toBe(

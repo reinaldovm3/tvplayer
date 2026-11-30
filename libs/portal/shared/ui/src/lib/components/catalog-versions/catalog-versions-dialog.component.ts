@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DialogShellComponent } from '@iptvnator/ui/dialog';
 import { StateViewComponent } from '@iptvnator/ui/state';
+import { catalogDisplayTitle } from '@iptvnator/shared/interfaces/catalog-index';
 import type {
     CatalogPage,
     CatalogWork,
@@ -32,9 +33,12 @@ export interface CatalogVersionsDialogData {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<app-dialog-shell
         [heading]="'CATALOG_VERSIONS.heading' | translate"
-        [subtitle]="'CATALOG_VERSIONS.claims' | translate"
+        [subtitle]="workTitle"
         icon="video_library"
     >
+        @if (hasDynamicRange()) {
+            <p>{{ 'CATALOG_VERSIONS.claims' | translate }}</p>
+        }
         @for (language of languages; track language) {
             @if (hasLanguage(language)) {
                 <h3>{{ 'CATALOG_VERSIONS.group_' + language | translate }}</h3>
@@ -46,13 +50,16 @@ export interface CatalogVersionsDialogData {
                             (click)="dialog.close(row)"
                             [disabled]="busy()"
                         >
-                            <app-catalog-traits [traits]="[row.evidence]" />
+                            <app-catalog-traits
+                                [traits]="[row.evidence]"
+                                [showLanguage]="false"
+                            />
                             <span
                                 >{{ row.source_name }} · #{{
-                                    row.xtream_id
+                                    rows().indexOf(row) + 1
                                 }}</span
                             >
-                            <span class="raw-title">{{ row.title }}</span>
+                            <span class="raw-title" [title]="row.title">{{ displayTitle(row.title) }}</span>
                         </button>
                     }
                 }
@@ -85,6 +92,7 @@ export interface CatalogVersionsDialogData {
                 color: var(--app-selection-text-color);
             }
             .version {
+                border-radius: 8px;
                 display: flex;
                 width: 100%;
                 min-height: 72px;
@@ -99,6 +107,10 @@ export interface CatalogVersionsDialogData {
                 white-space: normal;
                 overflow-wrap: anywhere;
             }
+            .version:focus-visible {
+                outline: 2px solid var(--app-focus-ring);
+                outline-offset: -2px;
+            }
             .raw-title {
                 color: var(--app-muted-color);
                 font-size: 12px;
@@ -110,10 +122,17 @@ export interface CatalogVersionsDialogData {
     ],
 })
 export class CatalogVersionsDialogComponent {
+    readonly displayTitle = catalogDisplayTitle;
     readonly dialog = inject(
         MatDialogRef<CatalogVersionsDialogComponent, CatalogWork>
     );
     readonly data = inject<CatalogVersionsDialogData>(MAT_DIALOG_DATA);
+    readonly workTitle = catalogDisplayTitle(
+        this.data.initial.items[0]?.title ?? ''
+    );
+    hasDynamicRange() {
+        return this.rows().some((row) => row.evidence.dynamicRange.length > 0);
+    }
     readonly languages = ['dubbed', 'subtitled', 'unknown'] as const;
     readonly rows = signal<CatalogWork[]>([]);
     readonly busy = signal(false);

@@ -49,10 +49,18 @@ export function classifyCatalogEntry(
           ? ['tmdb', tmdbId, year, original.title || null, edition]
           : year && (original.title || parsed.title)
             ? ['title', original.title || parsed.title, year, edition]
-            : ['single', versionKey];
+            : input.corroboration && parsed.title
+              ? [
+                    'corroborated',
+                    parsed.title,
+                    original.title || null,
+                    edition,
+                    input.corroboration,
+                ]
+              : ['single', versionKey];
     return {
         versionKey,
-        matchKey: JSON.stringify([1, input.kind, ...identity]),
+        matchKey: JSON.stringify([2, input.kind, ...identity]),
         title: parsed.title,
         originalTitle: original.title,
         year,

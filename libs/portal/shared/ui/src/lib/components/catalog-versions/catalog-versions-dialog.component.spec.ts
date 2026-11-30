@@ -97,7 +97,9 @@ describe('reusable catalog version dialog', () => {
     it('renders actual language groups, source and variant IDs, with Material focus trapping and narrow viewport bounds', async () => {
         const s = await setup();
         expect(s.dialog.querySelectorAll('h3')).toHaveLength(3);
-        expect(s.dialog.textContent).toContain('Synthetic source · #2');
+        expect(s.dialog.textContent).toContain('Synthetic source');
+        expect(s.dialog.textContent).toContain('Synthetic Journey');
+        expect(s.dialog.textContent).not.toContain('CATALOG_VERSIONS.claims');
         expect(
             document
                 .querySelector('[role="dialog"]')

@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { createHash } from 'node:crypto';
 import type {
     CatalogIndexClassifier,
     CatalogIndexEvidence,
@@ -6,6 +7,8 @@ import type {
 } from '@iptvnator/shared/interfaces/catalog-index';
 
 interface RawEntry {
+    poster_url: string | null;
+    rating: string | null;
     id: number;
     source_id: string;
     xtream_id: number;
@@ -25,7 +28,7 @@ export interface CatalogIndexEntry {
 }
 
 const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type,
-    c.title, c.original_title, c.tmdb_id, c.release_year
+    c.title, c.original_title, c.tmdb_id, c.release_year, c.poster_url, c.rating
     FROM content c JOIN categories cat ON cat.id = c.category_id
     JOIN playlists p ON p.id = cat.playlist_id
     WHERE c.id = ? AND p.type = 'xtream' AND cat.hidden = 0
@@ -38,6 +41,19 @@ const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type
 function input(row: RawEntry): CatalogIndexInput {
     return {
         sourceId: row.source_id,
+        corroboration:
+            row.poster_url?.trim() &&
+            Number(row.rating) > 0 &&
+            Number(row.rating) <= 10
+                ? createHash('sha256')
+                      .update(
+                          JSON.stringify([
+                              row.poster_url.trim(),
+                              Number(row.rating),
+                          ])
+                      )
+                      .digest('hex')
+                : undefined,
         providerId: row.xtream_id,
         kind: row.type,
         title: row.title,

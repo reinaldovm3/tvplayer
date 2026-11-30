@@ -7,8 +7,10 @@ import type { CatalogWork } from '@iptvnator/shared/interfaces/catalog-index';
     imports: [TranslatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `@for (trait of traits(); track $index) {
-        <span class="catalog-trait"
-            >{{ 'CATALOG_VERSIONS.' + trait.language | translate }}
+        <span class="catalog-trait">
+            @if (showLanguage()) {
+                {{ 'CATALOG_VERSIONS.' + trait.language | translate }}
+            }
             @if (trait.quality) {
                 · {{ trait.quality }}p
             }
@@ -33,5 +35,6 @@ import type { CatalogWork } from '@iptvnator/shared/interfaces/catalog-index';
     ],
 })
 export class CatalogTraitsComponent {
+    readonly showLanguage = input(true);
     readonly traits = input<CatalogWork['traits']>([]);
 }

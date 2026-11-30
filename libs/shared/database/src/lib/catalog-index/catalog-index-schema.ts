@@ -46,5 +46,21 @@ export function ensureCatalogIndexSchema(db: Database.Database): void {
                     ON CONFLICT(source_id) DO UPDATE SET cursor = 0;
             END;
         `);
+        db.exec(
+            'CREATE TABLE IF NOT EXISTS cine_catalog_rules (id INTEGER PRIMARY KEY, version INTEGER NOT NULL)'
+        );
+        const rules = db
+            .prepare('SELECT version FROM cine_catalog_rules WHERE id=1')
+            .get() as { version: number } | undefined;
+        if (rules?.version !== 2) {
+            db.prepare(
+                'UPDATE cine_catalog_state SET cursor=0,seeded=0 WHERE id=1'
+            ).run();
+            db.prepare(
+                'INSERT OR REPLACE INTO cine_catalog_rules VALUES(1,2)'
+            ).run();
+        }
+        db.exec(`CREATE TRIGGER IF NOT EXISTS cine_catalog_artwork_update AFTER UPDATE OF poster_url,rating ON content BEGIN
+            INSERT OR IGNORE INTO cine_catalog_dirty VALUES(new.id); END;`);
     })();
 }

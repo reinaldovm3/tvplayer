@@ -69,6 +69,15 @@ progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
 ## Leitura do catálogo — Issue #13
 
+Correção após avaliação instalada: a regra 2 permite evidência convergente para
+registros sem ano/TMDB, exigindo título exato, tipo/edição/título original
+compatíveis e digest SHA-256 de arte idêntica com avaliação válida idêntica.
+Ausência/divergência mantém separação, sem inferir idioma. `cine_catalog_rules`
+versiona a política e reinicia o cursor derivado uma única vez; reconstrução é
+incremental e não apaga registros pessoais. Triggers incluem arte/avaliação.
+Isso substitui a restrição anterior absoluta de identidade individual sem ano;
+os demais limites de ambiguidade continuam. Evidências no ISSUE-13-REPORT.md.
+
 A etapa 2 adiciona `readCatalogPage` ao adaptador do índice e o canal opcional
 `DB_CATALOG_PAGE`, encaminhado por preload/main ao worker. A consulta é somente
 leitura, transacional e parametrizada: fontes Xtream explicitamente filtradas,

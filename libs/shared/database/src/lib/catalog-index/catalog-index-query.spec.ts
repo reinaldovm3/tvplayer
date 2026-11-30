@@ -40,6 +40,41 @@ function setup() {
 }
 
 describe('bounded, permission-filtered catalog reader on real SQLite', () => {
+    it('repairs existing sparse projections by bounded rescan, without changing original rows', () => {
+        const { db, finish, read } = setup();
+        try {
+            finish();
+            db.exec(
+                "UPDATE content SET release_year=NULL,poster_url='https://art.example.test/shared.jpg',rating='7' WHERE id IN (1,2,4)"
+            );
+            finish();
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 11 } })?.total
+            ).toBe(2);
+            const before = db
+                .prepare('SELECT * FROM content ORDER BY id')
+                .all();
+            db.exec('UPDATE cine_catalog_rules SET version=1');
+            ensureCatalogIndexSchema(db);
+            expect(read()).toBeNull();
+            finish();
+            expect(
+                db.prepare('SELECT * FROM content ORDER BY id').all()
+            ).toEqual(before);
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 11 } })?.total
+            ).toBe(2);
+            db.exec(
+                "UPDATE content SET poster_url='https://art.example.test/different.jpg' WHERE id=2"
+            );
+            finish();
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 11 } })?.total
+            ).toBe(1);
+        } finally {
+            db.close();
+        }
+    });
     it('falls back until complete and whenever a projection entry is missing or dirty', () => {
         const { db, finish, read } = setup();
         try {

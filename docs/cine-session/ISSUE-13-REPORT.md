@@ -1,5 +1,22 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Correção pontual após build do PO
+
+Autorizada em 2026-11-30 no comentário 7285893379 da Issue #13, sobre
+`7eedc638539c011664a98a44f19ee06db0fc8aa1`. O build do PO revelou TS2571 no helper
+histórico: o retorno de `pragma` é `unknown`. A correção valida o array e estreita
+cada objeto antes de consultar `name`, sem `any` ou supressões. Helpers em
+`src/lib/testing/` ficam excluídos do programa de produção; continuam cobertos
+pelo programa de testes e execução histórica sob Electron.
+
+`pnpm nx run database:build` aprovado; regressão diretamente afetada
+`catalog-index-upgrade.spec.ts`: três testes aprovados (Electron/SQLite real).
+A validação anterior não executou o target `database:build`; checagens dos
+programas web/Electron/spec não substituíam esse programa de produção. Essa
+lacuna fica registrada, sem declarar aprovado o build completo do aplicativo.
+Sem nova nota de release: correção de tipagem/configuração de helper de teste,
+sem comportamento de produto novo. Aguardar novo build Windows pelo PO.
+
 Estado: **AGUARDANDO REVISÃO**. Execução autorizada expressamente pelo PO na
 sessão de 2026-11-30, conforme [Issue #13](https://github.com/reinaldovm3/tvplayer/issues/13)
 e [WORKFLOW](WORKFLOW.md). Entrega não implica aprovação visual, merge ou release.

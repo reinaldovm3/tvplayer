@@ -32,9 +32,15 @@ async function main() {
         legacy.exec(
             "INSERT INTO favorites(content_id,playlist_id) VALUES(1,'synthetic')"
         );
-    const hasDirectSource = legacy
-        .pragma('table_info(content)')
-        .some((column: { name: string }) => column.name === 'direct_source');
+    const columns: unknown = legacy.pragma('table_info(content)');
+    assert.ok(Array.isArray(columns), 'Expected SQLite column metadata');
+    const hasDirectSource = columns.some(
+        (column: unknown) =>
+            typeof column === 'object' &&
+            column !== null &&
+            'name' in column &&
+            column.name === 'direct_source'
+    );
     if (hasDirectSource)
         legacy.exec(
             "UPDATE content SET direct_source='https://media.example.test/synthetic' WHERE id=1"

@@ -58,6 +58,7 @@ interface DiscoverItem extends DiscoverTitle {
         [showAvailabilityFilter]="true"
         [showScopeToggle]="showScopeToggle"
         [scope]="scope()"
+        [initialFilterMode]="hasFacet() ? 'all' : 'available'"
         (scopeChanged)="onScopeChanged($event)"
         (itemClicked)="openItem($event)"
         (backClicked)="goBack()"
@@ -78,6 +79,7 @@ export class XtreamDiscoverRouteComponent {
         initialValue: this.route.snapshot.queryParams,
     });
     readonly facets = computed(() => parseDiscoverParams(this.queryParams()));
+    readonly hasFacet = computed(() => hasDiscoverFacet(this.facets()));
     // Facets change via query params on the SAME route instance, so every
     // async result is validated against this key, not the instance
     private readonly facetKey = computed(() => discoverFacetKey(this.facets()));
@@ -280,11 +282,6 @@ export class XtreamDiscoverRouteComponent {
         const token = this.discoverRequest.start();
         this.isLoadingResults.set(true);
         this.globalMatches.set(null);
-        if (!hasDiscoverFacet(facets)) {
-            this.results.set([]);
-            this.isLoadingResults.set(false);
-            return;
-        }
         const titles = await this.tmdbEnrichment.discoverTitles(facets.type, {
             year: facets.year,
             genreId: facets.genreId,

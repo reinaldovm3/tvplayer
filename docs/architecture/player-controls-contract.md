@@ -802,7 +802,8 @@ same ≥3:1 contrast-on-white assertion the theme suite uses for the bottom bar.
 ### Fullscreen media title
 
 The component accepts an optional `mediaTitle` input
-(`PlayerMediaTitle { primary, secondary? }`) with display-ready strings — the
+(`PlayerMediaTitle { primary, secondary?, episodeCode? }`) with display-ready
+strings — the
 movie title, channel name, or series name, plus an optional second line such
 as the `S01E03` episode label. The overlay renders at the top of the player
 only in fullscreen while the controls are revealed, follows the same
@@ -814,8 +815,15 @@ overlay stays hidden.
 Hosts supply the value: `WebPlayerViewComponent` derives a single-line title
 from the resolved playback (skipping raw stream-URL fallbacks) unless its own
 `mediaTitle` input was set, and `PortalInlinePlayerComponent` builds the
-two-line series form from its `seriesTitle` input plus the episode metadata
-label. The Xtream and Stalker series detail views pass the series name via
+same two-line series form for its normal header and fullscreen: `seriesTitle`
+as primary, then the accented episode code and optional episode title separated
+by ` · `. The display composer removes only a repeated known code at the start
+of the episode title, leaving raw metadata untouched. Missing episode titles
+show only the code; missing/blank series names retain the playback-title fallback
+with only the code below, avoiding a repeated episode title. Movies/live retain
+their single-line form. The normal header keeps Now playing; fullscreen retains
+the existing controls auto-hide. The Xtream and Stalker series detail views pass
+the series name via
 `seriesTitle`; movie and live hosts need no extra wiring because
 `playback.title` already names the content.
 
@@ -1036,6 +1044,14 @@ toggle collapses/restores it without remounting the player. Inline episode picks
 use the existing selection output and keep the dock open. Season selection
 retains the existing provider hook. Fullscreen templates, autoplay, Up Next card
 and the separate series detail episode container retain their contracts below.
+
+Issue #9 reuses `ExpandableTextComponent` for episode overviews in both inline
+and fullscreen lists. Its toggle appears only for measured overflow; localized
+Read more/Read less controls are siblings of the playback button, so expanding
+a synopsis cannot select an episode. The bounded list remains the scroll owner
+and the player is not remounted or resized. Episode titles wrap completely,
+including long unbroken text, instead of being clamped without access to the
+full title. Existing rosé playing/progress emphasis is retained.
 
 While the inline dock is available on wide layouts, the detail shell hides its
 separate episode slot with CSS, including while the dock is collapsed. The

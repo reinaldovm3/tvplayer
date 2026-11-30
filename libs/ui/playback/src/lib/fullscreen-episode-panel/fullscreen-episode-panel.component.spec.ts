@@ -114,8 +114,8 @@ describe('FullscreenEpisodePanelComponent', () => {
             second.querySelector('.episode-panel__playing-badge')
         ).not.toBeNull();
         expect(
-            second
-                .querySelector('.episode-panel__overview')
+            second.parentElement
+                ?.querySelector('.episode-panel__overview')
                 ?.textContent?.trim()
         ).toBe('A rescue signal.');
         expect(
@@ -150,6 +150,38 @@ describe('FullscreenEpisodePanelComponent', () => {
         expect(component.selectedSeasonKey()).toBe('3');
         expect(panel.getAttribute('aria-labelledby')).toBe(pills()[2].id);
         expect(pills().map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+    });
+
+    it('expands a truncated synopsis without selecting an episode or changing season', () => {
+        const picked = jest.fn();
+        component.episodeSelected.subscribe(picked);
+        fixture.componentRef.setInput('seasons', seasons(12));
+        fixture.detectChanges();
+        const paragraph = fixture.nativeElement.querySelector(
+            '.expandable-text'
+        ) as HTMLElement;
+        Object.defineProperty(paragraph, 'scrollHeight', { value: 200 });
+        Object.defineProperty(paragraph, 'clientHeight', { value: 40 });
+        const updated = seasons(12);
+        updated[0].episodes[1].overview = 'Synthetic longer synopsis.';
+        fixture.componentRef.setInput('seasons', updated);
+        fixture.detectChanges();
+        const toggle = fixture.nativeElement.querySelector(
+            '.expandable-text__toggle'
+        ) as HTMLButtonElement;
+        expect(
+            toggle.closest('[data-test-id="fullscreen-episode-panel-episode"]')
+        ).toBeNull();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(toggle.textContent).toContain('CINE.READ_LESS');
+        expect(picked).not.toHaveBeenCalled();
+        expect(component.selectedSeasonKey()).toBe('1');
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
     });
 
     it('falls back to the numeral tile when a still fails to load', () => {

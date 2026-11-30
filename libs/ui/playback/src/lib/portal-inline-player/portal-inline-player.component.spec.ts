@@ -123,9 +123,16 @@ describe('PortalInlinePlayerComponent', () => {
 
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.textContent).toContain(
-            'S01E02 - Episode 2'
-        );
+        expect(
+            fixture.nativeElement
+                .querySelector('.player-shell__title')
+                .textContent.trim()
+        ).toBe('Episode 2');
+        expect(
+            fixture.nativeElement
+                .querySelector('.player-shell__episode-meta')
+                .textContent.trim()
+        ).toBe('S01E02');
 
         const webPlayer = fixture.debugElement.query(
             By.directive(StubWebPlayerViewComponent)
@@ -195,7 +202,8 @@ describe('PortalInlinePlayerComponent', () => {
 
             expect(component.playerMediaTitle()).toEqual({
                 primary: 'Breaking Code',
-                secondary: 'S01E02',
+                episodeCode: 'S01E02',
+                secondary: 'Episode 2',
             });
 
             const webPlayer = fixture.debugElement.query(
@@ -203,8 +211,20 @@ describe('PortalInlinePlayerComponent', () => {
             ).componentInstance as StubWebPlayerViewComponent;
             expect(webPlayer.mediaTitle()).toEqual({
                 primary: 'Breaking Code',
-                secondary: 'S01E02',
+                episodeCode: 'S01E02',
+                secondary: 'Episode 2',
             });
+            expect(
+                fixture.nativeElement
+                    .querySelector('.player-shell__title')
+                    .textContent.trim()
+            ).toBe('Breaking Code');
+            expect(
+                fixture.nativeElement
+                    .querySelector('.player-shell__episode-meta')
+                    .textContent.trim()
+                    .replace(/\s+/g, ' ')
+            ).toBe('S01E02 · Episode 2');
         });
 
         it('falls back to the playback title when no series title is provided', () => {
@@ -221,7 +241,8 @@ describe('PortalInlinePlayerComponent', () => {
 
             expect(component.playerMediaTitle()).toEqual({
                 primary: 'Episode 2',
-                secondary: 'S01E02',
+                episodeCode: 'S01E02',
+                secondary: null,
             });
         });
 

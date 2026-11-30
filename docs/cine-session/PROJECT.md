@@ -36,6 +36,25 @@ Checkpoint autorizado somente em `cine-session/development`, sem upload do
 instalador ou release. Missões 05A/05B registradas, sem autorização para implementar.
 
 ## Decisões de produto aprovadas
+
+### Prioridade de protocolos — decisão da Issue #9
+
+Em 2026-11-29, o PO definiu Xtream Codes como o único protocolo prioritário do
+Cine Session Player. As próximas intervenções devem investir exclusivamente em
+Xtream, sem melhorias, adaptações ou paridade funcional para Stalker/M3U.
+Preservar o código e os fluxos existentes desses protocolos, evitando regressões
+em componentes compartilhados. Ocultar ou desativar protocolos pertence à futura
+missão de Fontes, com autorização própria; não faz parte da Issue #9.
+
+Descobrir pela sidebar usa somente fontes Xtream: ativa compatível, única
+cadastrada ou seletor quando houver múltiplas sem seleção. A entrada geral usa o
+filtro de disponibilidade existente, sem faceta temática obrigatória. Rotas,
+inteligência e acessos contextuais são reaproveitados; filtros continuam opcionais.
+Não implementar agregação entre fontes, indexadores, consultas massivas ou novos
+mecanismos de recomendação nesta missão. Fonte: [Issue #9](https://github.com/reinaldovm3/tvplayer/issues/9).
+
+### Requisitos de produto
+
 1. Experiência streaming premium.
 2. TV ao vivo, filmes e séries; ocultar seções vazias.
 3. Home cinematográfica, recomendações locais e seções configuráveis.

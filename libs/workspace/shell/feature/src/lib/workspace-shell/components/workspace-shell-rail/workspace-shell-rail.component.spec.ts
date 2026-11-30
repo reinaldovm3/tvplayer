@@ -199,7 +199,11 @@ describe('WorkspaceShellRailComponent', () => {
         expect(fixture.componentInstance.entertainmentLinks()).toEqual(
             links.slice(0, 5)
         );
-        expect(fixture.componentInstance.toolLinks()).toEqual(links.slice(5));
+        expect(fixture.componentInstance.searchLinks()).toEqual([links[6]]);
+        expect(fixture.componentInstance.toolLinks()).toEqual([
+            links[7],
+            links[5],
+        ]);
         expect(
             fixture.nativeElement.querySelectorAll('.rail-section-divider')
         ).toHaveLength(2);

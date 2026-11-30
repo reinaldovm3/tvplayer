@@ -9,14 +9,28 @@
                     <div class="player-shell__eyebrow">
                         {{ 'PORTALS.NOW_PLAYING' | translate }}
                     </div>
-                    <h3 class="player-shell__title" [matTooltip]="title()">
-                        {{ title() }}
-                        @if (episodeMetadataText(); as episodeText) {
-                            <span class="player-shell__episode-meta">
-                                · {{ episodeText }}
-                            </span>
-                        }
+                    <h3
+                        class="player-shell__title"
+                        [matTooltip]="playerMediaTitle()?.primary || ''"
+                    >
+                        {{ playerMediaTitle()?.primary }}
                     </h3>
+                    @if (playerMediaTitle(); as mediaTitle) {
+                        @if (mediaTitle.episodeCode || mediaTitle.secondary) {
+                            <div class="player-shell__episode-meta">
+                                <span class="player-shell__episode-code">{{
+                                    mediaTitle.episodeCode
+                                }}</span>
+                                @if (
+                                    mediaTitle.episodeCode &&
+                                    mediaTitle.secondary
+                                ) {
+                                    <span> · </span>
+                                }
+                                {{ mediaTitle.secondary }}
+                            </div>
+                        }
+                    }
                 </div>
                 <div class="player-shell__actions">
                     @if (upNextRailVisible() && episodePanelCollapsed()) {

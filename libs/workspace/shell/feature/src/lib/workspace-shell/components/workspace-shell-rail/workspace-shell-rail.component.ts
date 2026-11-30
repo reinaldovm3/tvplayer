@@ -5,6 +5,7 @@ import {
     inject,
     input,
 } from '@angular/core';
+import { WorkspaceRailPreferencesService } from '../../services/workspace-rail-preferences.service';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
@@ -35,6 +36,7 @@ import { WorkspaceNavigationIconComponent } from '../workspace-navigation-icon.c
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceShellRailComponent {
+    readonly railPreferences = inject(WorkspaceRailPreferencesService);
     readonly isMacOS = input(false);
     readonly workspaceLinks = input<PortalRailLink[]>([]);
     readonly primaryContextLinks = input<PortalRailLink[]>([]);

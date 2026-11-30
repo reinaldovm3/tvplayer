@@ -3,9 +3,10 @@
 ## Cine Session navigation
 
 Mission 02 adapts the existing shell rather than creating another application.
-The fork's primary rail shows labels above 1000 px and uses the existing icon
-strip at narrower widths. Provider context links retain their original compact
-form. Mission 02B replaces the temporary CS monogram with the original Cine
+The fork originally showed primary labels above 1000 px. Issue #9 replaces
+that automatic desktop collapse with the mode control described below. Provider
+context links retain their original compact form. Mission 02B replaces the
+temporary CS monogram with the original Cine
 Session SVG symbol and wordmark in one horizontal no-drag link. Narrow rails
 show the compact symbol; a dark backing preserves the original logo colors in
 the light preset. Native controls and traffic-light
@@ -73,6 +74,31 @@ methods retain their original forms and validators.
 The Global Search page links to existing Xtream/Stalker advanced searches and
 passes the current query. This is navigation integration, not a replacement or
 unification of search engines. Source labels use the shared safe display helper.
+
+Issue #9 adds a profile-local compact-mode preference, defaulting to expanded.
+Above 640px the rail is 188px expanded or 64px compact. A separate accessible
+button temporarily expands compact mode without overwriting the saved choice;
+pinning expanded mode clears the temporary state. Buttons, links, localized
+tooltips and visible focus remain keyboard accessible and outside drag regions.
+The phone bar retains icons, scrolling and Settings; desktop mode controls are
+hidden there, and the saved desktop choice survives resizing.
+
+Discover appears immediately after Home (or first when Home is disabled), with
+a compass and the existing selection tokens. `/workspace/discover` reuses
+`CineLibraryComponent` for Xtream sources: the active Xtream source enters directly;
+otherwise one compatible source enters automatically,
+multiple offer the existing chooser, and none retain the source empty state.
+It enters the existing portal `/discover` route, whose general movie query now
+accepts no facet and initially applies the existing availability filter against
+the loaded portal catalog. Metadata facet links retain their filters and original
+all-results default; availability remains an optional control. TMDB enablement,
+cache, request guards, matching and item navigation remain owned by the existing
+services and routes. Provider Discover URLs select the primary Discover entry.
+The later Issue #9 protocol decision makes Xtream the fork's sole priority.
+Stalker/M3U retain their existing routes, without new adaptation or parity work;
+hiding/disabling them belongs to the future Sources mission. The shared results
+component keeps its all-results default for other consumers. No new aggregate
+query, indexer or recommendation mechanism is introduced.
 
 ## Startup recovery and desktop menus
 

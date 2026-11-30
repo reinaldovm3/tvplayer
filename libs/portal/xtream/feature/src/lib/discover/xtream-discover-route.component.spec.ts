@@ -105,6 +105,18 @@ describe('XtreamDiscoverRouteComponent — catalog readiness', () => {
         });
     });
 
+    it('loads general Discover through the existing query when no facet is supplied', async () => {
+        facetParams = {};
+        createComponent();
+        expect(discoverTitles).toHaveBeenCalledWith('movie', {
+            year: null,
+            genreId: null,
+            countryCode: null,
+        });
+        resolveDiscover([]);
+        await settle();
+    });
+
     it('keeps loading while the catalog is still importing', async () => {
         const component = createComponent();
 

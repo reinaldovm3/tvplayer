@@ -2,7 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
+import {
+    selectActivePlaylistId,
+    selectAllPlaylistsMeta,
+} from '@iptvnator/m3u-state';
 import type { PlaylistMeta } from '@iptvnator/shared/interfaces';
 import {
     CineLibraryComponent,
@@ -23,9 +26,18 @@ const stalker = {
     portalUrl: 'https://provider.example.test',
     macAddress: '00:00:00:00:00:00',
 } as PlaylistMeta;
+const xtreamB = {
+    ...xtream,
+    _id: 'synthetic-xtream-b',
+    title: 'Synthetic Xtream B',
+};
 
 describe('Cine library source routing', () => {
-    function setup(kind: CineLibraryKind, sources: PlaylistMeta[]) {
+    function setup(
+        kind: CineLibraryKind,
+        sources: PlaylistMeta[],
+        activeId: string | null = null
+    ) {
         TestBed.configureTestingModule({
             imports: [CineLibraryComponent, TranslateModule.forRoot()],
             providers: [
@@ -33,6 +45,7 @@ describe('Cine library source routing', () => {
                 provideMockStore({
                     selectors: [
                         { selector: selectAllPlaylistsMeta, value: sources },
+                        { selector: selectActivePlaylistId, value: activeId },
                     ],
                 }),
                 {
@@ -49,7 +62,7 @@ describe('Cine library source routing', () => {
         return { fixture, navigate };
     }
 
-    it.each(['live', 'movie', 'series'] as const)(
+    it.each(['live', 'movie', 'series', 'discover'] as const)(
         'keeps an empty state for zero %s sources',
         (kind) => {
             const { fixture, navigate } = setup(kind, []);
@@ -57,7 +70,7 @@ describe('Cine library source routing', () => {
             expect(navigate).not.toHaveBeenCalled();
         }
     );
-    it.each(['live', 'movie', 'series'] as const)(
+    it.each(['live', 'movie', 'series', 'discover'] as const)(
         'enters one compatible %s source directly',
         (kind) => {
             const { navigate } = setup(kind, [xtream]);
@@ -72,6 +85,64 @@ describe('Cine library source routing', () => {
             );
         }
     );
+    it('offers only Xtream sources for direct Discover', () => {
+        const { fixture, navigate } = setup('discover', [
+            m3u,
+            xtream,
+            stalker,
+            xtreamB,
+        ]);
+        expect(
+            fixture.componentInstance.cards().map((card) => card.link)
+        ).toEqual([
+            ['/workspace', 'xtreams', xtream._id, 'discover'],
+            ['/workspace', 'xtreams', xtreamB._id, 'discover'],
+        ]);
+        expect(navigate).not.toHaveBeenCalled();
+    });
+    it.each([xtream, xtreamB])(
+        'keeps the compatible active source for Discover ($title)',
+        (active) => {
+            const { navigate } = setup(
+                'discover',
+                [m3u, xtream, stalker, xtreamB],
+                active._id
+            );
+            expect(navigate).toHaveBeenCalledWith(
+                ['/workspace', 'xtreams', active._id, 'discover'],
+                { replaceUrl: true }
+            );
+        }
+    );
+    it.each([m3u._id, stalker._id, 'deleted-source'])(
+        'offers a chooser when active source %s is incompatible or gone',
+        (activeId) => {
+            const { fixture, navigate } = setup(
+                'discover',
+                [m3u, xtream, stalker, xtreamB],
+                activeId
+            );
+            expect(navigate).not.toHaveBeenCalled();
+            expect(
+                fixture.nativeElement.querySelectorAll(
+                    '.cine-library__sources a'
+                )
+            ).toHaveLength(2);
+        }
+    );
+    it('keeps existing movie source selection unchanged', () => {
+        const { navigate } = setup('movie', [xtream, stalker], xtream._id);
+        expect(navigate).not.toHaveBeenCalled();
+    });
+    it('does not adapt Stalker or M3U into direct Discover sources', () => {
+        const { fixture, navigate } = setup(
+            'discover',
+            [m3u, stalker],
+            stalker._id
+        );
+        expect(fixture.componentInstance.cards()).toHaveLength(0);
+        expect(navigate).not.toHaveBeenCalled();
+    });
     it('offers multiple portals and excludes M3U from movies', () => {
         const { fixture, navigate } = setup('movie', [m3u, xtream, stalker]);
         expect(fixture.componentInstance.cards()).toHaveLength(2);

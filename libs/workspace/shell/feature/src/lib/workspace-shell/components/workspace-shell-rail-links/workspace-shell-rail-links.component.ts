@@ -63,6 +63,13 @@ export class WorkspaceShellRailLinksComponent {
         this.navigation();
         const selectedSection = this.selectedSection();
         const path = link.path.join('/');
+        if (
+            path === '/workspace/discover' &&
+            /^\/workspace\/(xtreams|stalker)\/[^/]+\/discover(?:[/?#]|$)/.test(
+                this.router.url
+            )
+        )
+            return true;
         if (selectedSection && path.startsWith('/workspace/library/')) {
             const sections: Record<string, string[]> = {
                 live: ['live', 'itv', 'radio', 'all', 'groups'],

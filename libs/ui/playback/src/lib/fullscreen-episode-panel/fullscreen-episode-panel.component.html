@@ -180,13 +180,16 @@
                                     <span class="episode-panel__title">
                                         {{ item.title || item.label }}
                                     </span>
-                                    @if (item.overview) {
-                                        <span class="episode-panel__overview">
-                                            {{ item.overview }}
-                                        </span>
-                                    }
                                 </span>
                             </button>
+                            @if (item.overview) {
+                                <app-expandable-text
+                                    class="episode-panel__overview"
+                                    [text]="item.overview"
+                                    moreLabel="CINE.READ_MORE"
+                                    lessLabel="CINE.READ_LESS"
+                                />
+                            }
                         </li>
                     }
                 }

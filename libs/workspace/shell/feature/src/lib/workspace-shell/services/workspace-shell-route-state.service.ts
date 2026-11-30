@@ -71,13 +71,20 @@ export class WorkspaceShellRouteStateService {
         }
 
         links.push({
+            icon: 'explore',
+            tooltip: this.translateText('CINE.DISCOVER'),
+            path: ['/workspace/discover'],
+            exact: true,
+        });
+
+        links.push({
             icon: 'library_books',
             tooltip: this.translateText('WORKSPACE.SHELL.RAIL_SOURCES'),
             path: ['/workspace/sources'],
         });
 
         links.splice(
-            this.showDashboard() ? 1 : 0,
+            this.showDashboard() ? 2 : 1,
             0,
             {
                 icon: 'live_tv',

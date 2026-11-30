@@ -35,6 +35,22 @@ autorizar suas implementações nesta etapa.
 
 ## Missões de refinamento
 
+### Direção estratégica de protocolos — Issue #9
+
+Decisão do PO em 2026-11-29: Xtream Codes é o único protocolo prioritário para as
+próximas intervenções. Não investir em melhorias, adaptações ou paridade para
+Stalker/M3U; manter o código existente e evitar regressões compartilhadas.
+A ocultação/desativação dos demais protocolos será tratada na futura missão de
+Fontes, com autorização própria, sem antecipá-la neste checkpoint.
+
+Descobrir da sidebar prioriza a fonte Xtream ativa, seleciona a única Xtream ou
+oferece seletor entre múltiplas sem seleção. Entrada sem faceta temática
+obrigatória, com disponibilidade do catálogo pelo filtro existente; filtros e
+acessos contextuais preservados. Sem agregação, indexadores, consultas massivas
+ou novo motor de recomendação nesta missão. A decisão orienta também as missões
+seguintes, sem autorizá-las. Ver [PROJECT](PROJECT.md) e
+[relatório da Issue #9](ISSUE-09-REPORT.md).
+
 ### Revisão UX — sequência de planejamento da Issue #2
 
 Decisões e critérios canônicos em [UX-REVIEW](UX-REVIEW.md). Sequência aprovada,

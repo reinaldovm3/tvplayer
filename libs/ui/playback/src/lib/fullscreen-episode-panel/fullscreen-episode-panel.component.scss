@@ -327,28 +327,21 @@
     font-weight: 600;
     line-height: 1.25;
     color: #ffffff;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
 }
-
 .episode-panel__overview {
+    display: block;
+    margin: 0 8px 8px 148px;
     font-size: var(--app-text-xs);
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.62);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
 }
-
 @container (max-width: 560px) {
     .episode-panel__thumb {
         width: 104px;
     }
-
     .episode-panel__overview {
-        -webkit-line-clamp: 2;
+        margin-left: 124px;
     }
 }

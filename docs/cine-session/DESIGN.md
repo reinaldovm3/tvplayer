@@ -314,3 +314,34 @@ instalador, commit ou push faz parte desta entrega.
 
 Entrega local, aguardando avaliação instalada conjunta pelo Product Owner.
 Ver [relatório da Issue #1](MISSION-05A-SIDEBAR-REPORT.md).
+
+## Issue #9 — navegação adaptável e episódios
+
+Autorizada pelo PO em 2026-11-29, conforme WORKFLOW.md. Sidebar desktop permite
+modo expandido fixo ou compacto persistente, com expansão temporária separada;
+no telefone, mantém a barra de ícones existente. Descobrir aparece abaixo de
+Início com bússola e seleção rosé, inclusive no modo compacto.
+
+Após inspeção, o PO autorizou adaptar as rotas existentes e definiu Xtream Codes
+como único protocolo prioritário. A entrada da sidebar reutiliza o seletor e a
+rota Xtream, sem filtro temático obrigatório, inicialmente com o filtro existente
+de disponibilidade do catálogo. Opt-in TMDB, consultas, matching, filtros opcionais
+e acessos contextuais são preservados. A fonte Xtream ativa tem prioridade; sem
+seleção, uma única Xtream entra automaticamente e múltiplas oferecem o seletor.
+Stalker/M3U conservam seus fluxos anteriores, sem adaptação da entrada direta.
+Não há nova agregação, indexador, consulta massiva ou recomendação nesta missão.
+
+Sinopses truncadas dos painéis de episódios usam Ler mais/Ler menos e rolagem
+do próprio painel; títulos passam a quebrar integralmente. Ações de texto não
+selecionam episódios nem recriam o vídeo. Fullscreen mantém painel retrátil,
+seleção rosé e os fluxos de temporada, reprodução e progresso existentes.
+
+Validação visual instalada permanece com o Product Owner. Ver
+[relatório da Issue #9](ISSUE-09-REPORT.md).
+
+Correção pontual autorizada após avaliação do PO (7/8 aprovados): o cabeçalho
+normal e o fullscreen usam nome da série como título principal e segunda linha
+`S01E05 · Título do episódio`, com código rosé. Sem título do episódio, só código;
+sem nome da série, fallback do título de reprodução sem repetir o episódio.
+Dados brutos preservados. Reproduzindo agora, auto-hide fullscreen e painel
+retrátil mantêm seus comportamentos. Avaliação instalada da correção cabe ao PO.

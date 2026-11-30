@@ -1,4 +1,8 @@
-<aside class="app-rail" [class.is-macos]="isMacOS()">
+<aside
+    class="app-rail"
+    [class.is-macos]="isMacOS()"
+    [class.rail-collapsed]="!railPreferences.expanded()"
+>
     <a
         class="cine-brand"
         routerLink="/workspace"
@@ -21,6 +25,62 @@
             />
         </span>
     </a>
+    <div class="rail-mode-controls">
+        <button
+            type="button"
+            class="rail-mode-button"
+            data-test-id="rail-mode-toggle"
+            [attr.aria-label]="
+                (railPreferences.compact()
+                    ? 'CINE.SIDEBAR_PIN'
+                    : 'CINE.SIDEBAR_COMPACT'
+                ) | translate
+            "
+            [matTooltip]="
+                (railPreferences.compact()
+                    ? 'CINE.SIDEBAR_PIN'
+                    : 'CINE.SIDEBAR_COMPACT'
+                ) | translate
+            "
+            [attr.aria-pressed]="railPreferences.compact()"
+            (click)="railPreferences.setCompact(!railPreferences.compact())"
+        >
+            <mat-icon aria-hidden="true">{{
+                railPreferences.compact() ? 'push_pin' : 'menu_open'
+            }}</mat-icon>
+        </button>
+        @if (railPreferences.compact()) {
+            <button
+                type="button"
+                class="rail-mode-button"
+                data-test-id="rail-expand-toggle"
+                [attr.aria-label]="
+                    (railPreferences.expanded()
+                        ? 'CINE.SIDEBAR_COLLAPSE'
+                        : 'CINE.SIDEBAR_EXPAND'
+                    ) | translate
+                "
+                [matTooltip]="
+                    (railPreferences.expanded()
+                        ? 'CINE.SIDEBAR_COLLAPSE'
+                        : 'CINE.SIDEBAR_EXPAND'
+                    ) | translate
+                "
+                [attr.aria-expanded]="railPreferences.expanded()"
+                (click)="
+                    railPreferences.temporarilyExpanded.set(
+                        !railPreferences.temporarilyExpanded()
+                    )
+                "
+            >
+                <mat-icon aria-hidden="true">{{
+                    railPreferences.expanded()
+                        ? 'chevron_left'
+                        : 'chevron_right'
+                }}</mat-icon>
+            </button>
+        }
+    </div>
     @if (searchLinks().length) {
         <app-workspace-shell-rail-links
             class="rail-global-search"

@@ -225,20 +225,9 @@ app-workspace-shell-context-sidebar {
     }
 }
 
-@media (max-width: 1000px) {
-    .workspace-shell {
+@media (min-width: 641px) {
+    .workspace-shell.rail-collapsed {
         --workspace-rail-width: 64px;
-        grid-template-columns: var(--workspace-rail-width) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        &:has(.search-field input:focus) {
-            --workspace-rail-width: 240px;
-        }
-    }
-
-    app-workspace-shell-header {
-        --workspace-header-lights-inset: calc(
-            var(--traffic-lights-clear-x, 0px) - 56px
-        );
     }
 }
 

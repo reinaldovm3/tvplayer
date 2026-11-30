@@ -9,7 +9,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
+import {
+    selectActivePlaylistId,
+    selectAllPlaylistsMeta,
+} from '@iptvnator/m3u-state';
 import {
     buildPortalRailLinks,
     type PortalProvider,
@@ -23,12 +26,13 @@ import {
 import { StateViewComponent } from '@iptvnator/ui/state';
 import type { DashboardRailCard } from './dashboard-rail.component';
 
-export type CineLibraryKind = 'live' | 'movie' | 'series';
+export type CineLibraryKind = 'live' | 'movie' | 'series' | 'discover';
 
 export function isCineLibrarySource(
     playlist: PlaylistMeta,
     kind: CineLibraryKind
 ): boolean {
+    if (kind === 'discover') return isXtreamAccountPlaylist(playlist);
     return (
         kind === 'live' ||
         isXtreamAccountPlaylist(playlist) ||
@@ -46,6 +50,8 @@ export function cineLibraryPath(
         : isStalkerAccountPlaylist(playlist)
           ? 'stalker'
           : 'playlists';
+    if (kind === 'discover' && provider !== 'playlists')
+        return ['/workspace', provider, playlist._id, 'discover'];
     const section =
         provider === 'playlists'
             ? 'all'
@@ -115,6 +121,9 @@ export function cineLibraryPath(
 })
 export class CineLibraryComponent {
     private readonly router = inject(Router);
+    private readonly activePlaylistId = inject(Store).selectSignal(
+        selectActivePlaylistId
+    );
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
     );
@@ -122,11 +131,13 @@ export class CineLibraryComponent {
         'cineKind'
     ] as CineLibraryKind;
     readonly headingKey =
-        this.kind === 'movie'
-            ? 'HOME.PLAYLISTS.CONTENT_VOD'
-            : this.kind === 'series'
-              ? 'HOME.PLAYLISTS.CONTENT_SERIES'
-              : 'HOME.PLAYLISTS.FEATURE_LIVE_TITLE';
+        this.kind === 'discover'
+            ? 'CINE.DISCOVER'
+            : this.kind === 'movie'
+              ? 'HOME.PLAYLISTS.CONTENT_VOD'
+              : this.kind === 'series'
+                ? 'HOME.PLAYLISTS.CONTENT_SERIES'
+                : 'HOME.PLAYLISTS.FEATURE_LIVE_TITLE';
     readonly cards = computed<DashboardRailCard[]>(() =>
         this.playlists()
             .filter((playlist) => isCineLibrarySource(playlist, this.kind))
@@ -136,11 +147,13 @@ export class CineLibraryComponent {
                     playlist.title || playlist.filename || ''
                 ),
                 icon:
-                    this.kind === 'live'
-                        ? 'live_tv'
-                        : this.kind === 'movie'
-                          ? 'movie'
-                          : 'tv',
+                    this.kind === 'discover'
+                        ? 'explore'
+                        : this.kind === 'live'
+                          ? 'live_tv'
+                          : this.kind === 'movie'
+                            ? 'movie'
+                            : 'tv',
                 link: cineLibraryPath(playlist, this.kind),
             }))
     );
@@ -151,8 +164,14 @@ export class CineLibraryComponent {
     constructor() {
         effect(() => {
             const cards = this.cards();
-            if (cards.length === 1)
-                void this.router.navigate(cards[0].link, { replaceUrl: true });
+            const active =
+                this.kind === 'discover'
+                    ? cards.find((card) => card.id === this.activePlaylistId())
+                    : undefined;
+            const target =
+                active ?? (cards.length === 1 ? cards[0] : undefined);
+            if (target)
+                void this.router.navigate(target.link, { replaceUrl: true });
         });
     }
     openSources(): void {

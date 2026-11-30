@@ -39,7 +39,7 @@ import { TranslateModule } from '@ngx-translate/core';
                 [attr.aria-expanded]="isExpanded()"
             >
                 <span>{{
-                    (isExpanded() ? 'SHOW_LESS' : 'SHOW_MORE') | translate
+                    (isExpanded() ? lessLabel() : moreLabel()) | translate
                 }}</span>
                 <mat-icon aria-hidden="true">
                     {{ isExpanded() ? 'expand_less' : 'expand_more' }}
@@ -103,6 +103,8 @@ export class ExpandableTextComponent {
 
     readonly text = input.required<string>();
     readonly clampLines = input(3);
+    readonly moreLabel = input('SHOW_MORE');
+    readonly lessLabel = input('SHOW_LESS');
 
     readonly isExpanded = signal(false);
     readonly hasOverflow = signal(false);

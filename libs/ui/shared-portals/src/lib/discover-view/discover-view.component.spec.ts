@@ -1,9 +1,33 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { WorkspaceBackNavigationService } from '@iptvnator/portal/shared/data-access';
 import { DiscoverViewComponent } from './discover-view.component';
+import { TitleResultsComponent } from '../title-results/title-results.component';
 
 describe('DiscoverViewComponent', () => {
+    it('passes the general Xtream availability default to the existing results grid', () => {
+        TestBed.configureTestingModule({
+            imports: [DiscoverViewComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(DiscoverViewComponent);
+        fixture.componentRef.setInput('facets', {
+            type: 'movie',
+            genreId: null,
+            genreLabel: null,
+            year: null,
+            countryCode: null,
+            countryLabel: null,
+        });
+        fixture.componentRef.setInput('initialFilterMode', 'available');
+        fixture.componentRef.setInput('showAvailabilityFilter', true);
+        fixture.detectChanges();
+        const results = fixture.debugElement.query(
+            By.directive(TitleResultsComponent)
+        ).componentInstance as TitleResultsComponent<never>;
+        expect(results.filterMode()).toBe('available');
+        fixture.destroy();
+    });
     it('offers its Back in the workspace header instead of its own arrow', () => {
         TestBed.configureTestingModule({
             imports: [DiscoverViewComponent, TranslateModule.forRoot()],

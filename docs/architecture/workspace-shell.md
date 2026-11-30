@@ -85,12 +85,20 @@ hidden there, and the saved desktop choice survives resizing.
 
 Discover appears immediately after Home (or first when Home is disabled), with
 a compass and the existing selection tokens. `/workspace/discover` reuses
-`CineLibraryComponent` for compatible Xtream/Stalker sources: one enters directly,
+`CineLibraryComponent` for Xtream sources: the active Xtream source enters directly;
+otherwise one compatible source enters automatically,
 multiple offer the existing chooser, and none retain the source empty state.
 It enters the existing portal `/discover` route, whose general movie query now
-accepts no facet. Metadata facet links retain their filters; TMDB enablement,
+accepts no facet and initially applies the existing availability filter against
+the loaded portal catalog. Metadata facet links retain their filters and original
+all-results default; availability remains an optional control. TMDB enablement,
 cache, request guards, matching and item navigation remain owned by the existing
 services and routes. Provider Discover URLs select the primary Discover entry.
+The later Issue #9 protocol decision makes Xtream the fork's sole priority.
+Stalker/M3U retain their existing routes, without new adaptation or parity work;
+hiding/disabling them belongs to the future Sources mission. The shared results
+component keeps its all-results default for other consumers. No new aggregate
+query, indexer or recommendation mechanism is introduced.
 
 ## Startup recovery and desktop menus
 

@@ -24,6 +24,7 @@
             [showAvailabilityFilter]="showAvailabilityFilter()"
             [showScopeToggle]="showScopeToggle()"
             [scope]="scope()"
+            [initialFilterMode]="initialFilterMode()"
             (scopeChanged)="scopeChanged.emit($event)"
             (itemClicked)="itemClicked.emit($event)"
         />

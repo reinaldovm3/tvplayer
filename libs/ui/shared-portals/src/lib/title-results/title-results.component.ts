@@ -4,7 +4,7 @@ import {
     computed,
     input,
     output,
-    signal,
+    linkedSignal,
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -61,7 +61,8 @@ export class TitleResultsComponent<T extends TitleResultItem> {
     readonly itemClicked = output<T>();
     readonly scopeChanged = output<TitleResultsScope>();
 
-    readonly filterMode = signal<'all' | 'available'>('all');
+    readonly initialFilterMode = input<'all' | 'available'>('all');
+    readonly filterMode = linkedSignal(() => this.initialFilterMode());
 
     /** Translated label key for a crew-only credit ("Director"/"Creator") */
     crewJobKey(job: ActorCrewJob): string {

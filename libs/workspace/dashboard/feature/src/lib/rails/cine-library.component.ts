@@ -9,7 +9,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
+import {
+    selectActivePlaylistId,
+    selectAllPlaylistsMeta,
+} from '@iptvnator/m3u-state';
 import {
     buildPortalRailLinks,
     type PortalProvider,
@@ -29,6 +32,7 @@ export function isCineLibrarySource(
     playlist: PlaylistMeta,
     kind: CineLibraryKind
 ): boolean {
+    if (kind === 'discover') return isXtreamAccountPlaylist(playlist);
     return (
         kind === 'live' ||
         isXtreamAccountPlaylist(playlist) ||
@@ -117,6 +121,9 @@ export function cineLibraryPath(
 })
 export class CineLibraryComponent {
     private readonly router = inject(Router);
+    private readonly activePlaylistId = inject(Store).selectSignal(
+        selectActivePlaylistId
+    );
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
     );
@@ -157,8 +164,14 @@ export class CineLibraryComponent {
     constructor() {
         effect(() => {
             const cards = this.cards();
-            if (cards.length === 1)
-                void this.router.navigate(cards[0].link, { replaceUrl: true });
+            const active =
+                this.kind === 'discover'
+                    ? cards.find((card) => card.id === this.activePlaylistId())
+                    : undefined;
+            const target =
+                active ?? (cards.length === 1 ? cards[0] : undefined);
+            if (target)
+                void this.router.navigate(target.link, { replaceUrl: true });
         });
     }
     openSources(): void {

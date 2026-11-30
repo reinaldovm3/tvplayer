@@ -22,11 +22,7 @@ import { DiscoverRouteParams } from './discover-params';
  */
 @Component({
     selector: 'app-discover-view',
-    imports: [
-        MatProgressSpinnerModule,
-        TranslatePipe,
-        TitleResultsComponent,
-    ],
+    imports: [MatProgressSpinnerModule, TranslatePipe, TitleResultsComponent],
     templateUrl: './discover-view.component.html',
     styleUrls: ['./discover-view.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +38,7 @@ export class DiscoverViewComponent<T extends TitleResultItem> {
     /** Shows the this-portal/all-portals scope switch (Electron only) */
     readonly showScopeToggle = input(false);
     readonly scope = input<TitleResultsScope>('portal');
+    readonly initialFilterMode = input<'all' | 'available'>('all');
 
     readonly itemClicked = output<T>();
     /** The workspace header's Back on this page. */

@@ -322,10 +322,14 @@ modo expandido fixo ou compacto persistente, com expansão temporária separada;
 no telefone, mantém a barra de ícones existente. Descobrir aparece abaixo de
 Início com bússola e seleção rosé, inclusive no modo compacto.
 
-Após inspeção, o PO autorizou adaptar as rotas de descoberta existentes para
-entrada sem filtro e escolha de fonte quando necessário. Reutiliza o seletor
-existente e as rotas Xtream/Stalker, preservando opt-in TMDB, consultas, matching
-e navegação. M3U não passa a oferecer descoberta editorial.
+Após inspeção, o PO autorizou adaptar as rotas existentes e definiu Xtream Codes
+como único protocolo prioritário. A entrada da sidebar reutiliza o seletor e a
+rota Xtream, sem filtro temático obrigatório, inicialmente com o filtro existente
+de disponibilidade do catálogo. Opt-in TMDB, consultas, matching, filtros opcionais
+e acessos contextuais são preservados. A fonte Xtream ativa tem prioridade; sem
+seleção, uma única Xtream entra automaticamente e múltiplas oferecem o seletor.
+Stalker/M3U conservam seus fluxos anteriores, sem adaptação da entrada direta.
+Não há nova agregação, indexador, consulta massiva ou recomendação nesta missão.
 
 Sinopses truncadas dos painéis de episódios usam Ler mais/Ler menos e rolagem
 do próprio painel; títulos passam a quebrar integralmente. Ações de texto não

@@ -85,3 +85,40 @@ Checkpoint preparado para publicação somente na branch/PR da missão. SHA e UR
 confirmados serão registrados na Issue e no PR, evitando autorreferência de commit.
 Próxima ação: revisão técnica do assistente e avaliação do PO. Sem merge,
 auto-merge, release, master ou próxima missão.
+
+## Complemento — prioridade Xtream e fonte ativa
+
+Após o checkpoint `22742580186eefdc574aa89179820fbaf65d09a6` (PR #10), o PO
+detalhou a opção 2 e aprovou uma decisão estratégica em 2026-11-29:
+Xtream Codes é o único protocolo prioritário para as próximas intervenções.
+Não investir em melhorias, adaptações ou paridade Stalker/M3U; preservar o código
+existente e evitar regressões compartilhadas. Ocultação/desativação fica para
+a futura missão de Fontes, com autorização própria. Decisão registrada na Issue.
+
+Este complemento substitui a entrada geral Xtream/Stalker descrita no checkpoint
+anterior. Descobrir direto aceita somente fontes Xtream, prioriza a ativa,
+seleciona a única cadastrada e oferece seletor entre múltiplas sem seleção
+compatível. Stalker/M3U não são opções da entrada direta. A adaptação sem faceta
+de Stalker e seu teste específico foram retirados; sua implementação original
+foi restaurada, preservando os acessos contextuais anteriores.
+
+Xtream sem faceta começa com o filtro de disponibilidade já existente. Os links
+temáticos mantêm seus filtros e padrão anterior; os controles continuam opcionais.
+O componente compartilhado de resultados preserva o padrão Todos para os demais
+consumidores e permite um padrão inicial configurável sem apagar a escolha do
+usuário em atualizações dos itens. Não há novo agregador, indexador, consulta
+massiva ou mecanismo de recomendação. Os resultados continuam sendo o recorte
+limitado de descoberta TMDB cruzado com o catálogo, não uma varredura exaustiva.
+
+Documentos atualizados: PROJECT, ROADMAP, ARCHITECTURE, DESIGN, contrato do shell
+e nota de mudança. A decisão orienta missões futuras sem autorizá-las.
+
+Validação do complemento: quatro suítes Jest direcionadas, 31 testes aprovados;
+lint dos TS alterados aprovado. O fluxo E2E de sidebar/Descobrir foi ampliado
+para fonte ativa entre múltiplas, seletor sem seleção e disponibilidade com dados
+TMDB sintéticos e passou (`--grep 'sidebar mode'`). Confirmou um título disponível
+inicialmente e dois ao acionar Todos. Uma primeira tentativa esgotou o timeout
+no seletor textual do botão Todos; a repetição passou com seu nome acessível,
+sem mudança de runtime. `agents:validate`, `release:notes:validate` (169 notas)
+e `git diff --check` aprovados. SHA remoto será registrado na Issue/PR.
+Testes aprovados de episódios e gates de áreas não alteradas não foram repetidos.

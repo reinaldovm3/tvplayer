@@ -15,9 +15,14 @@ async function openSyntheticSeries(page: Page) {
             id: String(season * 100 + index),
             season,
             episode_num: index + 1,
-            title: `Synthetic episode ${season}-${index + 1}`,
+            title: `Synthetic episode ${season}-${index + 1}${index === 0 ? ' extended synthetic title'.repeat(8) : ''}`,
             container_extension: 'mp4',
-            info: { duration_secs: 120, plot: 'Synthetic episode synopsis.' },
+            info: {
+                duration_secs: 120,
+                plot: 'Synthetic episode synopsis with extended text for scrolling and expansion. '.repeat(
+                    18
+                ),
+            },
         }));
     await page.route('https://api.themoviedb.org/**', (route) =>
         route.fulfill({ json: { results: [] } })
@@ -137,6 +142,24 @@ test('series panel reserves a column, scrolls independently, switches seasons/ep
         })
         .toBe(true);
     const list = dock.locator('.episode-panel__list');
+    const videoNode = await player.locator('video').elementHandle();
+    const beforeExpansion = await viewport.boundingBox();
+    const synopsis = dock.locator('app-expandable-text').first();
+    const more = synopsis.locator('button');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(more).toContainText(/Ler menos|Read less/);
+    const afterExpansion = await viewport.boundingBox();
+    expect(afterExpansion?.width).toBeCloseTo(beforeExpansion?.width ?? 0, 1);
+    expect(afterExpansion?.height).toBeCloseTo(beforeExpansion?.height ?? 0, 1);
+    expect(
+        await videoNode?.evaluate(
+            (el) => el === document.querySelector('video')
+        )
+    ).toBe(true);
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
     const videoBox = await player.locator('app-web-player-view').boundingBox();
     if (!videoBox) throw new Error('Synthetic player has no visible bounds');
     expect(videoBox.width / videoBox.height).toBeCloseTo(16 / 9, 1);
@@ -151,7 +174,6 @@ test('series panel reserves a column, scrolls independently, switches seasons/ep
     });
     expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     expect(await content.evaluate((el) => el.scrollTop)).toBe(pageScroll);
-    await page.screenshot({ path: 'tmp/cine-episodes-wide.png' });
     await expect(
         dock.locator('.episode-panel__duration').first()
     ).toContainText('2');
@@ -185,6 +207,11 @@ test('series panel reserves a column, scrolls independently, switches seasons/ep
     );
     await expect(fullscreenPanel).toHaveClass(/--open/);
     await expect(fullscreenPanel.locator('.episode-panel__list')).toBeVisible();
+    const fullTitle = fullscreenPanel.locator('.episode-panel__title').first();
+    expect(
+        await fullTitle.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)
+    ).toBe(true);
+
     await page.keyboard.press('Escape');
     await expect(fullscreenPanel).not.toHaveClass(/--open/);
     await player.locator('app-web-player-view').hover();
@@ -205,7 +232,6 @@ test('series panel reserves a column, scrolls independently, switches seasons/ep
         })
         .toBe(true);
     await expect(detailEpisodes).toBeAttached();
-    await page.screenshot({ path: 'tmp/cine-episodes-narrow.png' });
 });
 
 test('duplicate detail list stays hidden after collapse and returns on close, narrow layout or disabled preference', async ({

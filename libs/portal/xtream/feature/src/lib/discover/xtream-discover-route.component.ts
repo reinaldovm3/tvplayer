@@ -27,7 +27,6 @@ import {
     TitleResultsScope,
     discoverCatalogSection,
     discoverFacetKey,
-    hasDiscoverFacet,
     parseDiscoverParams,
 } from '@iptvnator/ui/shared-portals';
 import {
@@ -280,11 +279,6 @@ export class XtreamDiscoverRouteComponent {
         const token = this.discoverRequest.start();
         this.isLoadingResults.set(true);
         this.globalMatches.set(null);
-        if (!hasDiscoverFacet(facets)) {
-            this.results.set([]);
-            this.isLoadingResults.set(false);
-            return;
-        }
         const titles = await this.tmdbEnrichment.discoverTitles(facets.type, {
             year: facets.year,
             genreId: facets.genreId,

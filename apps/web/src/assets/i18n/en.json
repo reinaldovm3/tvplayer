@@ -1,5 +1,13 @@
 {
     "CINE": {
+        "DISCOVER": "Discover",
+        "SIDEBAR_PIN": "Pin expanded sidebar",
+        "SIDEBAR_COMPACT": "Use compact sidebar",
+        "SIDEBAR_COLLAPSE": "Collapse sidebar",
+        "SIDEBAR_EXPAND": "Expand sidebar",
+        "READ_MORE": "Read more",
+        "READ_LESS": "Read less",
+
         "ADVANCED_SEARCH_SOURCES": "Advanced search by source",
         "ALL": "All",
         "CUSTOMIZE_CATEGORIES": "Personalize quick categories",

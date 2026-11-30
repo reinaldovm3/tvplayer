@@ -14,7 +14,10 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
-import { SeasonTabsComponent } from '@iptvnator/ui/components';
+import {
+    ExpandableTextComponent,
+    SeasonTabsComponent,
+} from '@iptvnator/ui/components';
 import type {
     FullscreenEpisodePanelItem,
     FullscreenEpisodePanelSeason,
@@ -44,6 +47,7 @@ import type {
         MatIconModule,
         MatProgressSpinnerModule,
         SeasonTabsComponent,
+        ExpandableTextComponent,
         TranslateModule,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,

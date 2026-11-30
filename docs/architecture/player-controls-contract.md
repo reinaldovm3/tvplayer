@@ -1037,6 +1037,14 @@ use the existing selection output and keep the dock open. Season selection
 retains the existing provider hook. Fullscreen templates, autoplay, Up Next card
 and the separate series detail episode container retain their contracts below.
 
+Issue #9 reuses `ExpandableTextComponent` for episode overviews in both inline
+and fullscreen lists. Its toggle appears only for measured overflow; localized
+Read more/Read less controls are siblings of the playback button, so expanding
+a synopsis cannot select an episode. The bounded list remains the scroll owner
+and the player is not remounted or resized. Episode titles wrap completely,
+including long unbroken text, instead of being clamped without access to the
+full title. Existing rosé playing/progress emphasis is retained.
+
 While the inline dock is available on wide layouts, the detail shell hides its
 separate episode slot with CSS, including while the dock is collapsed. The
 availability attribute excludes stopped playback and disabled preferences.

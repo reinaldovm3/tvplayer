@@ -1,3 +1,4 @@
+import { WorkspaceRailPreferencesService } from './services/workspace-rail-preferences.service';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
     Component,
@@ -82,6 +83,7 @@ import { WorkspaceContextPanelComponent } from '../workspace-context-panel/works
     ],
 })
 export class WorkspaceShellComponent {
+    readonly railPreferences = inject(WorkspaceRailPreferencesService);
     readonly adaptiveCategories = viewChild(WorkspaceContextPanelComponent);
     usesAdaptiveCategories(): boolean {
         return (

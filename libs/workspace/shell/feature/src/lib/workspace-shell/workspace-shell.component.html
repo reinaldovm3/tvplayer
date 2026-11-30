@@ -2,6 +2,7 @@
 
 <div
     class="workspace-shell"
+    [class.rail-collapsed]="!railPreferences.expanded()"
     appPlaylistDropZone
     #dropZone="playlistDropZone"
     [appTrafficLightsClearance]="facade.isMacOS"

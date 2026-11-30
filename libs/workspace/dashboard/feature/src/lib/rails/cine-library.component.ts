@@ -23,7 +23,7 @@ import {
 import { StateViewComponent } from '@iptvnator/ui/state';
 import type { DashboardRailCard } from './dashboard-rail.component';
 
-export type CineLibraryKind = 'live' | 'movie' | 'series';
+export type CineLibraryKind = 'live' | 'movie' | 'series' | 'discover';
 
 export function isCineLibrarySource(
     playlist: PlaylistMeta,
@@ -46,6 +46,8 @@ export function cineLibraryPath(
         : isStalkerAccountPlaylist(playlist)
           ? 'stalker'
           : 'playlists';
+    if (kind === 'discover' && provider !== 'playlists')
+        return ['/workspace', provider, playlist._id, 'discover'];
     const section =
         provider === 'playlists'
             ? 'all'
@@ -122,11 +124,13 @@ export class CineLibraryComponent {
         'cineKind'
     ] as CineLibraryKind;
     readonly headingKey =
-        this.kind === 'movie'
-            ? 'HOME.PLAYLISTS.CONTENT_VOD'
-            : this.kind === 'series'
-              ? 'HOME.PLAYLISTS.CONTENT_SERIES'
-              : 'HOME.PLAYLISTS.FEATURE_LIVE_TITLE';
+        this.kind === 'discover'
+            ? 'CINE.DISCOVER'
+            : this.kind === 'movie'
+              ? 'HOME.PLAYLISTS.CONTENT_VOD'
+              : this.kind === 'series'
+                ? 'HOME.PLAYLISTS.CONTENT_SERIES'
+                : 'HOME.PLAYLISTS.FEATURE_LIVE_TITLE';
     readonly cards = computed<DashboardRailCard[]>(() =>
         this.playlists()
             .filter((playlist) => isCineLibrarySource(playlist, this.kind))
@@ -136,11 +140,13 @@ export class CineLibraryComponent {
                     playlist.title || playlist.filename || ''
                 ),
                 icon:
-                    this.kind === 'live'
-                        ? 'live_tv'
-                        : this.kind === 'movie'
-                          ? 'movie'
-                          : 'tv',
+                    this.kind === 'discover'
+                        ? 'explore'
+                        : this.kind === 'live'
+                          ? 'live_tv'
+                          : this.kind === 'movie'
+                            ? 'movie'
+                            : 'tv',
                 link: cineLibraryPath(playlist, this.kind),
             }))
     );

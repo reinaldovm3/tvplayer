@@ -100,11 +100,11 @@
         background: #080808;
     }
 }
-@media (max-width: 1000px) {
+:host .rail-collapsed {
     .cine-brand__name {
         display: none;
     }
-    .app-rail a.cine-brand {
+    a.cine-brand {
         width: 44px;
         justify-content: center;
         padding: 0;
@@ -288,7 +288,7 @@
 .rail-tools {
     --rail-link-color: var(--app-muted-color);
 }
-@media (max-width: 1000px) {
+:host .rail-collapsed {
     .rail-shortcut__label {
         display: none;
     }
@@ -461,5 +461,44 @@
         overflow-x: hidden;
         overflow-y: auto;
         touch-action: pan-y pinch-zoom;
+    }
+}
+
+.rail-mode-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    app-region: no-drag;
+}
+.rail-mode-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 36px;
+    border: 0;
+    border-radius: var(--app-radius-md);
+    color: var(--app-on-surface);
+    background: transparent;
+    cursor: pointer;
+    app-region: no-drag;
+    &:hover {
+        background: var(--app-hover-overlay);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--app-focus-ring);
+        outline-offset: -2px;
+    }
+}
+@media (max-width: 640px) {
+    .rail-mode-controls,
+    .rail-shortcut__label {
+        display: none;
+    }
+    .rail-footer .rail-shortcut {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
     }
 }

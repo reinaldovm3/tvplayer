@@ -26,7 +26,6 @@ import {
     TitleResultsScope,
     discoverCatalogSection,
     discoverFacetKey,
-    hasDiscoverFacet,
     parseDiscoverParams,
 } from '@iptvnator/ui/shared-portals';
 
@@ -225,11 +224,6 @@ export class StalkerDiscoverRouteComponent {
         const token = this.discoverRequest.start();
         this.isLoading.set(true);
         this.globalMatches.set(null);
-        if (!hasDiscoverFacet(facets)) {
-            this.results.set([]);
-            this.isLoading.set(false);
-            return;
-        }
         const titles = await this.tmdbEnrichment.discoverTitles(facets.type, {
             year: facets.year,
             genreId: facets.genreId,

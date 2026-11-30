@@ -49,7 +49,7 @@ describe('Cine library source routing', () => {
         return { fixture, navigate };
     }
 
-    it.each(['live', 'movie', 'series'] as const)(
+    it.each(['live', 'movie', 'series', 'discover'] as const)(
         'keeps an empty state for zero %s sources',
         (kind) => {
             const { fixture, navigate } = setup(kind, []);
@@ -57,7 +57,7 @@ describe('Cine library source routing', () => {
             expect(navigate).not.toHaveBeenCalled();
         }
     );
-    it.each(['live', 'movie', 'series'] as const)(
+    it.each(['live', 'movie', 'series', 'discover'] as const)(
         'enters one compatible %s source directly',
         (kind) => {
             const { navigate } = setup(kind, [xtream]);
@@ -72,6 +72,16 @@ describe('Cine library source routing', () => {
             );
         }
     );
+    it('reuses both portal Discover routes and excludes M3U', () => {
+        const { fixture, navigate } = setup('discover', [m3u, xtream, stalker]);
+        expect(
+            fixture.componentInstance.cards().map((card) => card.link)
+        ).toEqual([
+            ['/workspace', 'xtreams', xtream._id, 'discover'],
+            ['/workspace', 'stalker', stalker._id, 'discover'],
+        ]);
+        expect(navigate).not.toHaveBeenCalled();
+    });
     it('offers multiple portals and excludes M3U from movies', () => {
         const { fixture, navigate } = setup('movie', [m3u, xtream, stalker]);
         expect(fixture.componentInstance.cards()).toHaveLength(2);

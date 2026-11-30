@@ -314,3 +314,23 @@ instalador, commit ou push faz parte desta entrega.
 
 Entrega local, aguardando avaliação instalada conjunta pelo Product Owner.
 Ver [relatório da Issue #1](MISSION-05A-SIDEBAR-REPORT.md).
+
+## Issue #9 — navegação adaptável e episódios
+
+Autorizada pelo PO em 2026-11-29, conforme WORKFLOW.md. Sidebar desktop permite
+modo expandido fixo ou compacto persistente, com expansão temporária separada;
+no telefone, mantém a barra de ícones existente. Descobrir aparece abaixo de
+Início com bússola e seleção rosé, inclusive no modo compacto.
+
+Após inspeção, o PO autorizou adaptar as rotas de descoberta existentes para
+entrada sem filtro e escolha de fonte quando necessário. Reutiliza o seletor
+existente e as rotas Xtream/Stalker, preservando opt-in TMDB, consultas, matching
+e navegação. M3U não passa a oferecer descoberta editorial.
+
+Sinopses truncadas dos painéis de episódios usam Ler mais/Ler menos e rolagem
+do próprio painel; títulos passam a quebrar integralmente. Ações de texto não
+selecionam episódios nem recriam o vídeo. Fullscreen mantém painel retrátil,
+seleção rosé e os fluxos de temporada, reprodução e progresso existentes.
+
+Validação visual instalada permanece com o Product Owner. Ver
+[relatório da Issue #9](ISSUE-09-REPORT.md).

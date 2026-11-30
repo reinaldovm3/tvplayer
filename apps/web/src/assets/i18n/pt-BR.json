@@ -1,5 +1,13 @@
 {
     "CINE": {
+        "DISCOVER": "Descobrir",
+        "SIDEBAR_PIN": "Fixar sidebar expandida",
+        "SIDEBAR_COMPACT": "Usar sidebar compacta",
+        "SIDEBAR_COLLAPSE": "Recolher sidebar",
+        "SIDEBAR_EXPAND": "Expandir sidebar",
+        "READ_MORE": "Ler mais",
+        "READ_LESS": "Ler menos",
+
         "ADVANCED_SEARCH_SOURCES": "Pesquisa avançada por fonte",
         "ALL": "Todos",
         "CUSTOMIZE_CATEGORIES": "Personalizar categorias rápidas",

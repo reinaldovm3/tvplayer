@@ -111,12 +111,6 @@ export class CategoryContentViewComponent implements OnInit, OnDestroy {
     );
     readonly detailComponent = inject(PORTAL_CATALOG_DETAIL_COMPONENT);
     readonly contentType = this.catalog.contentType;
-    readonly canAdjustGrouping = computed(
-        () => this.catalog.canAdjustGrouping?.() ?? false
-    );
-    adjustGrouping() {
-        return this.catalog.adjustGrouping?.();
-    }
     readonly selectedCategory = this.catalog.selectedCategory;
     readonly paginatedContent = this.catalog.paginatedContent;
     readonly selectedCategoryTitle = computed(() => {

@@ -291,10 +291,7 @@ para fallback legado. `anchor` encontra versões pelo ID original tipado;
 Não altera registros originais nem dados pessoais. Integração e limitações:
 [Issue #13](../../../docs/cine-session/ISSUE-13-REPORT.md).
 
-O leitor também expõe versões originais paginadas para correções. `adjustCatalog`
-é exclusivo do worker: revalida escopo/revisão/permissões na transação e escreve
-somente `cine_catalog_override` e a revisão derivada. Exceções por identidade
-original sobrevivem a reindexação; assinatura conflitante as torna inativas.
-Restaurar remove a exceção selecionada. Regra 3 conserva os critérios anteriores
-e acrescenta agrupamento esparso por título/tipo/fonte/nota válida sem exigir arte;
-buckets afetados são recalculados atomicamente. Não altera dados pessoais.
+A regra 4 preserva e ignora a tabela histórica `cine_catalog_override`, quando
+presente. Reindexação incremental reaplica os critérios automáticos e lê as
+alegações de resolução e dublagem/legenda da categoria visível quando faltam no
+título. Os títulos afetados são recalculados na transação do lote.

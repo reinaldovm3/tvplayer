@@ -1,8 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type {
-    CatalogQuery,
-    CatalogAdjustment,
-} from '@iptvnator/shared/interfaces/catalog-index';
+import type { CatalogQuery } from '@iptvnator/shared/interfaces/catalog-index';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
 import { ParentalLockService } from './parental-lock/parental-lock.service';
 
@@ -11,20 +8,6 @@ import { ParentalLockService } from './parental-lock/parental-lock.service';
 export class CatalogReaderService {
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly parental = inject(ParentalLockService);
-    get canAdjust(): boolean {
-        return (
-            this.available &&
-            typeof window.electron?.dbCatalogAdjust === 'function'
-        );
-    }
-    async adjust(request: CatalogAdjustment) {
-        const bridge = this.canAdjust
-            ? window.electron.dbCatalogAdjust
-            : undefined;
-        if (!bridge || this.parental.withholdsEverything())
-            throw new Error('Catalog unavailable');
-        await bridge(request);
-    }
     get available(): boolean {
         return (
             this.runtime.supportsXtreamSqliteDataSource &&

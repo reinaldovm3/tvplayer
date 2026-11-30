@@ -1,9 +1,14 @@
 import { Signal, effect, inject, untracked } from '@angular/core';
 import { XtreamStore } from '@iptvnator/portal/xtream/data-access';
+import {
+    catalogStreamTraits,
+    providerVodMetadataOf,
+} from '@iptvnator/portal/shared/data-access';
 import { CatalogVersionsService } from './catalog-versions.service';
 
 interface VersionPlaybackBindings {
     id: Signal<number>;
+    streamInfo?: Signal<unknown>;
     ready: Signal<boolean>;
     loadPosition: (sourceId: string, providerId: number) => Promise<unknown>;
     start: () => Promise<unknown>;
@@ -51,7 +56,14 @@ export function injectCatalogVersionPlayback(
         if (!versions) return false;
         const id = bindings.id();
         const sourceId = store.currentPlaylist()?.id;
-        const result = await versions.choose('movie', id);
+        const info = bindings.streamInfo?.();
+        const result = info
+            ? await versions.choose(
+                  'movie',
+                  id,
+                  catalogStreamTraits(providerVodMetadataOf({ info }))
+              )
+            : await versions.choose('movie', id);
         if (!result.handled) return false;
         if (
             !result.row ||

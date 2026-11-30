@@ -257,25 +257,6 @@ export const workerIpcContractCases: WorkerIpcContractCase[] = [
         payload: { sourceIds: [playlistId], kind: 'movie', limit: 48 },
     },
     {
-        operation: 'DB_CATALOG_ADJUST',
-        args: [
-            {
-                sourceId: playlistId,
-                kind: 'movie',
-                action: 'reset',
-                revision: 1,
-                versions: [{ providerId: 1, workId: 'synthetic' }],
-            },
-        ],
-        payload: {
-            sourceId: playlistId,
-            kind: 'movie',
-            action: 'reset',
-            revision: 1,
-            versions: [{ providerId: 1, workId: 'synthetic' }],
-        },
-    },
-    {
         operation: 'DB_GET_GLOBAL_RECENTLY_ADDED',
         args: ['vod', 50, 'xtream'],
         payload: { kind: 'vod', limit: 50, playlistType: 'xtream' },

@@ -48,13 +48,10 @@ entregar PR para revisão não equivale a aprovação ou autorização das próx
 | 3 | Séries/episódios unificados, continuidade e dados pessoais preservados | Aguarda missão/autorização própria |
 | 4 | Filtros finais e enriquecimento progressivo facultativo | Aguarda missão/autorização própria |
 
-Revisão híbrida da etapa 2 desbloqueada pela decisão definitiva do PO
-[7292613781](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781),
-no mesmo PR #14. Regra adicional por título/tipo/fonte/nota e exceções manuais
-reversíveis implementadas para revisão, com risco residual aceito pelo PO.
-Comparação agregada da regra implementada e validações proporcionais em
-[ISSUE-13-REPORT](ISSUE-13-REPORT.md). Avaliação instalada permanece com o PO;
-não antecipa etapas 3/4, Home, busca geral, instalador, APK ou Together.
+A [correção da etapa 2](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)
+no PR #14 retira a administração manual e refina o automático e a identificação
+dos atributos. Comparação agregada e verificações proporcionais no
+[relatório da Issue #13](ISSUE-13-REPORT.md). A avaliação instalada cabe ao PO.
 
 Requisitos detalhados em [DESIGN](DESIGN.md#catálogo-inteligente--decisões-aprovadas-da-issue-11),
 sem ampliar a antiga autorização 05B. Todas as etapas seguem a diretriz permanente
@@ -162,7 +159,7 @@ backlog. Arquitetura, custos e limites serão avaliados em missão própria.
 ## V0.5 — Smart Library
 
 Catálogo inteligente: TMDB opcional, normalização, agrupamento de versões,
-temporadas, busca, cache, correção manual e preservação das fontes originais.
+temporadas, busca, cache e preservação das fontes originais.
 Múltiplas listas, catálogo unificado, filtros, prioridade e fallback apenas entre
 equivalentes confiáveis. Recomendações locais, seções configuráveis, lista de
 interesse, perfis híbridos com histórico/preferências separados e primeiro perfil

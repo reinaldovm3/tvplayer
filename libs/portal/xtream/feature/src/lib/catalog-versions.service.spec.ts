@@ -19,23 +19,13 @@ describe('catalog version selection', () => {
         total,
         items,
     });
-    let reader: {
-        available: boolean;
-        canAdjust: boolean;
-        read: jest.Mock;
-        adjust: jest.Mock;
-    };
+    let reader: { available: boolean; read: jest.Mock };
     let dialog: { open: jest.Mock };
     let router: { navigate: jest.Mock };
     beforeEach(() => {
         source = signal({ id: 'a' });
         version = signal(0);
-        reader = {
-            available: true,
-            canAdjust: true,
-            read: jest.fn().mockResolvedValue(page()),
-            adjust: jest.fn().mockResolvedValue(undefined),
-        };
+        reader = { available: true, read: jest.fn().mockResolvedValue(page()) };
         dialog = {
             open: jest.fn().mockReturnValue({
                 afterClosed: () => of(row),
@@ -85,6 +75,22 @@ describe('catalog version selection', () => {
         expect(await service.choose('movie', 11)).toEqual({ handled: true });
         expect(reader.read).toHaveBeenCalledTimes(1);
     });
+    it('shows loaded stream traits on the exact version in the initial and later pages', async () => {
+        const other = { ...row, xtream_id: 12 };
+        const traits = {
+            quality: 720,
+            audioLanguage: 'pt',
+            videoCodec: 'HEVC',
+        };
+        reader.read.mockResolvedValue(page([row, other]));
+        await service.choose('movie', 11, traits);
+
+        const data = dialog.open.mock.calls[0][1].data;
+        const expected = [{ ...row, streamTraits: traits }, other];
+        expect(data.initial.items).toEqual(expected);
+        expect((await data.read(2)).items).toEqual(expected);
+        expect(row).not.toHaveProperty('streamTraits');
+    });
     it('rechecks selected availability and rejects removed or newly blocked rows', async () => {
         reader.read
             .mockResolvedValueOnce(page([row], 2))
@@ -133,28 +139,5 @@ describe('catalog version selection', () => {
         ]);
         expect(service.pendingPlay()).toEqual(row);
         expect(service.card(row)['catalog_title']).toBe('Synthetic Journey');
-    });
-    it('retires correction callbacks and closes their dialog when the owner changes', async () => {
-        const closed = new Subject<void>();
-        const close = jest.fn(() => closed.next());
-        dialog.open.mockReturnValue({ afterClosed: () => closed, close });
-        const result = service.manage('movie');
-        const data = dialog.open.mock.calls[0][1].data;
-        await data.adjust('separate', page(), [row]);
-        expect(reader.adjust).toHaveBeenCalledWith(
-            expect.objectContaining({
-                sourceId: 'a',
-                kind: 'movie',
-                revision: 1,
-                versions: [{ providerId: row.xtream_id, workId: row.work_id }],
-            })
-        );
-        TestBed.tick();
-        source.set({ id: 'other' });
-        TestBed.tick();
-        await result;
-        expect(close).toHaveBeenCalled();
-        expect(await data.read('', 0)).toBeNull();
-        await expect(data.adjust('reset', page(), [row])).rejects.toThrow();
     });
 });

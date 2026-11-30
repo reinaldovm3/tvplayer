@@ -177,6 +177,7 @@ export class VodDetailsRouteComponent implements OnInit, OnDestroy {
         this.playback.externalPrimaryButtonState;
     private readonly chooseCatalogVersion = injectCatalogVersionPlayback({
         id: this.selectedVodId,
+        streamInfo: this.selectedVodInfo,
         ready: computed(() => !!this.playableVodItem() && !this.startBlocked()),
         loadPosition: (sourceId, id) =>
             this.playback.loadPosition(sourceId, id),

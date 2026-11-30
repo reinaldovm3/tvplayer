@@ -69,41 +69,30 @@ progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
 ## Leitura do catálogo — Issue #13
 
-A [decisão definitiva do PO](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781)
-substitui a parada anterior e aceita falsas fusões reversíveis. A regra 3 conserva
-TMDB/título+ano e arte+nota da regra 2, acrescentando título normalizado, fonte,
-tipo e nota válida idênticos para o universo esparso. Tuplas estritas de ano,
-TMDB, título original e edição (inclusive ausências) impedem pontes conflitantes;
-ambiguidade permanece independente. Registros com ano/TMDB conservam os critérios
-anteriores, que já dispensam arte. O motor portátil resolve os componentes;
-o adaptador revisita somente buckets de títulos afetados, com índice de expressão,
-na mesma transação dos lotes. O marcador 3 agenda revarredura incremental única.
+A [decisão do PO após validação instalada](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)
+encerra o agrupamento manual. O leitor usa somente a projeção automática.
+O código que lia e gravava exceções foi removido. Se `cine_catalog_override`
+existir no banco, a tabela e seus registros permanecem intactos e inativos.
 
-`cine_catalog_override` guarda somente chave original fonte/tipo/provider ID,
-grupo opaco e assinatura semântica. `DB_CATALOG_ADJUST` aceita até 100 versões,
-revalida revisão, obra corrente, existência e permissões dentro da transação,
-e altera apenas essa tabela e a revisão derivada. Agrupar exige compatibilidade
-estrita de todas as versões selecionadas; separar atribui identidade individual;
-restaurar remove a exceção selecionada e volta ao automático corrente. Não há
-histórico de comandos ou migração de progresso/favoritos/histórico.
+A regra 4 conserva TMDB/título+ano, arte+nota e a regra esparsa por
+título/tipo/fonte/nota válida. No universo sem ano/TMDB, também aceita duas
+versões da mesma fonte com título exato, mesma arte e marcadores técnicos de
+título diferentes, ainda que as notas divirjam. A identidade continua limitada
+por tipo, ano, TMDB, título original, edição e ambiguidade. A arte é comparada
+por digest da URL aparada. O motor portátil revisita somente os títulos afetados.
+O marcador 4 agenda revarredura incremental e retomável. Renomear uma categoria
+agenda a atualização da fonte para reaplicar seus metadados.
 
-O leitor aplica exceções válidas depois da elegibilidade e antes da paginação.
-Mudança semântica conflitante deixa a exceção inativa, sem apagá-la; retorno da
-mesma identidade pode reativá-la. IDs ausentes não são reapontados por título.
-Reutilização de ID com exatamente a mesma evidência continua indistinguível,
-limitação explícita. A assinatura conservadora também pode suspender a exceção
-após enriquecimento legítimo. Regras/DTOs são portáteis para Android; o adaptador
-SQLite/IPC permanece desktop, sem antecipar APK/Together.
+Os atributos de dublagem/legenda, resolução e faixa dinâmica são independentes.
+Marcadores explícitos do título prevalecem sobre alegações de dublagem/legenda e
+resolução da categoria visível da versão. Evidências contraditórias no título
+ficam indeterminadas nesse atributo. O seletor de filmes pode mostrar resolução,
+idioma do áudio e codec dos detalhes já carregados para a versão exata, sem
+consultas adicionais. As regras e os DTOs são reutilizáveis no Android.
 
-Correção após avaliação instalada: a regra 2 permite evidência convergente para
-registros sem ano/TMDB, exigindo título exato, tipo/edição/título original
-compatíveis e digest SHA-256 da URL de arte aparada com avaliação numérica válida
-idêntica. O digest não compara bytes ou aparência das imagens.
-Ausência/divergência mantém separação, sem inferir idioma. `cine_catalog_rules`
-versiona a política e reinicia o cursor derivado uma única vez; reconstrução é
-incremental e não apaga registros pessoais. Triggers incluem arte/avaliação.
-Isso substitui a restrição anterior absoluta de identidade individual sem ano;
-os demais limites de ambiguidade continuam. Evidências no ISSUE-13-REPORT.md.
+Arte e nota também invalidam a entrada derivada. O digest de arte conserva
+apenas a igualdade da URL aparada, sem comparar o conteúdo das imagens.
+Evidências em [ISSUE-13-REPORT.md](ISSUE-13-REPORT.md).
 
 A etapa 2 adiciona `readCatalogPage` ao adaptador do índice e o canal opcional
 `DB_CATALOG_PAGE`, encaminhado por preload/main ao worker. A consulta é somente

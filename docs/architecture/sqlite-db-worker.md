@@ -1267,11 +1267,9 @@ captured consent/source ownership. No callback, SQL or media address crosses thi
 bridge. The worker bundler explicitly maps the favorites secondary entries before
 the parent interface/database aliases.
 
-### Cine Session catalog corrections
+### Cine Session catalog page
 
-`DB_CATALOG_ADJUST` follows the same preload/main/worker chain as
-`DB_CATALOG_PAGE`. The bounded request carries source, kind, revision and up to
-100 original provider identities with their current work IDs. The worker
-revalidates current visibility, enabled types and parental state inside the
-sidecar-only transaction. Group, separate and reset never modify original
-content or personal records. Details: [Issue #13](../cine-session/ISSUE-13-REPORT.md).
+`DB_CATALOG_PAGE` reads the automatic catalog projection after applying source,
+category visibility and parental filters. Rule updates reindex incrementally.
+An existing `cine_catalog_override` table is preserved and ignored.
+[Issue #13 report](../cine-session/ISSUE-13-REPORT.md).

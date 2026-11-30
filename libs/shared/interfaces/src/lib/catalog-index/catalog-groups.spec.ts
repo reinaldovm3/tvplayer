@@ -1,8 +1,5 @@
 import { classifyCatalogEntry as classify } from './catalog-identity';
-import {
-    compatibleCatalogGroup,
-    resolveSparseCatalogGroups,
-} from './catalog-groups';
+import { resolveSparseCatalogGroups } from './catalog-groups';
 import type { CatalogIndexInput } from '../../catalog-index';
 
 const input: CatalogIndexInput = {
@@ -17,7 +14,7 @@ const row = (patch: Partial<CatalogIndexInput> = {}) =>
 const grouped = (...rows: ReturnType<typeof row>[]) =>
     new Set(resolveSparseCatalogGroups(rows).values()).size;
 
-describe('additional rating groups and portable correction barriers', () => {
+describe('sparse automatic catalog grouping', () => {
     it('groups different artwork and technical tags without inventing dubbed language', () => {
         const a = row({ corroboration: 'art-a' });
         const b = row({
@@ -74,21 +71,52 @@ describe('additional rating groups and portable correction barriers', () => {
             )
         ).toBe(3);
     });
-    it('manual grouping ignores ratings but retains strict metadata barriers', () => {
+    it('corroborates two differently marked copies with the same art despite different ratings', () => {
+        const a = row({ artworkDigest: 'shared' });
+        const b = row({
+            providerId: 2,
+            title: 'Synthetic Journey [L / FHD]',
+            rating: 8,
+            artworkDigest: 'shared',
+        });
+        expect(grouped(a, b)).toBe(1);
         expect(
-            compatibleCatalogGroup([
-                row(),
-                row({ providerId: 2, rating: null }),
-            ])
-        ).toBe(true);
+            grouped(
+                a,
+                row({ providerId: 3, artworkDigest: 'shared', rating: 9 })
+            )
+        ).toBe(2);
         expect(
-            compatibleCatalogGroup([row(), row({ providerId: 2, year: 2024 })])
-        ).toBe(false);
-        expect(
-            compatibleCatalogGroup([
-                row(),
-                row({ providerId: 2, title: 'Synthetic Journey [DVR]' }),
-            ])
-        ).toBe(false);
+            grouped(
+                a,
+                b,
+                row({ providerId: 4, artworkDigest: 'shared', rating: 9 })
+            )
+        ).toBe(3);
     });
+    it.each([
+        { sourceId: 'other' },
+        { kind: 'series' as const },
+        { title: 'Synthetic Journey [DVR] [L]' },
+        { year: 2024 },
+        { tmdbId: 77 },
+        { originalTitle: 'Synthetic Original' },
+        { artworkDigest: 'different' },
+    ])(
+        'requires matching artwork and preserves identity barriers %j',
+        (patch) => {
+            expect(
+                grouped(
+                    row({ artworkDigest: 'shared' }),
+                    row({
+                        providerId: 2,
+                        title: 'Synthetic Journey [L]',
+                        rating: 8,
+                        artworkDigest: 'shared',
+                        ...patch,
+                    })
+                )
+            ).toBe(2);
+        }
+    );
 });

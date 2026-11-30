@@ -44,9 +44,9 @@ Indicadores DUB/LEG/Não identificado mostram qualidade e HDR/DV da mesma versã
 ordenados por idioma e qualidade, sem inferir capacidade do player.
 
 Assistir abre a escolha quando há múltiplas versões, ou usa diretamente a única
-versão disponível. O modal identifica fonte, ID original e título bruto de cada
-variante; possui grupos, páginas adicionais, cancelamento, foco/Escape e limites
-de viewport. Séries oferecem escolha na entrada agrupada e ação nos detalhes,
+versão disponível. O modal mostra fonte, número da opção e título de cada variante. A seleção
+continua vinculada à identidade original. O modal oferece grupos, páginas
+adicionais, cancelamento, foco/Escape e limites de viewport. Séries oferecem escolha na entrada agrupada e ação nos detalhes,
 conservando temporadas e episódios de cada variante. Nenhum progresso é transferido;
 o card agrupado não apresenta progresso agregado antes da etapa 3.
 
@@ -55,23 +55,14 @@ anterior. Avaliação instalada, toque real e usabilidade permanecem com o PO;
 configuração responsiva e contrato de foco testados não equivalem à aprovação
 visual ou a validação Android. Ver [relatório](ISSUE-13-REPORT.md).
 
-A [decisão definitiva](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292613781)
-autoriza o híbrido e aceita o risco residual reversível. A ação **Corrigir
-agrupamento**, nas listagens Xtream de Filmes/Séries com índice pronto e bridge
-compatível, abre diálogo pesquisável/paginado da fonte atual. Seleção de até 100
-versões originais permite agrupar metadados compatíveis, separar cada selecionada
-ou restaurar seu automático; toda alteração exige confirmação explícita. O ajuste
-pode reunir parte de uma obra: versões não selecionadas conservam seu estado.
-Restaurar significa remover as exceções selecionadas, sem desfazer atualizações
-de metadados nem restaurar um snapshot antigo. Dados pessoais ficam por versão.
-
-As permissões atuais antecedem opções, contagens e gravação. Troca de fonte,
-refresh ou relock fecha o diálogo; revisão obsoleta exige pesquisar/selecionar
-novamente. Foco, teclado, viewport e controles Material existentes são reutilizados.
-PT-BR/PT-PT recebem texto português; outros idiomas usam texto inglês para as
-novas ações até tradução. O automático adicional usa título/tipo/fonte/nota
-válida, dispensando arte e sem inferir DUB. A avaliação visual instalada e toque
-permanecem com o PO. Ver [relatório](ISSUE-13-REPORT.md).
+A [decisão após validação instalada](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)
+retira a ação Corrigir agrupamento de Filmes e Séries. A listagem agrupa
+automaticamente e a pessoa continua escolhendo qual versão abrir no seletor.
+Dublagem/legenda, resolução e HDR/DV aparecem conforme a evidência de cada
+versão. Categorias explícitas complementam títulos incompletos. Nos detalhes
+de filmes, o seletor também usa informações de stream já carregadas para a
+versão correspondente. Os atributos genuinamente indeterminados permanecem
+assim. A avaliação instalada da correção cabe ao PO.
 
 ## Direção aprovada — Issue #2
 

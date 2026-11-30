@@ -65,7 +65,7 @@ mecanismos de recomendação nesta missão. Fonte: [Issue #9](https://github.com
 2. TV ao vivo, filmes e séries; ocultar seções vazias.
 3. Home cinematográfica, recomendações locais e seções configuráveis.
 4. Player adaptativo: cinema, TV com painel retrátil, miniplayer.
-5. Catálogo inteligente: TMDB opcional, normalização, agrupamento de versões, temporadas, busca, cache e correção manual; preservar fontes originais.
+5. Catálogo inteligente: TMDB opcional, normalização, agrupamento automático de versões, temporadas, busca e cache. Preservar fontes originais. A [decisão da Issue #13](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207) retirou a administração manual do agrupamento.
 6. Múltiplas listas, catálogo unificado, filtros, prioridade e fallback apenas entre equivalentes confiáveis.
 7. Obsidian Adaptive: preto neutro e cores ambientais derivadas do conteúdo.
 8. Marca Cine Session Player.

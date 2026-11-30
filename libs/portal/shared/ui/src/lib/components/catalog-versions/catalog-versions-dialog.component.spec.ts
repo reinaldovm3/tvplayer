@@ -5,10 +5,12 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import {
     classifyCatalogEntry,
-    type CatalogPage,
     type CatalogWork,
 } from '@iptvnator/shared/interfaces/catalog-index';
-import { CatalogVersionsDialogComponent } from './catalog-versions-dialog.component';
+import {
+    CatalogVersionsDialogComponent,
+    type CatalogVersionsDialogData,
+} from './catalog-versions-dialog.component';
 
 function row(
     id: number,
@@ -40,10 +42,21 @@ function row(
         },
     };
 }
-const initial: CatalogPage = {
+const initial: CatalogVersionsDialogData['initial'] = {
     revision: 1,
     total: 3,
-    items: [row(1, 'dubbed'), row(2, 'subtitled'), row(3, 'unknown')],
+    items: [
+        {
+            ...row(1, 'dubbed'),
+            streamTraits: {
+                quality: 720,
+                audioLanguage: 'pt',
+                videoCodec: 'HEVC',
+            },
+        },
+        row(2, 'subtitled'),
+        row(3, 'unknown'),
+    ],
 };
 
 @Component({
@@ -110,6 +123,16 @@ describe('reusable catalog version dialog', () => {
         expect(pane.style.maxWidth).toBe('calc(100vw - 24px)');
         expect(pane.style.maxHeight).toBe('90dvh');
         expect(s.host.read).not.toHaveBeenCalled();
+    });
+    it('keeps loaded stream attributes on their version without changing language groups', async () => {
+        const s = await setup();
+        const [loaded, other] = s.dialog.querySelectorAll('button.version');
+        expect(loaded.textContent).toContain('720p');
+        expect(loaded.textContent).toContain(' PT');
+        expect(loaded.textContent).toContain('HEVC');
+        expect(loaded.textContent).not.toContain('1080p');
+        expect(other.textContent).toContain('1080p');
+        expect(other.textContent).not.toContain('HEVC');
     });
     it('Escape cancels and restores the trigger focus without a selected version', async () => {
         const s = await setup(),

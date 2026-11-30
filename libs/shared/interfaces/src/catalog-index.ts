@@ -1,16 +1,11 @@
 export { classifyCatalogEntry } from './lib/catalog-index/catalog-identity';
-export {
-    resolveSparseCatalogGroups,
-    compatibleCatalogGroup,
-    catalogOverrideGuard,
-} from './lib/catalog-index/catalog-groups';
+export { resolveSparseCatalogGroups } from './lib/catalog-index/catalog-groups';
 export {
     parseCatalogTitle,
     catalogDisplayTitle,
 } from './lib/catalog-index/catalog-title';
 export type {
     CatalogQuery,
-    CatalogAdjustment,
     CatalogVersion,
     CatalogWork,
     CatalogPage,
@@ -18,6 +13,8 @@ export type {
 
 /** Portable catalog evidence. Addresses, credentials and personal data stay upstream. */
 export interface CatalogIndexInput {
+    categoryName?: string | null;
+    artworkDigest?: string;
     rating?: number | null;
     /** Opaque digest of convergent artwork/rating evidence, supplied by the adapter. */
     corroboration?: string;
@@ -33,6 +30,8 @@ export interface CatalogIndexInput {
 export interface CatalogIndexEvidence {
     rating?: number | null;
     ratingKey?: string | null;
+    artworkKey?: string | null;
+    titleTraits?: string;
     versionKey: string;
     matchKey: string;
     title: string;
@@ -50,3 +49,10 @@ export interface CatalogIndexEvidence {
 export type CatalogIndexClassifier = (
     input: CatalogIndexInput
 ) => CatalogIndexEvidence;
+
+/** Optional display evidence from details already loaded for a specific stream. */
+export interface CatalogStreamTraits {
+    quality: number | null;
+    audioLanguage: string | null;
+    videoCodec: string | null;
+}

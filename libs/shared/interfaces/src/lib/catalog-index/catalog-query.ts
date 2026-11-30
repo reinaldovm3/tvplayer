@@ -2,9 +2,6 @@ import type { CatalogIndexEvidence } from '../../catalog-index';
 
 /** Portable, address-free projection reader. An explicit source filter is required. */
 export interface CatalogQuery {
-    /** Address-free original versions for the correction dialog. */
-    versions?: boolean;
-    providerIds?: number[];
     sourceIds: string[];
     kind: 'movie' | 'series';
     categoryId?: number;
@@ -22,14 +19,6 @@ export interface CatalogQuery {
     /** Versions of the work containing this ORIGINAL provider identity. */
     anchor?: { sourceId: string; providerId: number };
     versionId?: number;
-}
-
-export interface CatalogAdjustment {
-    sourceId: string;
-    kind: 'movie' | 'series';
-    action: 'group' | 'separate' | 'reset';
-    revision: number;
-    versions: { providerId: number; workId: string }[];
 }
 
 export interface CatalogVersion {

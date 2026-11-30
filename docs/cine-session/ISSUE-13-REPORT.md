@@ -1,5 +1,73 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Correção após avaliação instalada — automático, 2026-11-30
+
+Autorizada pelo PO conforme a [decisão 7293598207](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207) e WORKFLOW.md,
+sobre `438df4e376a8fdd4f22584aaa378d3a12dfe4c36`, no mesmo PR #14.
+Esta intervenção substitui o modelo híbrido descrito no histórico abaixo.
+A avaliação instalada anterior registrou 23.225 cards de filmes e aprovou a
+redução observada, com duplicidades e atributos ainda indeterminados.
+
+- Removidos diálogo, textos, DTOs, comandos IPC e gravações exclusivos do
+  agrupamento manual. O leitor aplica o agrupamento automático e ignora a
+  tabela histórica de exceções, que permanece preservada quando existe.
+  Regra 4 agenda reindexação incremental. IDs, URLs, favoritos, histórico,
+  progresso e as verificações de visibilidade/bloqueio seguem por versão.
+- Além das regras anteriores, o automático pode reunir duas versões esparsas
+  com mesma fonte, tipo, título exato, arte e marcadores técnicos de título
+  diferentes, mesmo com nota divergente. Ambiguidade, edição, título original,
+  ano e TMDB continuam delimitando o agrupamento.
+- Títulos aceitam marcadores técnicos explícitos em parênteses e compostos.
+  Categorias visíveis complementam dublagem/legenda e resolução separadamente.
+  O seletor de filmes mostra resolução, idioma de áudio e codec da resposta já
+  carregada somente na versão correspondente, sem requisições extras.
+  O motor e os DTOs são reutilizáveis no Android. A validação foi em Windows.
+
+### Comparação local da regra 3 com a regra 4
+
+Mesma transação de leitura SQLite com `mode=ro` e `query_only=ON` no perfil
+instalado, incluindo o WAL ativo pelo snapshot SQLite. A simulação usa os
+classificadores compilados, fontes/tipos Xtream habilitados, categorias visíveis
+e a menor linha local por versão. Nenhum download ou sonda de stream.
+As contagens abaixo descrevem a projeção simulada, sem avaliar o bloqueio
+parental ativo ou a disponibilidade de metadados já carregados em detalhes.
+
+| Tipo | Versões | Cards antes → depois | Dublagem/legenda indeterminada | Resolução identificada |
+| --- | ---: | ---: | ---: | ---: |
+| Filmes | 32.921 | 23.226 → 23.224 | 20.942 → 20.864 | 1.640 → 1.838 |
+| Séries | 9.961 | 9.652 → 9.652 | 7.097 → 7.094 | 0 → 0 |
+| Total | 42.882 | 32.878 → 32.876 | 28.039 → 27.958 | 1.640 → 1.838 |
+
+Faixa dinâmica identificada em 656 versões antes e depois. O ganho de agrupamento
+é de dois cards de filmes neste snapshot. A maioria dos pares residuais com
+título exato e evidência compatível diverge em nota e arte. A taxa de falsas
+fusões é desconhecida sem referência independente. O mesmo pôster pode ser
+reutilizado, e a categoria exprime a classificação informada pelo provedor.
+Exemplos e regressões usam somente dados sintéticos.
+
+### Validação e próxima ação
+
+- Node 24.22.1 e pnpm 10.33.0 no PATH do processo. Lockfiles equivalentes
+  após normalizar finais de linha. Nx descobriu os projetos do workspace.
+- `pnpm nx test` com filtros do catálogo aprovou 51 testes nas regras portáteis,
+  18 no banco com SQLite/upgrade histórico e cinco no seletor Material.
+  Também passaram os testes direcionados de sessão/playback Xtream, leitura
+  de metadados de stream e contrato de IPC/agendamento do worker.
+- Builds `database:build` e `electron-backend:build-worker` aprovados. Smoke
+  do bundle real em Electron com perfil sintético verificou agrupamento,
+  atributos, bloqueio e fallback. `ngc` web, `tsc` Electron e ESLint
+  direcionado passaram com avisos. Notas (172), orientação (3 arquivos),
+  ligaduras e revisão de diff também passaram.
+- `electron-backend-e2e:e2e-ci--src/xtream-vod-details.e2e.ts` compilou
+  o app de teste. A primeira execução herdou `ELECTRON_RUN_AS_NODE` e falhou
+  antes de abrir. Sem essa variável, a inicialização passou e o fluxo parou
+  na busca do botão legado “Add playlist” antes de chegar ao catálogo. O
+  seletor foi exercitado em Material e o índice no smoke do worker real.
+
+Nota atualizada em `.changes/cine-session-catalog-corrections.md`. A avaliação
+instalada da correção, incluindo toque e aparência, cabe ao PO. Checkpoint de
+desenvolvimento, sem instalador, gate completo, APK, merge ou release.
+
 ## Decisão definitiva — implementação híbrida, 2026-11-30
 
 Estado: **AGUARDANDO REVISÃO**. PO autorizou nesta sessão executar a

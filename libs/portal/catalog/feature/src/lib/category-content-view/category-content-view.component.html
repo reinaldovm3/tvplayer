@@ -26,15 +26,6 @@
                     </div>
                 </div>
                 @if (hasRefineControls()) {
-                    @if (canAdjustGrouping()) {
-                        <button
-                            mat-button
-                            type="button"
-                            (click)="adjustGrouping()"
-                        >
-                            {{ 'CATALOG_ADJUST.heading' | translate }}
-                        </button>
-                    }
                     <div class="active-refinements" aria-live="polite">
                         @if (canSortContent()) {
                             @let sortLabels = activeSortLabels();

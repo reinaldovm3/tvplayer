@@ -8,6 +8,7 @@ import type {
 } from '@iptvnator/shared/interfaces/catalog-index';
 
 interface RawEntry {
+    category_name: string;
     poster_url: string | null;
     rating: string | null;
     id: number;
@@ -29,7 +30,7 @@ export interface CatalogIndexEntry {
 }
 
 const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type,
-    c.title, c.original_title, c.tmdb_id, c.release_year, c.poster_url, c.rating
+    c.title, c.original_title, c.tmdb_id, c.release_year, c.poster_url, c.rating, cat.name AS category_name
     FROM content c JOIN categories cat ON cat.id = c.category_id
     JOIN playlists p ON p.id = cat.playlist_id
     WHERE c.id = ? AND p.type = 'xtream' AND cat.hidden = 0
@@ -41,6 +42,10 @@ const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type
 
 function input(row: RawEntry): CatalogIndexInput {
     return {
+        categoryName: row.category_name,
+        artworkDigest: row.poster_url?.trim()
+            ? createHash('sha256').update(row.poster_url.trim()).digest('hex')
+            : undefined,
         rating: row.rating?.trim() ? Number(row.rating) : null,
         sourceId: row.source_id,
         corroboration:

@@ -75,6 +75,47 @@ describe('bounded, permission-filtered catalog reader on real SQLite', () => {
             db.close();
         }
     });
+    it('ignores rule 3 overrides without changing them and refreshes category metadata after a rename', () => {
+        const { db, finish, read } = setup();
+        try {
+            finish();
+            db.exec(`CREATE TABLE cine_catalog_override (
+                version_key TEXT PRIMARY KEY, group_id TEXT NOT NULL, guard TEXT NOT NULL
+            );
+            INSERT INTO cine_catalog_override
+            SELECT version_key, 'historical-separation',
+                json_array(json_extract(evidence,'$.title'),json_extract(evidence,'$.year'),
+                    json_extract(evidence,'$.tmdbId'),json_extract(evidence,'$.originalTitle'),json_extract(evidence,'$.edition'))
+            FROM cine_catalog_entry WHERE content_id=1;
+            UPDATE cine_catalog_rules SET version=3;`);
+            const overrides = db.prepare('SELECT * FROM cine_catalog_override');
+            const before = overrides.all();
+            ensureCatalogIndexSchema(db);
+            expect(read()).toBeNull();
+            finish();
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 11 } })?.total
+            ).toBe(2);
+            expect(overrides.all()).toEqual(before);
+
+            db.exec(
+                "UPDATE categories SET name='Filmes Legendados 4K' WHERE id=1"
+            );
+            expect(read()).toBeNull();
+            finish();
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 16 } })?.items[0]
+                    .evidence
+            ).toMatchObject({ language: 'subtitled', quality: 2160 });
+            expect(
+                read({ anchor: { sourceId: 'a', providerId: 11 } })?.items[0]
+                    .evidence
+            ).toMatchObject({ language: 'dubbed', quality: 1080 });
+            expect(overrides.all()).toEqual(before);
+        } finally {
+            db.close();
+        }
+    });
     it('falls back until complete and whenever a projection entry is missing or dirty', () => {
         const { db, finish, read } = setup();
         try {

@@ -44,17 +44,6 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     private readonly browse = inject(CatalogBrowseService, { optional: true });
     private readonly injector = inject(Injector);
     private readonly logger = createLogger('XtreamCatalogFacade');
-    readonly canAdjustGrouping = computed(
-        () =>
-            !!this.browse?.active() &&
-            this.injector.get(CatalogVersionsService).reader.canAdjust
-    );
-    async adjustGrouping() {
-        await this.injector
-            .get(CatalogVersionsService)
-            .manage(this.contentType() === 'series' ? 'series' : 'movie');
-        this.browse?.refresh();
-    }
 
     readonly provider = 'xtream' as const;
     readonly contentType = this.xtreamStore.selectedContentType;

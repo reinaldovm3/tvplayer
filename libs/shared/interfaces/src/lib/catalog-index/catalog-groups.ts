@@ -17,47 +17,36 @@ export function resolveSparseCatalogGroups(
         }
         return root;
     };
+    const join = (left: string, right: string) => {
+        const a = find(left);
+        const b = find(right);
+        if (a !== b) parent.set(a < b ? b : a, a < b ? a : b);
+    };
+    const artwork = new Map<string, Map<string, CatalogIndexEvidence>>();
     for (const row of entries) {
         if (row.ambiguous || row.year !== null || row.tmdbId !== null) continue;
         for (const key of [row.matchKey, row.ratingKey].filter(
             Boolean
         ) as string[]) {
             const previous = seen.get(key);
-            if (previous) {
-                const a = find(previous),
-                    b = find(row.matchKey);
-                if (a !== b) parent.set(a < b ? b : a, a < b ? a : b);
-            }
+            if (previous) join(previous, row.matchKey);
             seen.set(key, row.matchKey);
         }
+        if (row.artworkKey) {
+            let bucket = artwork.get(row.artworkKey);
+            if (!bucket) {
+                bucket = new Map();
+                artwork.set(row.artworkKey, bucket);
+            }
+            bucket.set(row.versionKey, row);
+        }
+    }
+    // Exact art can corroborate two differently marked copies within the same
+    // source and strict title scope, even if the provider ratings differ.
+    for (const bucket of artwork.values()) {
+        if (bucket.size !== 2) continue;
+        const [a, b] = bucket.values();
+        if (a.titleTraits !== b.titleTraits) join(a.matchKey, b.matchKey);
     }
     return new Map(entries.map((row) => [row.versionKey, find(row.matchKey)]));
-}
-
-/** Manual groups use the same strict barriers, independently of rating/art. */
-export function compatibleCatalogGroup(rows: CatalogIndexEvidence[]): boolean {
-    const first = rows[0];
-    return (
-        !!first &&
-        rows.every(
-            (row) =>
-                !row.ambiguous &&
-                row.title === first.title &&
-                row.year === first.year &&
-                row.tmdbId === first.tmdbId &&
-                row.originalTitle === first.originalTitle &&
-                row.edition === first.edition
-        )
-    );
-}
-
-/** Conflicting provider-ID reuse retires an override without erasing it. */
-export function catalogOverrideGuard(row: CatalogIndexEvidence): string {
-    return JSON.stringify([
-        row.title,
-        row.year,
-        row.tmdbId,
-        row.originalTitle,
-        row.edition,
-    ]);
 }

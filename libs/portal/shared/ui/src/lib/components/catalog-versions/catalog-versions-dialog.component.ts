@@ -12,13 +12,17 @@ import { StateViewComponent } from '@iptvnator/ui/state';
 import { catalogDisplayTitle } from '@iptvnator/shared/interfaces/catalog-index';
 import type {
     CatalogPage,
+    CatalogStreamTraits,
     CatalogWork,
 } from '@iptvnator/shared/interfaces/catalog-index';
 import { CatalogTraitsComponent } from './catalog-traits.component';
 
+type DialogVersion = CatalogWork & { streamTraits?: CatalogStreamTraits };
+type DialogPage = Omit<CatalogPage, 'items'> & { items: DialogVersion[] };
+
 export interface CatalogVersionsDialogData {
-    initial: CatalogPage;
-    read: (offset: number) => Promise<CatalogPage | null>;
+    initial: DialogPage;
+    read: (offset: number) => Promise<DialogPage | null>;
 }
 
 @Component({
@@ -53,13 +57,16 @@ export interface CatalogVersionsDialogData {
                             <app-catalog-traits
                                 [traits]="[row.evidence]"
                                 [showLanguage]="false"
+                                [streamTraits]="row.streamTraits"
                             />
                             <span
                                 >{{ row.source_name }} · #{{
                                     rows().indexOf(row) + 1
                                 }}</span
                             >
-                            <span class="raw-title" [title]="row.title">{{ displayTitle(row.title) }}</span>
+                            <span class="raw-title" [title]="row.title">{{
+                                displayTitle(row.title)
+                            }}</span>
                         </button>
                     }
                 }
@@ -134,7 +141,7 @@ export class CatalogVersionsDialogComponent {
         return this.rows().some((row) => row.evidence.dynamicRange.length > 0);
     }
     readonly languages = ['dubbed', 'subtitled', 'unknown'] as const;
-    readonly rows = signal<CatalogWork[]>([]);
+    readonly rows = signal<DialogVersion[]>([]);
     readonly busy = signal(false);
     readonly failed = signal(false);
     readonly hasMore = signal(true);

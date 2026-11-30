@@ -154,3 +154,47 @@ describe('portable catalog identity', () => {
         expect(parseCatalogTitle('1984').title).toBe('1984');
     });
 });
+
+describe('independent version attributes', () => {
+    const entry = (title: string, categoryName?: string) =>
+        classify({
+            sourceId: 'synthetic',
+            providerId: 1,
+            kind: 'movie',
+            title,
+            categoryName,
+        });
+
+    it('uses category evidence only for attributes absent from the title', () => {
+        expect(
+            entry('Synthetic Film (FHD / HDR)', 'Filmes Legendados 4K')
+        ).toMatchObject({
+            title: 'synthetic film',
+            language: 'subtitled',
+            quality: 1080,
+            dynamicRange: ['HDR'],
+        });
+        expect(
+            entry('Synthetic Film [DUB]', 'Filmes Legendados 4K')
+        ).toMatchObject({
+            language: 'dubbed',
+            quality: 2160,
+            dynamicRange: [],
+        });
+        expect(entry('Synthetic Film', 'Filmes')).toMatchObject({
+            language: 'unknown',
+            quality: null,
+        });
+    });
+
+    it('does not overwrite contradictory explicit title markers or strip edition tags', () => {
+        expect(
+            entry('Synthetic Film [DUB / L] [FHD / 4K]', 'Filmes Legendados 4K')
+        ).toMatchObject({ language: 'unknown', quality: null });
+        expect(entry('Synthetic Film (Extended) [L / 4K]')).toMatchObject({
+            title: 'synthetic film (extended)',
+            edition: '(extended)',
+            language: 'subtitled',
+        });
+    });
+});

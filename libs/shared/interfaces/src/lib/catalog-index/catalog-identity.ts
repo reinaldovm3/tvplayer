@@ -2,7 +2,7 @@ import type {
     CatalogIndexEvidence,
     CatalogIndexInput,
 } from '../../catalog-index';
-import { parseCatalogTitle } from './catalog-title';
+import { catalogCategoryTraits, parseCatalogTitle } from './catalog-title';
 
 function validInteger(value: unknown, min: number, max: number): number | null {
     return typeof value === 'number' &&
@@ -18,6 +18,7 @@ export function classifyCatalogEntry(
     input: CatalogIndexInput
 ): CatalogIndexEvidence {
     const parsed = parseCatalogTitle(input.title);
+    const category = catalogCategoryTraits(input.categoryName ?? '');
     const original = parseCatalogTitle(input.originalTitle ?? '');
     const suppliedYear = validInteger(input.year, 1800, 2199);
     const years = new Set(
@@ -58,32 +59,37 @@ export function classifyCatalogEntry(
                     input.corroboration,
                 ]
               : ['single', versionKey];
+    const rating =
+        typeof input.rating === 'number' &&
+        Number.isFinite(input.rating) &&
+        input.rating > 0 &&
+        input.rating <= 10
+            ? input.rating
+            : null;
+    const scope = [
+        input.sourceId,
+        input.kind,
+        parsed.title,
+        year,
+        tmdbId,
+        original.title,
+        edition,
+    ];
     return {
-        rating:
-            typeof input.rating === 'number' &&
-            Number.isFinite(input.rating) &&
-            input.rating > 0 &&
-            input.rating <= 10
-                ? input.rating
-                : null,
-        // Strict tuples keep missing evidence separate, preventing transitive conflicts.
+        rating,
         ratingKey:
-            !ambiguous &&
-            typeof input.rating === 'number' &&
-            Number.isFinite(input.rating) &&
-            input.rating > 0 &&
-            input.rating <= 10
-                ? JSON.stringify([
-                      input.sourceId,
-                      input.kind,
-                      parsed.title,
-                      year,
-                      tmdbId,
-                      original.title,
-                      edition,
-                      input.rating,
-                  ])
+            !ambiguous && rating !== null
+                ? JSON.stringify([...scope, 'rating', rating])
                 : null,
+        artworkKey:
+            !ambiguous && input.artworkDigest
+                ? JSON.stringify([...scope, 'artwork', input.artworkDigest])
+                : null,
+        titleTraits: JSON.stringify([
+            parsed.language,
+            parsed.quality,
+            parsed.dynamicRange,
+        ]),
         versionKey,
         matchKey: JSON.stringify([2, input.kind, ...identity]),
         title: parsed.title,
@@ -92,8 +98,10 @@ export function classifyCatalogEntry(
         tmdbId,
         edition,
         ambiguous,
-        language: parsed.language,
-        quality: parsed.quality,
+        language: parsed.hasLanguageMarker
+            ? parsed.language
+            : category.language,
+        quality: parsed.hasQualityMarker ? parsed.quality : category.quality,
         dynamicRange: parsed.dynamicRange,
     };
 }

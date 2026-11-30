@@ -71,25 +71,4 @@ describe('optional catalog bridge parental boundary', () => {
         expect(s.reader.available).toBe(false);
         expect(await s.reader.read(query)).toBeNull();
     });
-    it('requires the adjustment capability and refuses mutations while permissions are withheld', async () => {
-        const s = setup();
-        const request = {
-            sourceId: 'synthetic',
-            kind: 'movie' as const,
-            action: 'reset' as const,
-            revision: 1,
-            versions: [{ providerId: 1, workId: 'synthetic' }],
-        };
-        expect(s.reader.canAdjust).toBe(false);
-        await expect(s.reader.adjust(request)).rejects.toThrow();
-        const adjust = jest.fn().mockResolvedValue(undefined);
-        window.electron.dbCatalogAdjust = adjust;
-        expect(s.reader.canAdjust).toBe(true);
-        s.blocked.set(true);
-        await expect(s.reader.adjust(request)).rejects.toThrow();
-        expect(adjust).not.toHaveBeenCalled();
-        s.blocked.set(false);
-        await s.reader.adjust(request);
-        expect(adjust).toHaveBeenCalledWith(request);
-    });
 });

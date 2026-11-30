@@ -1,0 +1,66 @@
+import type {
+    CatalogIndexEvidence,
+    CatalogIndexInput,
+} from '../../catalog-index';
+import { parseCatalogTitle } from './catalog-title';
+
+function validInteger(value: unknown, min: number, max: number): number | null {
+    return typeof value === 'number' &&
+        Number.isSafeInteger(value) &&
+        value >= min &&
+        value <= max
+        ? value
+        : null;
+}
+
+/** Exact evidence only. Sparse/ambiguous entries remain independent. */
+export function classifyCatalogEntry(
+    input: CatalogIndexInput
+): CatalogIndexEvidence {
+    const parsed = parseCatalogTitle(input.title);
+    const original = parseCatalogTitle(input.originalTitle ?? '');
+    const suppliedYear = validInteger(input.year, 1800, 2199);
+    const years = new Set(
+        [suppliedYear, parsed.year, original.year].filter(
+            (year) => year !== null
+        )
+    );
+    const year = suppliedYear ?? parsed.year ?? original.year;
+    const tmdbId = validInteger(input.tmdbId, 1, Number.MAX_SAFE_INTEGER);
+    const versionKey = JSON.stringify([
+        input.sourceId,
+        input.kind,
+        input.providerId,
+    ]);
+    const ambiguous =
+        parsed.ambiguous ||
+        original.ambiguous ||
+        years.size > 1 ||
+        !parsed.title;
+    const edition = [parsed.edition, original.edition]
+        .filter(Boolean)
+        .sort()
+        .join('|');
+    // Keep missing TMDB separate from confirmed TMDB; no transitive title bridge.
+    // Missing year also remains separate from known years, even for the same ID.
+    const identity = ambiguous
+        ? ['single', versionKey]
+        : tmdbId
+          ? ['tmdb', tmdbId, year, original.title || null, edition]
+          : year && (original.title || parsed.title)
+            ? ['title', original.title || parsed.title, year, edition]
+            : ['single', versionKey];
+    return {
+        versionKey,
+        matchKey: JSON.stringify([1, input.kind, ...identity]),
+        title: parsed.title,
+        originalTitle: original.title,
+        year,
+        tmdbId,
+        edition,
+        ambiguous,
+        language: parsed.language,
+        quality: parsed.quality,
+        dynamicRange: parsed.dynamicRange,
+    };
+}

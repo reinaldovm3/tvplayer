@@ -114,6 +114,14 @@ async function buildWorker() {
                 sourcemap: isPerformance || !isProduction,
                 minify: isProduction || isPerformance,
                 alias: {
+                    '@iptvnator/shared/interfaces/catalog-index': path.join(
+                        __dirname,
+                        '../../libs/shared/interfaces/src/catalog-index.ts'
+                    ),
+                    '@iptvnator/shared/database/catalog-index': path.join(
+                        __dirname,
+                        '../../libs/shared/database/src/catalog-index.ts'
+                    ),
                     '@iptvnator/shared/interfaces/history-sync': path.join(
                         __dirname,
                         '../../libs/shared/interfaces/src/history-sync.ts'

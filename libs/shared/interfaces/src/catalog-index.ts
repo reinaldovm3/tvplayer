@@ -1,0 +1,32 @@
+export { classifyCatalogEntry } from './lib/catalog-index/catalog-identity';
+export { parseCatalogTitle } from './lib/catalog-index/catalog-title';
+
+/** Portable catalog evidence. Addresses, credentials and personal data stay upstream. */
+export interface CatalogIndexInput {
+    sourceId: string;
+    providerId: number;
+    kind: 'movie' | 'series';
+    title: string;
+    originalTitle?: string | null;
+    tmdbId?: number | null;
+    year?: number | null;
+}
+
+export interface CatalogIndexEvidence {
+    versionKey: string;
+    matchKey: string;
+    title: string;
+    originalTitle: string;
+    year: number | null;
+    tmdbId: number | null;
+    edition: string;
+    ambiguous: boolean;
+    language: 'dubbed' | 'subtitled' | 'unknown';
+    quality: number | null;
+    /** Source claims only; these never prove decoding/playback support. */
+    dynamicRange: readonly string[];
+}
+
+export type CatalogIndexClassifier = (
+    input: CatalogIndexInput
+) => CatalogIndexEvidence;

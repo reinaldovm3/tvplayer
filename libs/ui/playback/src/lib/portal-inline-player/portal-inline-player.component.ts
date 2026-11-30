@@ -50,6 +50,7 @@ import type {
 import { VodSourcesChipComponent } from '@iptvnator/ui/components';
 import { ambientImageStyle as toAmbientImageStyle } from './portal-inline-player-stage.util';
 import { UpNextRailComponent } from './up-next-rail.component';
+import { portalMediaTitle } from './portal-media-title';
 import type { UpNextRailItem } from './up-next-rail.util';
 
 @Component({
@@ -92,7 +93,7 @@ export class PortalInlinePlayerComponent {
     readonly playbackPending = input(false);
     readonly episodeMetadata = input<SeriesEpisodeMetadata | null>(null);
     readonly seriesNavigation = input<SeriesPlaybackNavigation | null>(null);
-    /** Series name for the fullscreen title overlay. Xtream episode playback
+    /** Series name for both player headings. Xtream episode playback
      * carries the episode title, so the series name must come from the host. */
     readonly seriesTitle = input<string | null>(null);
     /** "Up Next" entries built by the series host; null for movies/live. */
@@ -179,27 +180,9 @@ export class PortalInlinePlayerComponent {
         () => this.playback()?.contentInfo
     );
     readonly hasPlayback = computed(() => !!this.playback()?.streamUrl);
-    readonly episodeMetadataText = computed(() => {
-        const metadata = this.episodeMetadata();
-        if (!metadata) {
-            return '';
-        }
-
-        return metadata.title
-            ? `${metadata.label} - ${metadata.title}`
-            : metadata.label;
-    });
-    readonly playerMediaTitle = computed<PlayerMediaTitle | null>(() => {
-        const metadata = this.episodeMetadata();
-        const primary = (
-            (metadata ? this.seriesTitle() : null) || this.title()
-        )?.trim();
-        if (!primary) {
-            return null;
-        }
-
-        return { primary, secondary: metadata?.label ?? null };
-    });
+    readonly playerMediaTitle = computed<PlayerMediaTitle | null>(() =>
+        portalMediaTitle(this.title(), this.seriesTitle(), this.episodeMetadata())
+    );
 
     readonly episodePanelCollapsed = signal(false);
     /** Availability follows the preference; container CSS owns placement. */

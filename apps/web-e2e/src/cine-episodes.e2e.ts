@@ -115,6 +115,60 @@ async function openSyntheticSeries(page: Page) {
     await page.locator('app-grid-list mat-card').first().click();
 }
 
+test('episode header keeps series and episode metadata across fullscreen transitions', async ({
+    page,
+}) => {
+    await openSyntheticSeries(page);
+    await page.locator('app-season-container .episode-item').nth(1).click();
+    const player = page.locator('app-portal-inline-player');
+    const heading = player.locator('.player-shell__heading');
+    await expect(heading.locator('.player-shell__eyebrow')).toHaveText(
+        /Reproduzindo agora|Now playing/i
+    );
+    await expect(heading.locator('.player-shell__title')).toHaveText(
+        'Synthetic series'
+    );
+    await expect(heading.locator('.player-shell__episode-meta')).toHaveText(
+        'S01E02 · Synthetic episode 1-2'
+    );
+    const video = await player.locator('video').elementHandle();
+    await player.locator('app-web-player-view').hover();
+    await player
+        .getByRole('button', { name: /Enter fullscreen|Entrar.*tela/i })
+        .click();
+    await expect
+        .poll(() => page.evaluate(() => !!document.fullscreenElement))
+        .toBe(true);
+    const overlay = player.locator(
+        '[data-test-id="player-controls-media-title"]'
+    );
+    await expect(overlay.locator('.player-controls__title-primary')).toHaveText(
+        'Synthetic series'
+    );
+    await expect(
+        overlay.locator('.player-controls__title-secondary')
+    ).toHaveText('S01E02 · Synthetic episode 1-2');
+    await expect(overlay.locator('.player-controls__episode-code')).toHaveText(
+        'S01E02'
+    );
+    await player
+        .getByRole('button', { name: /Exit fullscreen|Sair.*tela/i })
+        .click();
+    await expect
+        .poll(() => page.evaluate(() => !!document.fullscreenElement))
+        .toBe(false);
+    await expect(overlay).toHaveCount(0);
+    await expect(heading.locator('.player-shell__title')).toHaveText(
+        'Synthetic series'
+    );
+    await expect(heading.locator('.player-shell__episode-meta')).toHaveText(
+        'S01E02 · Synthetic episode 1-2'
+    );
+    expect(
+        await video?.evaluate((el) => el === document.querySelector('video'))
+    ).toBe(true);
+});
+
 test('series panel reserves a column, scrolls independently, switches seasons/episodes and falls back vertically', async ({
     page,
 }) => {

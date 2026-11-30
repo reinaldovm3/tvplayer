@@ -58,9 +58,13 @@
 }
 
 .player-shell__episode-meta {
-    color: var(--app-muted-color);
+    color: var(--app-on-surface);
     font-size: var(--app-text-lg);
     font-weight: 600;
+}
+
+.player-shell__episode-code {
+    color: var(--app-selection-color);
 }
 
 .player-shell__actions {

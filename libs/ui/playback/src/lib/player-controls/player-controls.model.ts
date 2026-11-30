@@ -59,8 +59,10 @@ export const AUTO_QUALITY_LEVEL_ID = -1;
 export interface PlayerMediaTitle {
     /** Movie title, channel name, or series name. */
     primary: string;
-    /** Optional second line, e.g. the "S01E03" label for series episodes. */
+    /** Optional second line; episode title when episodeCode is provided. */
     secondary?: string | null;
+    /** Optional episode code, accented before the secondary title. */
+    episodeCode?: string | null;
 }
 
 /**

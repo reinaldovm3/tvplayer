@@ -30,8 +30,14 @@
         <div class="player-controls__title-primary">
             {{ mediaTitle.primary }}
         </div>
-        @if (mediaTitle.secondary) {
+        @if (mediaTitle.episodeCode || mediaTitle.secondary) {
             <div class="player-controls__title-secondary">
+                <span class="player-controls__episode-code">{{
+                    mediaTitle.episodeCode
+                }}</span>
+                @if (mediaTitle.episodeCode && mediaTitle.secondary) {
+                    <span> · </span>
+                }
                 {{ mediaTitle.secondary }}
             </div>
         }

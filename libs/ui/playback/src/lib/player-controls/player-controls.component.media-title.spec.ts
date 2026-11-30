@@ -123,7 +123,8 @@ describe('PlayerControlsComponent fullscreen media title', () => {
     it('shows both title lines in fullscreen and hides them again on exit', () => {
         fixture.componentRef.setInput('mediaTitle', {
             primary: 'Breaking Code',
-            secondary: 'S01E02',
+            episodeCode: 'S01E02',
+            secondary: 'Synthetic episode',
         });
         fixture.detectChanges();
         enterFullscreen();
@@ -135,13 +136,33 @@ describe('PlayerControlsComponent fullscreen media title', () => {
         ).toContain('Breaking Code');
         expect(
             title?.querySelector('.player-controls__title-secondary')
-                ?.textContent
-        ).toContain('S01E02');
+                ?.textContent?.replace(/\s+/g, ' ')
+        ).toContain('S01E02 · Synthetic episode');
+        expect(
+            title
+                ?.querySelector('.player-controls__episode-code')
+                ?.textContent?.trim()
+        ).toBe('S01E02');
 
         fullscreenElement = null;
         document.dispatchEvent(new Event('fullscreenchange'));
         fixture.detectChanges();
         expect(queryTitle()).toBeNull();
+    });
+
+    it('shows only the episode code when no episode title is available', () => {
+        fixture.componentRef.setInput('mediaTitle', {
+            primary: 'Synthetic series',
+            episodeCode: 'S01E05',
+            secondary: null,
+        });
+        fixture.detectChanges();
+        enterFullscreen();
+        expect(
+            queryTitle()
+                ?.querySelector('.player-controls__title-secondary')
+                ?.textContent?.trim()
+        ).toBe('S01E05');
     });
 
     it('renders a single line when no secondary text is provided', () => {
@@ -187,9 +208,7 @@ describe('PlayerControlsComponent fullscreen media title', () => {
         enterFullscreen();
 
         expect(
-            queryTitle()?.classList.contains(
-                'player-controls__title--visible'
-            )
+            queryTitle()?.classList.contains('player-controls__title--visible')
         ).toBe(true);
 
         setState({ status: 'playing' });
@@ -199,17 +218,13 @@ describe('PlayerControlsComponent fullscreen media title', () => {
 
         expect(component.controlsAreVisible()).toBe(false);
         expect(
-            queryTitle()?.classList.contains(
-                'player-controls__title--visible'
-            )
+            queryTitle()?.classList.contains('player-controls__title--visible')
         ).toBe(false);
 
         surface.dispatchEvent(new MouseEvent('pointermove'));
         fixture.detectChanges();
         expect(
-            queryTitle()?.classList.contains(
-                'player-controls__title--visible'
-            )
+            queryTitle()?.classList.contains('player-controls__title--visible')
         ).toBe(true);
     });
 });

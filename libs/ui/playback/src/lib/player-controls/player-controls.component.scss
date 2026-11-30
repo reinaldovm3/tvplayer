@@ -206,12 +206,16 @@
 
 .player-controls__title-secondary {
     overflow: hidden;
-    color: var(--pc-text-secondary);
+    color: var(--pc-text);
     font-size: var(--app-text-sm);
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.player-controls__episode-code {
+    color: var(--pc-accent);
 }
 
 // The top-right Stream info button fades with the dock

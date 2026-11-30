@@ -122,3 +122,62 @@ no seletor textual do botão Todos; a repetição passou com seu nome acessível
 sem mudança de runtime. `agents:validate`, `release:notes:validate` (169 notas)
 e `git diff --check` aprovados. SHA remoto será registrado na Issue/PR.
 Testes aprovados de episódios e gates de áreas não alteradas não foram repetidos.
+
+## Correção pontual — cabeçalho do player
+
+Autorizada pelo PO nesta sessão de 2026-11-29, a partir da
+[revisão visual na Issue #9](https://github.com/reinaldovm3/tvplayer/issues/9#issuecomment-7265649935).
+O PO aprovou 7/8 itens; esta intervenção corrige somente o cabeçalho, sobre
+`ca1ce242d3429b6703e3eb833c78fb4427bda13e`, na mesma branch do PR #10.
+Árvore rastreada inicialmente limpa; referências privadas locais preservadas.
+
+Origem confirmada no código: `buildSerialEpisodePlayback` passa `episode.title`
+como título de reprodução; `getSeriesEpisodeMetadata` traz o mesmo título mais
+o código. A view Xtream já fornece `item.info.name` como `seriesTitle`. O
+cabeçalho normal concatenava reprodução e metadados, repetindo o episódio;
+o fullscreen usava série e apenas código. Nenhum dado real foi consultado.
+
+`portalMediaTitle` agora compõe a representação compartilhada: série na primeira
+linha; código e título do episódio na segunda, separados por ` · `. Código usa
+os tokens de seleção/rosé existentes, texto usa a cor legível do contexto.
+Remove somente um código conhecido repetido no início do título de apresentação;
+objetos brutos não mudam. Sem título do episódio, mostra só código. Sem nome da
+série, conserva o título de reprodução como fallback e só código abaixo, evitando
+duplicidade. Filmes/TV mantêm uma linha. Reproduzindo agora, auto-hide, painel,
+sinopse, controles, engines e progresso permanecem com seus fluxos existentes.
+
+Arquivos: compositor e cabeçalho em `libs/ui/playback/src/lib/portal-inline-player`,
+modelo/template/estilo e teste de título em `player-controls`, fluxo sintético em
+`apps/web-e2e/src/cine-episodes.e2e.ts`, DESIGN, contrato player e nota existente
+`.changes/cine-session-adaptive-navigation.md` atualizados.
+
+Validação proporcional desta correção:
+
+- Node 24.22.1 e pnpm 10.33.0 isolados no PATH do processo; instalação congelada
+  aprovada, lockfiles equivalentes após normalizar finais de linha. Sem mudanças
+  de dependências. `pnpm nx show projects` e target `ui-playback` inspecionados.
+- Regressão contra os três arquivos anteriores do cabeçalho: duas suítes,
+  cinco falhas esperadas e 16 testes aprovados. Correção restaurada em `finally`.
+- Jest ESM, `--runTestsByPath` para `portal-media-title.spec.ts`,
+  `portal-inline-player.component.spec.ts` e
+  `player-controls.component.media-title.spec.ts`: três suítes/32 testes aprovados.
+  Inclui composição, preservação bruta, código repetido, fallback, filmes/TV,
+  entrada/saída fullscreen e auto-hide. Primeira execução corrigida falhou em
+  duas expectativas de espaços do DOM e incluiu por engano um caminho de suíte
+  inexistente; expectativas normalizam espaços e execução final usa os três
+  caminhos existentes. Nenhum teste desativado.
+- `pnpm run serve:frontend`: compilação de desenvolvimento aprovada; avisos de
+  metadata/imports não usados. Sem build de produção.
+- `pnpm exec playwright test --config=apps/web-e2e/playwright.cine-issue09.config.ts
+  --grep 'episode header' --reporter=line`: um fluxo aprovado. Fonte/mídia
+  sintéticas, nome da série e código/título nos dois modos, retorno normal e
+  mesma instância de vídeo. Sem capturas, vídeos ou traces.
+- ESLint dos sete TS alterados: aprovado, sem erros. `agents:validate`: três
+  arquivos aprovados; `release:notes:validate`: 169 notas válidas. Diff check
+  aprovado. Demais fluxos já aprovados não repetidos, conforme autorização.
+
+Sem gate amplo, build de produção, instalador, Electron instalado ou dados reais.
+A avaliação instalada/estética dos temas permanece com o PO; pendências históricas
+não mudam. Publicação preparada exclusivamente para a branch e o PR #10 existentes;
+SHA remoto confirmado será registrado na Issue/PR. Próxima ação: revisão técnica
+do assistente e avaliação do PO; sem merge, release ou próxima missão.

@@ -338,3 +338,10 @@ seleção rosé e os fluxos de temporada, reprodução e progresso existentes.
 
 Validação visual instalada permanece com o Product Owner. Ver
 [relatório da Issue #9](ISSUE-09-REPORT.md).
+
+Correção pontual autorizada após avaliação do PO (7/8 aprovados): o cabeçalho
+normal e o fullscreen usam nome da série como título principal e segunda linha
+`S01E05 · Título do episódio`, com código rosé. Sem título do episódio, só código;
+sem nome da série, fallback do título de reprodução sem repetir o episódio.
+Dados brutos preservados. Reproduzindo agora, auto-hide fullscreen e painel
+retrátil mantêm seus comportamentos. Avaliação instalada da correção cabe ao PO.

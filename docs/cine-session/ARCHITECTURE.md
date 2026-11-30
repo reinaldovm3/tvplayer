@@ -69,9 +69,20 @@ progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
 ## Leitura do catálogo — Issue #13
 
+O [modelo híbrido autorizado](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292343603)
+prevê melhorar o automático e persistir exceções manuais mínimas por
+fonte/tipo/provider ID, preservando originais e dados pessoais, com reversão e
+revalidação de visibilidade/bloqueio parental. Não está implementado: a comparação
+somente leitura de critérios locais não encontrou evidência corroborante suficiente
+para selecionar uma regra nova. Conforme a condição expressa do PO, a intervenção
+parou antes de alterar runtime/schema/IPC. Regra 2 permanece vigente; overrides,
+tratamento conservador de IDs ausentes/reutilizados e atualização versionada
+continuam pendentes. Decisão e agregados em [ISSUE-13-REPORT](ISSUE-13-REPORT.md).
+
 Correção após avaliação instalada: a regra 2 permite evidência convergente para
 registros sem ano/TMDB, exigindo título exato, tipo/edição/título original
-compatíveis e digest SHA-256 de arte idêntica com avaliação válida idêntica.
+compatíveis e digest SHA-256 da URL de arte aparada com avaliação numérica válida
+idêntica. O digest não compara bytes ou aparência das imagens.
 Ausência/divergência mantém separação, sem inferir idioma. `cine_catalog_rules`
 versiona a política e reinicia o cursor derivado uma única vez; reconstrução é
 incremental e não apaga registros pessoais. Triggers incluem arte/avaliação.

@@ -55,6 +55,17 @@ anterior. Avaliação instalada, toque real e usabilidade permanecem com o PO;
 configuração responsiva e contrato de foco testados não equivalem à aprovação
 visual ou a validação Android. Ver [relatório](ISSUE-13-REPORT.md).
 
+Em 2026-11-30, o PO autorizou o
+[modelo híbrido](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292343603):
+automático melhorado sem exigir URL de capa idêntica e ajuste manual de exceções
+nas listagens Filmes/Séries, permitindo selecionar versões/obras compatíveis,
+confirmar, desfazer e separar agrupamento automático incorreto. Essa decisão
+substitui o adiamento do ajuste manual, preservando barreiras, permissões e dados
+pessoais. Ainda não implementado: evidência local insuficiente nos critérios
+comparados acionou a condição de parada exigida pelo PO. Proposta para avaliação:
+entregar primeiro ajuste manual reversível, mantendo o automático atual. Nenhuma
+mudança de interface foi executada; ver [checkpoint](ISSUE-13-REPORT.md).
+
 ## Direção aprovada — Issue #2
 
 A [revisão UX](UX-REVIEW.md) é a referência canônica das decisões de produto,

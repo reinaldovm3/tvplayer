@@ -1,5 +1,103 @@
 # Issue #13 — cards agrupados e escolha de versões
 
+## Modelo híbrido — checkpoint de decisão, 2026-11-30
+
+Estado desta intervenção: **BLOQUEADA — decisão de produto pendente**.
+Autorização do PO nesta sessão para executar o
+[comentário 7292343603](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7292343603),
+conforme WORKFLOW.md, sobre `d4a08d5d914c8a7577a7a742263c650c26d14c7b`.
+Branch e PR permanecem `cine-session/issue-13-catalog-cards` / #14, com destino
+`cine-session/development`. A autorização inclui commit/push do checkpoint,
+sem instalador, full gate, merge ou próxima missão.
+
+O híbrido foi autorizado, mas **não foi implementado neste checkpoint**.
+A condição expressa da decisão é: “Se solução mínima exigir arquitetura
+desproporcional ou evidência automática insuficiente, parar e consultar PO antes
+de ampliar.” A comparação abaixo não encontrou evidência independente suficiente
+para escolher uma regra automática nova nos critérios avaliados. A execução foi
+interrompida antes de alterar runtime, schema, regra 2 ou interface; o ajuste
+manual também continua pendente. Não se afirma inviabilidade de todo critério
+possível nem que todos os pares comparados representem a mesma obra.
+
+### Comparação local somente leitura
+
+Universo: 42.882 versões originais distintas projetadas de fontes Xtream
+habilitadas/categorias visíveis, deduplicando cópias de categoria pela menor linha
+local. Pares da mesma fonte, tipo e título normalizado exato, em obras separadas;
+comparação em memória, sem baixar imagens ou consultar serviços. “Compatível”
+exige ausência de ambiguidade e igualdade estrita de ano, TMDB, edição e título
+original, incluindo ausências. É um universo mais amplo que o diagnóstico
+7292199753: inclui todos os pares de idiomas, não somente Não identificado × LEG.
+Os números não são contagens de cards, novas obras ou fusões seguras.
+
+| Critério, aplicado aos pares separados | Filmes | Séries |
+| --- | ---: | ---: |
+| Mesma fonte/tipo/título normalizado exato | 17.626 | 627 |
+| Também compatíveis nas barreiras acima | 16.512 | 400 |
+| Compatíveis + nota numérica válida igual, sem exigir arte | 10.874 | 267 |
+| Compatíveis + host/nome final do pôster iguais | 2 | 0 |
+| Compatíveis + host/nome final do pôster e nota válida iguais | 0 | 0 |
+| Compatíveis + backdrop não vazio idêntico | 0 | 0 |
+| Compatíveis + título original não vazio idêntico | 0 | 0 |
+| Compatíveis + data de inclusão não vazia idêntica | 1.080 | 0 |
+| Compatíveis + data de inclusão e nota válida iguais | 970 | 0 |
+
+Disponibilidade por versão: 42.870 com pôster, 33 com backdrop, 38.390 com nota
+numérica em (0, 10], 42.882 com data de inclusão, 2.246 com ano, 28 com TMDB e 19
+com título original. Ano/TMDB/título original aqui são evidências já projetadas;
+arte, nota e data foram lidas das linhas originais atuais.
+
+Conclusão limitada aos critérios simulados: normalizar endereço de pôster para
+host/nome final ou usar backdrop não produz novos pares corroborados por nota.
+Descartar a arte permite 11.141 pares por título/nota, mas não estabelece uma
+segunda evidência de identidade. `added` registra inclusão no catálogo, não ano
+de lançamento ou identidade: os 970 pares não comprovam equivalência. Não há
+referência independente para medir falsas fusões; contagem ou coincidência de
+data não foram convertidas em aprovação. Nenhuma regra foi escolhida ou aplicada.
+Ausência de `[L]` continua sem significar DUB.
+
+Método: Python/SQLite com `mode=ro&immutable=1`, `query_only=ON` e transação de
+leitura; ausência de processos CineSessionPlayer/Electron e de WAL/SHM verificada
+antes, ausência de sidecars e tamanho/mtime estáveis confirmados depois. A
+comparação usa a evidência persistida da regra 2, cuja correspondência com o
+classificador foi verificada no diagnóstico anterior; não recalculou a projeção
+nem repetiu aquele diagnóstico integral. Dados privados ficaram em memória local;
+somente agregados foram emitidos. Script temporário local fora do checkpoint.
+Nenhum rebuild, abertura do app, escrita no perfil instalado ou dado pessoal
+alterado. Original/projeção e histórico anterior permanecem preservados.
+
+### Validação, publicação e próxima decisão
+
+Matriz desta intervenção: diagnóstico → leitura agregada/estabilidade do arquivo;
+documentação → revisão integral de diff/escopo/privacidade e `git diff --check`.
+Sem mudança de produto, persistência, IPC ou UI: testes sintéticos de overrides,
+builds de bibliotecas, worker, E2E e revisão visual ficam para a implementação.
+Não declarar os testes da entrega anterior como validação do híbrido.
+
+Preparação: Node 24.22.1 e pnpm 10.33.0 apenas no PATH do processo; fetch confirmou
+HEAD igual à branch remota do PR. `pnpm install --frozen-lockfile` com o store
+existente aprovado; postinstall recompilou better-sqlite3 para Electron 43.8.12,
+sem mudar dependências/lockfile. Tentativas iniciais com store diferente abortaram
+antes de remover módulos. Nx discovery aprovado. Builds/testes de produto não
+executados porque o ponto de parada ocorreu antes de qualquer alteração runtime.
+Lockfiles normalizados idênticos, `git diff --check` e
+`node tools/skills/validate-agent-guidance.mjs` aprovados (três arquivos).
+Sem nota `.changes/`: checkpoint exclusivamente documental; a nota anterior não
+declara o modelo híbrido implementado. DESIGN/ARCHITECTURE/ROADMAP atualizados para
+distinguir autorização, implementação existente e decisão pendente.
+
+Recomendação para decisão do PO: permitir primeiro o ajuste manual reversível de
+exceções, mantendo o automático atual até existir critério corroborante aprovado.
+Isso é proposta, não alteração de escopo já executada. A alternativa é o PO
+definir uma tolerância explícita para um critério mais permissivo; este diagnóstico
+não recomenda adotar título/nota ou data de inclusão como identidade automática.
+Não ampliar para downloads, IA, dependências, serviços ou novos metadados em massa.
+Regras/DTOs futuros continuam compartilháveis Windows/Android; sem APK/Together.
+
+Checkpoint documental publicado no mesmo PR #14; SHA remoto e links imutáveis
+registrados no comentário de conclusão da Issue. Próxima ação: revisão do
+assistente e decisão do PO sobre o ponto de parada. Aguardar; sem merge.
+
 ## Intervenção corretiva — agrupamento e seletor
 
 Autorizada pelo PO conforme comentário 7286868341, sobre `8f42af6a8`.

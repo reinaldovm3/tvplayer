@@ -48,6 +48,14 @@ entregar PR para revisão não equivale a aprovação ou autorização das próx
 | 3 | Séries/episódios unificados, continuidade e dados pessoais preservados | Aguarda missão/autorização própria |
 | 4 | Filtros finais e enriquecimento progressivo facultativo | Aguarda missão/autorização própria |
 
+Revisão híbrida da etapa 2 autorizada pelo PO em 2026-11-30, no mesmo PR #14.
+Melhoria automática e ajuste manual reversível permanecem sem implementação:
+critérios locais comparados não forneceram evidência corroborante suficiente,
+acionando a parada expressa da autorização. Checkpoint documental em
+[ISSUE-13-REPORT](ISSUE-13-REPORT.md); aguarda decisão do PO sobre a proposta de
+priorizar exceções manuais mantendo a regra automática atual. Não antecipa as
+etapas 3/4, Home, busca, APK ou Together.
+
 Requisitos detalhados em [DESIGN](DESIGN.md#catálogo-inteligente--decisões-aprovadas-da-issue-11),
 sem ampliar a antiga autorização 05B. Todas as etapas seguem a diretriz permanente
 Windows/Android de [PROJECT](PROJECT.md#plataformas-e-prioridades), com equivalência

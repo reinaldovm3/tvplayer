@@ -1,4 +1,8 @@
 import {
+    collectionWorkIdentity,
+    xtreamSourceIds,
+} from './collection-work-identity';
+import {
     favoriteReferenceKey,
     stalkerFavoriteReference,
 } from '@iptvnator/shared/interfaces/favorites-sync';
@@ -16,6 +20,7 @@ import {
     PlaylistsService,
     RuntimeCapabilitiesService,
     USER_DATA_STORAGE,
+    CatalogReaderService,
 } from '@iptvnator/services';
 import {
     Channel,
@@ -65,16 +70,73 @@ export class UnifiedFavoritesDataService {
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly xtreamDataSource = inject(XTREAM_DATA_SOURCE);
     private readonly userDataStorage = inject(USER_DATA_STORAGE);
+    private readonly catalogReader = inject(CatalogReaderService);
 
     async getFavorites(
         scope: CollectionScope,
         playlistId?: string,
         portalType?: string
     ): Promise<UnifiedCollectionItem[]> {
-        if (scope === 'playlist' && playlistId) {
-            return this.getPlaylistFavorites(playlistId, portalType);
-        }
-        return this.getAllFavorites();
+        return this.catalogReader.uniqueByWork(
+            scope === 'playlist' && playlistId
+                ? await this.getPlaylistFavorites(playlistId, portalType)
+                : await this.getAllFavorites(),
+            collectionWorkIdentity
+        );
+    }
+
+    /** Recent rows whose work has any version saved in the view. */
+    async workFavoriteUids(
+        scope: CollectionScope,
+        rows: UnifiedCollectionItem[]
+    ): Promise<string[]> {
+        const targets = rows.filter(collectionWorkIdentity);
+        if (!targets.length || !this.catalogReader.available) return [];
+        const saved: UnifiedCollectionItem[] = [];
+        for (const sourceId of scope === 'playlist'
+            ? [...new Set(targets.map((row) => row.playlistId))]
+            : await xtreamSourceIds(
+                  this.playlistsService,
+                  targets[0].playlistId
+              ))
+            saved.push(
+                ...(await this.getPlaylistFavorites(sourceId, 'xtream'))
+            );
+        return (
+            await this.catalogReader.sameWork(
+                targets,
+                saved,
+                collectionWorkIdentity
+            )
+        ).map((row) => row.uid);
+    }
+
+    /**
+     * A movie or series heart stands for the work: its other saved versions
+     * within the sources of the current view. Per-source reads are uncapped.
+     */
+    private async otherWorkFavorites(
+        item: UnifiedCollectionItem,
+        scope: CollectionScope
+    ): Promise<UnifiedCollectionItem[]> {
+        if (!collectionWorkIdentity(item) || !this.catalogReader.available)
+            return [];
+        const sourceIds =
+            scope === 'playlist'
+                ? [item.playlistId]
+                : await xtreamSourceIds(this.playlistsService, item.playlistId);
+        const saved: UnifiedCollectionItem[] = [];
+        for (const sourceId of sourceIds)
+            saved.push(
+                ...(await this.getPlaylistFavorites(sourceId, 'xtream'))
+            );
+        return (
+            await this.catalogReader.sameWork(
+                saved,
+                [item],
+                collectionWorkIdentity
+            )
+        ).filter((other) => other.uid !== item.uid);
     }
 
     async addFavorite(item: UnifiedCollectionItem): Promise<void> {
@@ -93,6 +155,17 @@ export class UnifiedFavoritesDataService {
 
     /** A reused provider ID alone cannot determine a recent row's favorite status. */
     async isXtreamFavorite(item: UnifiedCollectionItem): Promise<boolean> {
+        for (const version of [
+            item,
+            ...(await this.otherWorkFavorites(item, 'playlist')),
+        ])
+            if (await this.isSavedFavorite(version)) return true;
+        return false;
+    }
+
+    private async isSavedFavorite(
+        item: UnifiedCollectionItem
+    ): Promise<boolean> {
         const contentId =
             item.contentId ?? (await this.resolveXtreamContentId(item));
         if (contentId == null) return false;
@@ -112,7 +185,19 @@ export class UnifiedFavoritesDataService {
         );
     }
 
-    async removeFavorite(item: UnifiedCollectionItem): Promise<void> {
+    /** Explicit unfavorite: every saved version of the work in the view. */
+    async removeFavorite(
+        item: UnifiedCollectionItem,
+        scope: CollectionScope = 'playlist'
+    ): Promise<void> {
+        for (const other of await this.otherWorkFavorites(item, scope))
+            await this.removeSavedFavorite(other);
+        await this.removeSavedFavorite(item);
+    }
+
+    private async removeSavedFavorite(
+        item: UnifiedCollectionItem
+    ): Promise<void> {
         switch (item.sourceType) {
             case 'm3u': {
                 await this.transformM3uFavorites(item.playlistId, (current) =>
@@ -266,10 +351,23 @@ export class UnifiedFavoritesDataService {
         );
     }
 
-    async clearFavorites(items: UnifiedCollectionItem[]): Promise<void> {
+    async clearFavorites(
+        items: UnifiedCollectionItem[],
+        scope: CollectionScope = 'playlist'
+    ): Promise<void> {
         if (items.length === 0) {
             return;
         }
+
+        // Lists show one card per work: include the versions behind it.
+        const hidden: UnifiedCollectionItem[] = [];
+        for (const item of items)
+            hidden.push(...(await this.otherWorkFavorites(item, scope)));
+        items = [
+            ...new Map(
+                [...items, ...hidden].map((item) => [item.uid, item])
+            ).values(),
+        ];
 
         await Promise.all([
             this.clearM3uFavorites(
@@ -440,7 +538,7 @@ export class UnifiedFavoritesDataService {
     private async clearXtreamFavorites(
         items: UnifiedCollectionItem[]
     ): Promise<void> {
-        await Promise.all(items.map((item) => this.removeFavorite(item)));
+        await Promise.all(items.map((item) => this.removeSavedFavorite(item)));
     }
 
     private async clearStalkerFavorites(

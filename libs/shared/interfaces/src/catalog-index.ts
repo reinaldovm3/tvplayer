@@ -1,6 +1,18 @@
 export { classifyCatalogEntry } from './lib/catalog-index/catalog-identity';
 export { resolveSparseCatalogGroups } from './lib/catalog-index/catalog-groups';
 export {
+    unifyCatalogEpisodes,
+    matchCatalogEpisodeVersion,
+    catalogResumeCompatible,
+    CATALOG_RESUME_DURATION_TOLERANCE,
+} from './lib/catalog-index/catalog-episodes';
+export type {
+    CatalogEpisodeOption,
+    CatalogEpisodeTraits,
+    CatalogSeriesVariant,
+    CatalogUnifiedEpisodes,
+} from './lib/catalog-index/catalog-episodes';
+export {
     parseCatalogTitle,
     catalogDisplayTitle,
 } from './lib/catalog-index/catalog-title';

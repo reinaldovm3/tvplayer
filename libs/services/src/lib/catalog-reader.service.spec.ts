@@ -71,4 +71,66 @@ describe('optional catalog bridge parental boundary', () => {
         expect(s.reader.available).toBe(false);
         expect(await s.reader.read(query)).toBeNull();
     });
+    it('shows one entry per work and keeps whatever the index cannot name', async () => {
+        const s = setup();
+        const items = [3, 1, 2, 9];
+        s.bridge.mockResolvedValue({
+            revision: 1,
+            total: 3,
+            items: [
+                { source_id: 'synthetic', xtream_id: 3, work_id: 'w' },
+                { source_id: 'synthetic', xtream_id: 1, work_id: 'w' },
+                { source_id: 'synthetic', xtream_id: 2, work_id: 'v' },
+            ],
+        });
+        const identify = (providerId: number) => ({
+            sourceId: 'synthetic',
+            providerId,
+            kind: 'series' as const,
+        });
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual([3, 2, 9]);
+        expect(items).toEqual([3, 1, 2, 9]);
+        s.bridge.mockResolvedValue(null);
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual(items);
+        s.bridge.mockRejectedValue(new Error('synthetic'));
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual(items);
+    });
+    it('names the records of the targeted work and pages all its versions', async () => {
+        const s = setup();
+        const row = (xtream_id: number, work_id: string) => ({
+            source_id: 'synthetic',
+            xtream_id,
+            work_id,
+        });
+        const identify = (providerId: number) => ({
+            sourceId: 'synthetic',
+            providerId,
+            kind: 'movie' as const,
+        });
+        s.bridge.mockResolvedValue({
+            revision: 1,
+            total: 3,
+            items: [row(1, 'w'), row(2, 'w'), row(3, 'v')],
+        });
+        expect(await s.reader.sameWork([2, 3, 9], [1], identify)).toEqual([2]);
+        // A hidden or locked target names no work: nothing else matches.
+        expect(await s.reader.sameWork([2, 3], [9], identify)).toEqual([]);
+
+        s.bridge
+            .mockResolvedValueOnce({
+                revision: 1,
+                total: 2,
+                items: [row(1, 'w')],
+            })
+            .mockResolvedValueOnce({
+                revision: 1,
+                total: 2,
+                items: [row(2, 'w')],
+            });
+        expect(
+            (await s.reader.workVersions(identify(1), ['synthetic'])).map(
+                (version) => version.xtream_id
+            )
+        ).toEqual([1, 2]);
+    });
 });

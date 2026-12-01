@@ -1,5 +1,6 @@
 import { TmdbMatchService } from '@iptvnator/services/tmdb-match';
 import {
+    CatalogReaderService,
     RuntimeCapabilitiesService,
     type TmdbEnrichmentService,
 } from '@iptvnator/services';
@@ -43,6 +44,7 @@ describe('withFavorites', () => {
     const snackBar = { open: jest.fn().mockResolvedValue(null) };
     const translate = { instant: jest.fn((key: string) => key) };
     const runtime = { supportsXtreamSqliteDataSource: false };
+    const catalog = { workVersions: jest.fn() };
     let store: InstanceType<typeof TestFavoritesStore>;
     let dataSource: {
         addFavorite: jest.Mock;
@@ -55,6 +57,7 @@ describe('withFavorites', () => {
     beforeEach(() => {
         snackBar.open.mockClear();
         runtime.supportsXtreamSqliteDataSource = false;
+        catalog.workVersions.mockReset().mockResolvedValue([]);
         dataSource = {
             addFavorite: jest.fn().mockResolvedValue(undefined),
             getContentByXtreamId: jest.fn(),
@@ -69,6 +72,7 @@ describe('withFavorites', () => {
                 { provide: LazySnackBar, useValue: snackBar },
                 { provide: TranslateService, useValue: translate },
                 { provide: RuntimeCapabilitiesService, useValue: runtime },
+                { provide: CatalogReaderService, useValue: catalog },
                 {
                     provide: XTREAM_DATA_SOURCE,
                     useValue: dataSource,
@@ -77,6 +81,39 @@ describe('withFavorites', () => {
         });
 
         store = TestBed.inject(TestFavoritesStore);
+    });
+
+    it('shows and removes the favorite of the whole work', async () => {
+        runtime.supportsXtreamSqliteDataSource = true;
+        dataSource.getContentByXtreamId.mockResolvedValue({ id: 501 });
+        catalog.workVersions.mockResolvedValue([
+            { id: 501, xtream_id: 11 },
+            { id: 502, xtream_id: 12 },
+            { id: 503, xtream_id: 13 },
+        ]);
+        const favorites = new Set([502, 503]);
+        dataSource.isFavorite.mockImplementation(async ({ id }) =>
+            favorites.has(id)
+        );
+        dataSource.removeFavorite.mockImplementation(async ({ id }) => {
+            favorites.delete(id);
+        });
+
+        await store.checkFavoriteStatus(11, 'synthetic', 'series');
+        expect(store.isFavorite()).toBe(true);
+
+        await store.toggleFavorite(11, 'synthetic', 'series');
+        expect(store.isFavorite()).toBe(false);
+        expect(favorites.size).toBe(0);
+        expect(dataSource.addFavorite).not.toHaveBeenCalled();
+        expect(catalog.workVersions).toHaveBeenCalledWith(
+            { sourceId: 'synthetic', providerId: 11, kind: 'series' },
+            ['synthetic']
+        );
+
+        // Favoriting again saves only the version on screen.
+        await store.toggleFavorite(11, 'synthetic', 'series');
+        expect(dataSource.addFavorite).toHaveBeenCalledTimes(1);
     });
 
     afterEach(() => {

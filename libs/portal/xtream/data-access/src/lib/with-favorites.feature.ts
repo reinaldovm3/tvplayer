@@ -1,4 +1,7 @@
-import { RuntimeCapabilitiesService } from '@iptvnator/services';
+import {
+    CatalogReaderService,
+    RuntimeCapabilitiesService,
+} from '@iptvnator/services';
 import { NotificationService } from '@iptvnator/services/notifications';
 import { DestroyRef, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
@@ -40,7 +43,8 @@ export const withFavorites = function () {
                 // The store exists from startup; NotificationService loads the
                 // snack-bar chunk on the first toast, not at startup.
                 notifications = inject(NotificationService),
-                translate = inject(TranslateService)
+                translate = inject(TranslateService),
+                catalog = inject(CatalogReaderService)
             ) => {
                 const sqlite = () => runtime.supportsXtreamSqliteDataSource;
                 let request = 0;
@@ -85,6 +89,45 @@ export const withFavorites = function () {
                                   ? { identity }
                                   : {}),
                           };
+                };
+                /**
+                 * The heart stands for the work in this source: the version
+                 * on screen plus its other visible versions that are saved.
+                 */
+                const savedVersions = async (
+                    target: NonNullable<
+                        Awaited<ReturnType<typeof resolveTarget>>
+                    >,
+                    playlistId: string
+                ) => {
+                    const { providerId, type } = target;
+                    const versions =
+                        sqlite() && type !== 'live'
+                            ? await catalog
+                                  .workVersions(
+                                      {
+                                          sourceId: playlistId,
+                                          providerId,
+                                          kind: type,
+                                      },
+                                      [playlistId]
+                                  )
+                                  .catch(() => [])
+                            : [];
+                    const saved: (typeof target)[] = [];
+                    for (const candidate of [
+                        target,
+                        ...versions
+                            .filter((row) => row.xtream_id !== providerId)
+                            .map((row) => ({
+                                id: row.id,
+                                providerId: row.xtream_id,
+                                type,
+                            })),
+                    ])
+                        if (await dataSource.isFavorite(candidate, playlistId))
+                            saved.push(candidate);
+                    return saved;
                 };
                 const methods = {
                     async toggleFavorite(
@@ -148,18 +191,17 @@ export const withFavorites = function () {
                             return false;
                         }
 
-                        const currentStatus = await dataSource.isFavorite(
-                            target,
-                            playlistId
-                        );
+                        const saved = await savedVersions(target, playlistId);
+                        const currentStatus = saved.length > 0;
                         let nextStatus = !currentStatus;
                         try {
-                            if (currentStatus)
-                                await dataSource.removeFavorite(
-                                    target,
-                                    playlistId
-                                );
-                            else
+                            if (currentStatus) {
+                                for (const version of saved)
+                                    await dataSource.removeFavorite(
+                                        version,
+                                        playlistId
+                                    );
+                            } else
                                 await dataSource.addFavorite(
                                     target,
                                     playlistId,
@@ -225,12 +267,9 @@ export const withFavorites = function () {
                             return;
                         }
 
-                        const isFavorite = await dataSource.isFavorite(
-                            target,
-                            playlistId
-                        );
+                        const saved = await savedVersions(target, playlistId);
 
-                        publish(owner, isFavorite);
+                        publish(owner, saved.length > 0);
                     },
                 };
                 return methods;

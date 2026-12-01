@@ -40,6 +40,32 @@ function setup() {
 }
 
 describe('bounded, permission-filtered catalog reader on real SQLite', () => {
+    it('names the work of exact original identities under the same permissions', () => {
+        const { db, finish, read } = setup();
+        try {
+            finish();
+            const identities = [
+                { sourceId: 'a', providerId: 11 },
+                { sourceId: 'b', providerId: 12 },
+                { sourceId: 'a', providerId: 15 },
+            ];
+            const page = read({ identities, limit: 100 });
+            const work = new Map(
+                page?.items.map((row) => [row.xtream_id, row.work_id])
+            );
+            // Category copies of one version are a single answer.
+            expect(page?.total).toBe(3);
+            expect(work.get(11)).toBe(work.get(12));
+            expect(work.get(15)).not.toBe(work.get(11));
+            db.exec('UPDATE categories SET locked=1 WHERE id=2');
+            expect(read({ identities, limit: 100 }, true)?.total).toBe(2);
+            expect(() =>
+                read({ identities: [{ sourceId: 'x', providerId: 1 }] })
+            ).toThrow('Invalid catalog identities');
+        } finally {
+            db.close();
+        }
+    });
     it('repairs existing sparse projections by bounded rescan, without changing original rows', () => {
         const { db, finish, read } = setup();
         try {

@@ -19,6 +19,8 @@ export interface CatalogQuery {
     /** Versions of the work containing this ORIGINAL provider identity. */
     anchor?: { sourceId: string; providerId: number };
     versionId?: number;
+    /** Exactly these ORIGINAL identities, ungrouped (max 100), to learn their works. */
+    identities?: { sourceId: string; providerId: number }[];
 }
 
 export interface CatalogVersion {

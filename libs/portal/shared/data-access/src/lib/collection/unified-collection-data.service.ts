@@ -177,15 +177,16 @@ export class UnifiedCollectionDataService {
         mode: CollectionMode,
         item: UnifiedCollectionItem
     ): Promise<void> {
+        const scope = this.request()?.scope ?? 'playlist';
         if (mode === 'favorites') {
-            await this.favoritesData.removeFavorite(item);
+            await this.favoritesData.removeFavorite(item, scope);
             this.favoriteUidSet.update((favoriteUids) => {
                 const nextFavoriteUids = new Set(favoriteUids);
                 nextFavoriteUids.delete(item.uid);
                 return nextFavoriteUids;
             });
         } else {
-            await this.recentData.removeRecentItem(item);
+            await this.recentData.removeRecentItem(item, scope);
         }
         this.allItems.update((items) =>
             items.filter((i) => i.uid !== item.uid)
@@ -196,7 +197,10 @@ export class UnifiedCollectionDataService {
         const nextFavoriteUids = new Set(this.favoriteUidSet());
 
         if (nextFavoriteUids.has(item.uid)) {
-            await this.favoritesData.removeFavorite(item);
+            await this.favoritesData.removeFavorite(
+                item,
+                this.request()?.scope ?? 'playlist'
+            );
             nextFavoriteUids.delete(item.uid);
         } else {
             await this.favoritesData.addFavorite(item);
@@ -223,11 +227,17 @@ export class UnifiedCollectionDataService {
     }
 
     clearFavorites(items: UnifiedCollectionItem[]): Promise<void> {
-        return this.favoritesData.clearFavorites(items);
+        return this.favoritesData.clearFavorites(
+            items,
+            this.request()?.scope ?? 'playlist'
+        );
     }
 
     removeRecentItemsBatch(items: UnifiedCollectionItem[]): void {
-        void this.recentData.removeRecentItemsBatch(items);
+        void this.recentData.removeRecentItemsBatch(
+            items,
+            this.request()?.scope ?? 'playlist'
+        );
     }
 
     /** Move a just-played item back to the head of the recent list. */
@@ -260,6 +270,12 @@ export class UnifiedCollectionDataService {
                     .filter((item) => item.sourceType !== 'stalker')
                     .map((item) => item.uid)
             );
+            for (const uid of await this.favoritesData.workFavoriteUids(
+                params.scope,
+                recentItems
+            )) {
+                uids.add(uid);
+            }
             for (const uid of stalkerRecentFavoriteUids(
                 favorites,
                 recentItems

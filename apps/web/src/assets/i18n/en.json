@@ -1,5 +1,6 @@
 {
     "CATALOG_VERSIONS": {
+        "resume_title": "Resume from another version?", "resume_message": "Another version stopped at {{time}} and has the same duration. Resume from there?", "resume_confirm": "Resume", "resume_restart": "Start over",
         "heading": "Choose a version", "claims": "Source labels do not guarantee HDR/DV playback support.",
         "dubbed": "DUB", "subtitled": "SUB", "unknown": "Unidentified",
         "group_dubbed": "Dubbed", "group_subtitled": "Subtitled", "group_unknown": "Unidentified",

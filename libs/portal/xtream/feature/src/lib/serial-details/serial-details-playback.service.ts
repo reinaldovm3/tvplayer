@@ -1,4 +1,3 @@
-import { observeActivityChanges } from '@iptvnator/services/activity-changes';
 import {
     computed,
     DestroyRef,
@@ -7,7 +6,6 @@ import {
     Injectable,
     Signal,
     signal,
-    untracked,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -62,6 +60,14 @@ import {
 } from './serial-details-season-watch.service';
 import { SerialDetailsWatchToggles } from './serial-details-watch-toggles';
 import { buildSerialEpisodePlayback } from './serial-episode-playback';
+import { SerialDetailsEpisodeChoiceService } from './serial-details-episode-choice.service';
+import { SerialDetailsVariantsService } from './serial-details-variants.service';
+import { SerialDetailsEpisodeRequests } from './serial-details-episode-requests';
+import {
+    loadVariantPositions,
+    watchSerialPlaybackEvents,
+} from './serial-details-playback-events';
+import { SerialDetailsVariantView } from './serial-details-variant-view';
 
 export type XtreamSerieDetailsView = XtreamSerieDetails & {
     readonly series_id: number;
@@ -95,6 +101,21 @@ export class SerialDetailsPlaybackService {
     private readonly resumeTarget = inject(XTREAM_SERIES_RESUME_TARGET);
     private readonly seasonWatch = inject(SerialDetailsSeasonWatchService);
     private readonly logger = createLogger('SerialDetailsPlayback');
+    private readonly variants = inject(SerialDetailsVariantsService, {
+        optional: true,
+    });
+    private readonly choice = inject(SerialDetailsEpisodeChoiceService, {
+        optional: true,
+    });
+    private readonly requests = new SerialDetailsEpisodeRequests({
+        choice: this.choice,
+        variants: this.variants,
+        view: () => this.variantView,
+        positions: () => this.episodePlaybackPositions(),
+        pageToken: () => this.pageToken(),
+        play: (episode, player, fromStart, startTime) =>
+            this.playEpisode(episode, player, fromStart, startTime),
+    });
     private readonly savePosition = (
         playlistId: string,
         position: PlaybackPositionData
@@ -112,6 +133,7 @@ export class SerialDetailsPlaybackService {
         playbackPositions: this.playbackPositions,
         seasonWatch: this.seasonWatch,
         state: this.playbackPositionState,
+        ownerSeriesId: (episodeId) => this.variantView.ownerOf(episodeId),
         playlistId: () => this.currentPlaylistId(),
         seriesXtreamId: () => Number(this.selectedItem()?.series_id ?? 0),
         reloadStorePositions: (playlistId) =>
@@ -138,6 +160,10 @@ export class SerialDetailsPlaybackService {
     readonly openingEpisodeId = signal<number | null>(null);
     readonly activeEpisodeId = signal<number | null>(null);
     readonly seasonWatchBatchRunning = this.seasonWatch.batchRunning;
+    private readonly variantView = new SerialDetailsVariantView(
+        this.variants,
+        this.episodePlaybackPositions
+    );
 
     readonly quickStartAction = computed(() => {
         const item = this.selectedItem();
@@ -168,73 +194,61 @@ export class SerialDetailsPlaybackService {
     );
 
     constructor() {
-        inject(DestroyRef).onDestroy(
-            observeActivityChanges(() => {
-                const id = this.currentPlaylistId();
-                const seriesId = Number(this.selectedItem()?.series_id);
-                if (id && seriesId)
-                    void this.loadSeriesPlaybackPositions(id, seriesId);
-            })
-        );
         // A launch still closing its predecessor must not outlive the page.
         inject(DestroyRef).onDestroy(() => this.bindings.set(null));
         effect(() => {
+            const session = this.externalPlayback.activeSession();
             const ids = externalEpisodeSessionIds(
-                this.externalPlayback.activeSession(),
-                this.selectedItem()?.series_id,
+                session,
+                this.variantView.sessionSeriesId(
+                    session?.contentInfo,
+                    this.selectedItem()?.series_id
+                ),
                 this.currentPlaylistId()
             );
             this.openingEpisodeId.set(ids.opening);
             this.activeEpisodeId.set(ids.active);
         });
 
-        effect(() => {
-            const target = this.resumeTarget();
-            const selectedItem = this.selectedItem();
-            const playlistId = this.currentPlaylistId();
-
-            if (!target || !selectedItem || !playlistId) {
-                return;
-            }
-
-            const episode = this.playbackPositionState.takeResumeEpisode({
-                playlistId,
-                selectedItem,
-                target,
-            });
-            if (!episode) {
-                return;
-            }
-
-            untracked(() => this.playEpisode(episode));
-        });
-
-        const unsubscribePositionUpdates =
-            this.playbackPositionBridge.onPlaybackPositionUpdate(
-                (data: PlaybackPositionData) => {
-                    const selectedItem = this.selectedItem();
-
-                    if (
-                        data.contentType !== 'episode' ||
-                        data.playlistId !== this.currentPlaylistId() ||
-                        data.seriesXtreamId !==
-                            Number(selectedItem?.series_id ?? 0)
-                    ) {
-                        return;
-                    }
-
-                    this.playbackPositionState.update(data);
-                }
-            ) ?? null;
-
-        inject(DestroyRef).onDestroy(() => {
-            unsubscribePositionUpdates?.();
+        watchSerialPlaybackEvents({
+            resumeTarget: this.resumeTarget,
+            positionBridge: this.playbackPositionBridge,
+            state: this.playbackPositionState,
+            selectedItem: () => this.selectedItem(),
+            playlistId: () => this.currentPlaylistId(),
+            siblingIds: () => this.variants?.siblingIds() ?? [],
+            reload: (playlistId, seriesId) =>
+                void this.loadSeriesPlaybackPositions(playlistId, seriesId),
+            play: (episode) => void this.playEpisode(episode),
         });
     }
 
     /** Connects the service to the owning component's reactive state. */
     bind(bindings: SerialDetailsPlaybackBindings): void {
         this.bindings.set(bindings);
+    }
+
+    /** The page's series with every variant's episodes merged in. */
+    withVariants(item: XtreamSerieDetailsView): XtreamSerieDetailsView {
+        return this.variantView.apply(item);
+    }
+
+    /** A deliberate choice: several versions always ask the viewer. */
+    requestEpisode(
+        episode: XtreamSerieEpisode,
+        player?: ExternalPlayerName,
+        fromStart = false
+    ): Promise<ExternalPlayerSession | void> {
+        return this.requests.request(episode, { player, fromStart });
+    }
+
+    /** Next/previous: keeps the playing version's traits, else asks. */
+    requestSequenceEpisode(
+        episode: XtreamSerieEpisode
+    ): Promise<ExternalPlayerSession | void> {
+        return this.requests.request(episode, {
+            playingSeriesId: this.inlinePlayback()?.contentInfo?.seriesXtreamId,
+        });
     }
 
     /** Clears all playback state when switching to another series. */
@@ -254,7 +268,8 @@ export class SerialDetailsPlaybackService {
     playEpisode(
         episode: XtreamSerieEpisode,
         player?: ExternalPlayerName,
-        fromStart = false
+        fromStart = false,
+        borrowedStartTime?: number
     ): Promise<ExternalPlayerSession | void> | void {
         // A forced launch still settling owns the next start: the latest
         // choice made meanwhile replaces its player once it settled.
@@ -271,9 +286,11 @@ export class SerialDetailsPlaybackService {
             return;
         }
 
+        const ownerSeries = this.variantView.ownerOf(Number(episode.id));
         const streamUrl = this.xtreamStore.constructEpisodeStreamUrl(episode);
         this.recordRecentItem(streamUrl, {
-            xtreamId: this.route.snapshot.params['serialId'],
+            // History keeps the version that was really played.
+            xtreamId: ownerSeries ?? this.route.snapshot.params['serialId'],
             contentType: 'series',
             backdropUrl: selectedItem.info?.backdrop_path?.[0],
             playedContent: xtreamPlayedDetail(selectedItem.info),
@@ -283,10 +300,14 @@ export class SerialDetailsPlaybackService {
         );
         const { playback, episodeState } = buildSerialEpisodePlayback({
             playlist,
-            selectedItem,
+            selectedItem: ownerSeries
+                ? { ...selectedItem, series_id: ownerSeries }
+                : selectedItem,
             episode,
             streamUrl,
-            startTime: fromStart ? 0 : position?.positionSeconds,
+            startTime: fromStart
+                ? 0
+                : (borrowedStartTime ?? position?.positionSeconds),
         });
         return this.startPlayback(playback, episodeState, player);
     }
@@ -294,21 +315,21 @@ export class SerialDetailsPlaybackService {
     playQuickStartEpisode(): void {
         const action = this.quickStartAction();
         if (action && !action.disabled) {
-            this.playEpisode(action.episode);
+            void this.requestEpisode(action.episode);
         }
     }
 
     playPreviousEpisode(): void {
         const previous = this.inlineEpisodeState()?.previous;
         if (previous) {
-            this.playEpisode(previous);
+            void this.requestSequenceEpisode(previous);
         }
     }
 
     playNextEpisode(): void {
         const next = this.inlineEpisodeState()?.next;
         if (next) {
-            this.playEpisode(next);
+            void this.requestSequenceEpisode(next);
         }
     }
 
@@ -367,10 +388,10 @@ export class SerialDetailsPlaybackService {
         seriesXtreamId: number
     ): Promise<void> {
         return this.playbackPositionState.load(playlistId, seriesXtreamId, () =>
-            this.playbackPositions.getSeriesPlaybackPositions(
-                playlistId,
-                seriesXtreamId
-            )
+            loadVariantPositions(this.playbackPositions, playlistId, [
+                seriesXtreamId,
+                ...(this.variants?.siblingIds() ?? []),
+            ])
         );
     }
 

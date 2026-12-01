@@ -38,6 +38,7 @@ describe('typed shared Stalker favorites collection', () => {
             UnifiedFavoritesDataService.prototype
         ) as UnifiedFavoritesDataService;
         Object.assign(service, {
+            catalogReader: { uniqueByWork: async (items: unknown[]) => items },
             stalkerMetadata: { project: (value: unknown) => value },
             favoriteSync: {
                 active: () => true,
@@ -187,6 +188,9 @@ describe('legacy Stalker favorites in Recently Viewed', () => {
         const favoritesData = Object.assign(
             Object.create(UnifiedFavoritesDataService.prototype),
             {
+                catalogReader: {
+                    uniqueByWork: async (items: unknown[]) => items,
+                },
                 favoriteSync: {
                     active: () => false,
                     project: async (value: unknown) => value,
@@ -199,6 +203,9 @@ describe('legacy Stalker favorites in Recently Viewed', () => {
         const recentData = Object.assign(
             Object.create(UnifiedRecentDataService.prototype),
             {
+                catalogReader: {
+                    uniqueByWork: async (items: unknown[]) => items,
+                },
                 history: { active: () => false },
                 stalkerMetadata: {
                     item: (_: unknown, item: StalkerPortalItem) => item,

@@ -66,6 +66,8 @@ import { SerialDetailsHeroPresenter } from './serial-details-hero.presenter';
 import { SerialDetailsMenuService } from './serial-details-menu.service';
 import { SerialDetailsDownloadAdapterService } from './serial-details-download-adapter.service';
 import { CatalogVersionsService } from '../catalog-versions.service';
+import { SerialDetailsEpisodeChoiceService } from './serial-details-episode-choice.service';
+import { SerialDetailsVariantsService } from './serial-details-variants.service';
 
 @Component({
     selector: 'app-serial-details',
@@ -92,6 +94,8 @@ import { CatalogVersionsService } from '../catalog-versions.service';
         SerialDetailsHeroPresenter,
         SerialDetailsMenuService,
         SerialDetailsDownloadAdapterService,
+        SerialDetailsVariantsService,
+        SerialDetailsEpisodeChoiceService,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
@@ -134,6 +138,7 @@ export class SerialDetailsComponent implements OnDestroy {
         const choice = await this.catalogVersions.choose('series', Number(id));
         if (choice.row) await this.catalogVersions.open(choice.row, 'series');
     }
+    private readonly variants = inject(SerialDetailsVariantsService);
     readonly menu = inject(SerialDetailsMenuService);
     readonly seasonContainer =
         viewChild<SeasonContainerComponent>('seasonContainer');
@@ -252,7 +257,7 @@ export class SerialDetailsComponent implements OnDestroy {
             pageToken: () => this.playback.pageToken(),
             resetProgress: () => this.resetProgress(),
             openEpisodeExternally: (episode, player) =>
-                this.playback.playEpisode(episode, player),
+                this.playback.requestEpisode(episode, player),
         });
 
         effect(() => {
@@ -263,13 +268,22 @@ export class SerialDetailsComponent implements OnDestroy {
                 | null;
             this.selectedItem.set(
                 item
-                    ? {
+                    ? this.playback.withVariants({
                           ...item,
                           series_id: Number(item.series_id),
-                      }
+                      })
                     : null
             );
         });
+        this.variants.watch(() =>
+            Number(
+                (
+                    this.xtreamStore.selectedItem() as {
+                        series_id?: string | number;
+                    } | null
+                )?.series_id ?? 0
+            )
+        );
 
         effect(() => {
             const playlist = this.xtreamStore.currentPlaylist();
@@ -313,11 +327,11 @@ export class SerialDetailsComponent implements OnDestroy {
     }
 
     playEpisode(episode: XtreamSerieEpisode): void {
-        this.playback.playEpisode(episode);
+        void this.playback.requestEpisode(episode);
     }
 
     playEpisodeFromStart(episode: XtreamSerieEpisode): void {
-        this.playback.playEpisode(episode, undefined, true);
+        void this.playback.requestEpisode(episode, undefined, true);
     }
 
     playQuickStartEpisode(): void {
@@ -333,7 +347,9 @@ export class SerialDetailsComponent implements OnDestroy {
     }
 
     playUpNextEpisode(item: UpNextRailItem): void {
-        this.playback.playEpisode(item.episode as XtreamSerieEpisode);
+        void this.playback.requestSequenceEpisode(
+            item.episode as XtreamSerieEpisode
+        );
     }
 
     handleInlinePlaybackEnded(): void {

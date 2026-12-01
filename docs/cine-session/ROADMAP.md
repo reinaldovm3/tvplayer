@@ -45,7 +45,7 @@ entregar PR para revisão não equivale a aprovação ou autorização das próx
 | --- | --- | --- |
 | 1 — Issue #11 | Motor puro e índice persistente incremental/reconstruível, sem migrar dados pessoais | Implementado para revisão; ver ISSUE-11-REPORT.md |
 | 2 — Issue #13 | Cards únicos, indicadores e modal reutilizável de versões | Implementado para revisão nas listagens/detalhes Xtream; ver ISSUE-13-REPORT.md |
-| 3 | Séries/episódios unificados, continuidade e dados pessoais preservados | Aguarda missão/autorização própria |
+| 3 — Issue #15 | Séries/episódios unificados, continuidade e dados pessoais preservados | Implementado para revisão; ver ISSUE-15-REPORT.md |
 | 4 | Filtros finais e enriquecimento progressivo facultativo | Aguarda missão/autorização própria |
 
 A [correção da etapa 2](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)

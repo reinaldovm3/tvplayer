@@ -72,6 +72,8 @@ import {
     type DashboardContentKind,
 } from './dashboard-navigation.util';
 import { createDashboardContinueWatching } from './dashboard-continue-watching';
+import { removeDashboardXtreamRecent } from './dashboard-recent-removal';
+import { CatalogReaderService } from '@iptvnator/services';
 import {
     emptyDashboardPlaybackPositionMaps,
     loadDashboardPlaybackPositions,
@@ -97,6 +99,7 @@ export class DashboardDataService {
     private readonly store = inject(Store);
     private readonly dbService = inject(DatabaseService);
     private readonly xtreamDataSource = inject(XTREAM_DATA_SOURCE);
+    private readonly catalogReader = inject(CatalogReaderService);
     private readonly playlistsService = inject(PlaylistsService);
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly translate = inject(TranslateService);
@@ -965,21 +968,13 @@ export class DashboardDataService {
 
     async removeGlobalRecentItem(item: GlobalRecentItem): Promise<void> {
         if (item.source === 'xtream') {
-            if (this.hasPortalActivityStorage && !this.history.active()) {
-                await this.dbService.removeRecentItem(
-                    item.id as number,
-                    item.playlist_id
-                );
-            } else {
-                await this.xtreamDataSource.removeRecentItem(
-                    {
-                        id: Number(item.id),
-                        type: item.type as 'live' | 'movie' | 'series',
-                        providerId: Number(item.xtream_id),
-                    },
-                    item.playlist_id
-                );
-            }
+            await removeDashboardXtreamRecent(item, {
+                native: this.hasPortalActivityStorage && !this.history.active(),
+                reader: this.catalogReader,
+                database: this.dbService,
+                dataSource: this.xtreamDataSource,
+                playlists: this.playlists(),
+            });
             await this.reloadGlobalRecentItems();
             return;
         }

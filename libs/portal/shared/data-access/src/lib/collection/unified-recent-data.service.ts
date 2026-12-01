@@ -1,4 +1,8 @@
-import { collectionWorkIdentity } from './collection-work-identity';
+import { otherWorkRecentRecords } from '@iptvnator/portal/xtream/data-access';
+import {
+    collectionWorkIdentity,
+    xtreamSourceIds,
+} from './collection-work-identity';
 import { stalkerFavoriteReference } from '@iptvnator/shared/interfaces/favorites-sync';
 import { HISTORY_PLAYLIST_BRIDGE } from '@iptvnator/services/history-events';
 import { inject, Injectable } from '@angular/core';
@@ -81,7 +85,16 @@ export class UnifiedRecentDataService {
         );
     }
 
-    async removeRecentItem(item: UnifiedCollectionItem): Promise<void> {
+    /** Explicit removal takes the whole work out of the view's history. */
+    async removeRecentItem(
+        item: UnifiedCollectionItem,
+        scope: CollectionScope = 'playlist'
+    ): Promise<void> {
+        const hidden = await this.otherWorkRecent([item], scope);
+        if (hidden.length) {
+            await this.removeSavedRecentBatch([item, ...hidden]);
+            return;
+        }
         if (item.sourceType === 'xtream') {
             const contentId =
                 item.contentId ?? (await this.resolveXtreamContentId(item));
@@ -135,6 +148,58 @@ export class UnifiedRecentDataService {
      * a per-item Promise.all would race and clobber sibling deletions.
      */
     async removeRecentItemsBatch(
+        items: UnifiedCollectionItem[],
+        scope: CollectionScope = 'playlist'
+    ): Promise<void> {
+        await this.removeSavedRecentBatch([
+            ...items,
+            ...(await this.otherWorkRecent(items, scope)),
+        ]);
+    }
+
+    private async otherWorkRecent(
+        items: UnifiedCollectionItem[],
+        scope: CollectionScope
+    ): Promise<UnifiedCollectionItem[]> {
+        const grouped = items.filter(collectionWorkIdentity);
+        if (!grouped.length || !this.catalogReader.available) return [];
+        const targets = grouped.map((item) => ({
+            playlistId: item.playlistId,
+            contentId: Number(item.contentId),
+            providerId: Number(item.xtreamId),
+            type: item.contentType as 'movie' | 'series',
+        }));
+        const sourceIds =
+            scope === 'playlist'
+                ? targets.map((target) => target.playlistId)
+                : await xtreamSourceIds(
+                      this.playlistsService,
+                      targets[0].playlistId
+                  );
+        const records = await otherWorkRecentRecords(
+            this.catalogReader,
+            targets,
+            sourceIds,
+            (playlistId) =>
+                this.hasPortalActivityStorage
+                    ? this.dbService.getRecentItemsOrThrow(playlistId)
+                    : this.xtreamDataSource.getRecentItems(playlistId)
+        );
+        return records.map((record) => ({
+            ...grouped[0],
+            uid: buildXtreamCollectionUid(
+                record.playlistId,
+                record.type,
+                record.providerId
+            ),
+            playlistId: record.playlistId,
+            contentType: record.type,
+            contentId: record.contentId,
+            xtreamId: record.providerId,
+        }));
+    }
+
+    private async removeSavedRecentBatch(
         items: UnifiedCollectionItem[]
     ): Promise<void> {
         if (items.length === 0) {

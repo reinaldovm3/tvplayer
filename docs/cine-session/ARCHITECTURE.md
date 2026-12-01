@@ -81,6 +81,11 @@ progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
   Progresso, marcação de assistido e histórico são gravados na série dona.
 - `CatalogQuery.identities` nomeia a obra de até 100 identidades por consulta no
   mesmo canal `DB_CATALOG_PAGE`. `uniqueByWork` filtra somente a exibição.
+- Ações explícitas reutilizam as remoções existentes, um registro por vez ou no
+  lote já existente. `sameWork` e `workVersions` nomeiam apenas versões visíveis.
+  Recentes são lidos sem o limite de 100 no histórico nativo. Eles ficam em
+  `recently_viewed` e no registro de recuperação existente; `playback_positions`
+  não participa. Sem resposta do índice, a ação alcança só o registro exibido.
 
 ## Leitura do catálogo — Issue #13
 

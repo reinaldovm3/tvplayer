@@ -15,12 +15,30 @@ Base: `8dcf3941fd64e6b81e2ab784c22373dd88fb09cf`. Estado: aguardando revisão.
 - Sem migração, tabela nova, dependência ou canal IPC novo. Regras portáteis
   para Android; a validação foi somente em Windows.
 
-## Limitações e decisão pendente
+## Decisão do PO aplicada — ações por obra
 
-- **Decisão do PO:** remover um item agrupado de favoritos ou recentes remove
-  somente o registro exibido. Se outra versão também estiver salva, a obra
-  continua na lista. Apagar os registros das outras versões seria destrutivo e
-  não foi implementado. O coração nos detalhes continua por versão.
+A [decisão 7312311048](https://github.com/reinaldovm3/tvplayer/issues/15#issuecomment-7312311048)
+resolve a pendência do checkpoint `33d00c164`. Coração, desfavoritar (detalhes,
+listas e limpeza) e remover dos recentes (listas, limpeza, dashboard e
+"ocultar de Continuar assistindo") passam a valer para a obra, conforme
+[DESIGN](DESIGN.md#etapa-3-do-catálogo--issue-15). Recentes e progresso usam
+armazenamentos separados: não houve impedimento, migração ou canal novo.
+
+Validação desta correção, com Node 24.22.1 e pnpm 10.33.0 via fnm/Corepack:
+Jest dos fluxos alterados aprovado (leitor 5, favoritos/recentes Xtream 89,
+detalhes da série 141, coleções 142, dashboard 253), `tsc` dos specs afetados,
+`ngc` web e ESLint direcionado sem erros (quatro avisos). Dois stubs montados à
+mão receberam as novas dependências. Builds do banco/worker não repetidos: esse
+código não mudou. Sem execução do aplicativo.
+
+## Limitações
+
+- Versões ocultas, bloqueadas ou de tipo desabilitado conservam seus registros
+  e podem reaparecer quando voltarem a ser visíveis.
+- Com o índice ocupado ou indisponível, a ação remove apenas o registro exibido.
+- A remoção percorre vários registros sem transação única; uma falha no meio
+  pode deixar parte das versões salvas. Repetir a ação completa o restante.
+- A lista de favoritos do dashboard não é agrupada por obra.
 - Um episódio marcado como não assistido limpa só a versão exibida.
 - Download de episódio de outra variante usa os metadados da série aberta.
 - Continuar assistindo calcula o próximo episódio pela lista da variante
@@ -40,7 +58,7 @@ medição anterior (Issue #13) registrou 9.961 versões e 9.652 cards de séries
 no máximo 309 versões excedentes, logo a unificação atinge uma parcela pequena
 do catálogo. A confiabilidade da numeração real não foi verificada.
 
-## Validação
+## Validação do checkpoint anterior
 
 - Jest direcionado (642 testes): regras portáteis 57, banco do índice em
   SQLite 19, leitor 4, série/catálogo Xtream 172, coleções 138 e dashboard 252.

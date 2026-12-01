@@ -8,10 +8,16 @@ import {
     type SeriesQuickStartAction,
 } from '@iptvnator/portal/shared/util';
 import {
+    otherWorkRecentRecords,
     XTREAM_DATA_SOURCE,
     XtreamStore,
 } from '@iptvnator/portal/xtream/data-access';
-import { RuntimeCapabilitiesService, SettingsStore } from '@iptvnator/services';
+import {
+    CatalogReaderService,
+    DatabaseService,
+    RuntimeCapabilitiesService,
+    SettingsStore,
+} from '@iptvnator/services';
 import { copyTextToClipboard } from '@iptvnator/services/clipboard-copy';
 import { captureHistoryOwner } from '@iptvnator/services/history-events';
 import { sourceConnection } from '@iptvnator/services/source-sync/connection';
@@ -69,6 +75,8 @@ export class SerialDetailsMenuService {
         optional: true,
     });
     private readonly runtime = inject(RuntimeCapabilitiesService);
+    private readonly catalogReader = inject(CatalogReaderService);
+    private readonly database = inject(DatabaseService);
     private readonly settingsStore = inject(SettingsStore);
     private readonly router = inject(Router);
     private readonly notifications = inject(NotificationService);
@@ -341,10 +349,36 @@ export class SerialDetailsMenuService {
             if (!contentId || !current()) {
                 return;
             }
-            await this.dataSource.removeRecentItem(
-                { id: contentId, type: 'series', providerId: seriesId },
-                playlistId
+            const dataSource = this.dataSource;
+            // Hiding is about the work: every version leaves this history.
+            const others = await otherWorkRecentRecords(
+                this.catalogReader,
+                [
+                    {
+                        playlistId,
+                        contentId,
+                        providerId: seriesId,
+                        type: 'series',
+                    },
+                ],
+                [playlistId],
+                (source) =>
+                    this.runtime.supportsXtreamSqliteDataSource
+                        ? this.database.getRecentItemsOrThrow(source)
+                        : dataSource.getRecentItems(source)
             );
+            for (const record of [
+                { contentId, providerId: seriesId },
+                ...others,
+            ])
+                await dataSource.removeRecentItem(
+                    {
+                        id: record.contentId,
+                        type: 'series',
+                        providerId: record.providerId,
+                    },
+                    playlistId
+                );
             if (!current()) return;
             // The refreshed list drops the row, and brings it back once the
             // series is played again.

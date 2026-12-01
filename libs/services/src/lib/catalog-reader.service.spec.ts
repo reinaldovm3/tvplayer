@@ -95,4 +95,42 @@ describe('optional catalog bridge parental boundary', () => {
         s.bridge.mockRejectedValue(new Error('synthetic'));
         expect(await s.reader.uniqueByWork(items, identify)).toEqual(items);
     });
+    it('names the records of the targeted work and pages all its versions', async () => {
+        const s = setup();
+        const row = (xtream_id: number, work_id: string) => ({
+            source_id: 'synthetic',
+            xtream_id,
+            work_id,
+        });
+        const identify = (providerId: number) => ({
+            sourceId: 'synthetic',
+            providerId,
+            kind: 'movie' as const,
+        });
+        s.bridge.mockResolvedValue({
+            revision: 1,
+            total: 3,
+            items: [row(1, 'w'), row(2, 'w'), row(3, 'v')],
+        });
+        expect(await s.reader.sameWork([2, 3, 9], [1], identify)).toEqual([2]);
+        // A hidden or locked target names no work: nothing else matches.
+        expect(await s.reader.sameWork([2, 3], [9], identify)).toEqual([]);
+
+        s.bridge
+            .mockResolvedValueOnce({
+                revision: 1,
+                total: 2,
+                items: [row(1, 'w')],
+            })
+            .mockResolvedValueOnce({
+                revision: 1,
+                total: 2,
+                items: [row(2, 'w')],
+            });
+        expect(
+            (await s.reader.workVersions(identify(1), ['synthetic'])).map(
+                (version) => version.xtream_id
+            )
+        ).toEqual([1, 2]);
+    });
 });

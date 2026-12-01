@@ -42,3 +42,4 @@ export * from './lib/server-access-token';
 export * from './lib/server-slow-start';
 export * from './lib/settings-profiles-available.token';
 export { CatalogReaderService } from './lib/catalog-reader.service';
+export type { CatalogWorkIdentity } from './lib/catalog-reader.service';

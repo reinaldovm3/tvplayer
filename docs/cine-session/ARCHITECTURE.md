@@ -67,6 +67,21 @@ não é ainda contrato global de sincronização.
 Limitações e verificações: [ISSUE-11-REPORT](ISSUE-11-REPORT.md). A integração
 progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
+## Séries e continuidade — Issue #15
+
+- Regras portáteis em `catalog-episodes.ts`: um episódio é unificado somente por
+  temporada e número inteiros positivos, coerentes com a chave da temporada e
+  únicos dentro da variante. Entradas ambíguas da série aberta permanecem como
+  estavam; as das outras variantes ficam acessíveis pelo seletor da série.
+- `SerialDetailsVariantsService` lê as versões pelo leitor com permissões, na
+  fonte ativa, e pede `get_series_info` de até sete variantes ao abrir a obra.
+  Não há persistência nova nem consulta em massa. O ID usado na reprodução é
+  sempre o do episódio, nunca o da série.
+- A versão escolhida, ou a de progresso mais recente, representa o episódio.
+  Progresso, marcação de assistido e histórico são gravados na série dona.
+- `CatalogQuery.identities` nomeia a obra de até 100 identidades por consulta no
+  mesmo canal `DB_CATALOG_PAGE`. `uniqueByWork` filtra somente a exibição.
+
 ## Leitura do catálogo — Issue #13
 
 A [decisão do PO após validação instalada](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)

@@ -71,4 +71,28 @@ describe('optional catalog bridge parental boundary', () => {
         expect(s.reader.available).toBe(false);
         expect(await s.reader.read(query)).toBeNull();
     });
+    it('shows one entry per work and keeps whatever the index cannot name', async () => {
+        const s = setup();
+        const items = [3, 1, 2, 9];
+        s.bridge.mockResolvedValue({
+            revision: 1,
+            total: 3,
+            items: [
+                { source_id: 'synthetic', xtream_id: 3, work_id: 'w' },
+                { source_id: 'synthetic', xtream_id: 1, work_id: 'w' },
+                { source_id: 'synthetic', xtream_id: 2, work_id: 'v' },
+            ],
+        });
+        const identify = (providerId: number) => ({
+            sourceId: 'synthetic',
+            providerId,
+            kind: 'series' as const,
+        });
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual([3, 2, 9]);
+        expect(items).toEqual([3, 1, 2, 9]);
+        s.bridge.mockResolvedValue(null);
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual(items);
+        s.bridge.mockRejectedValue(new Error('synthetic'));
+        expect(await s.reader.uniqueByWork(items, identify)).toEqual(items);
+    });
 });

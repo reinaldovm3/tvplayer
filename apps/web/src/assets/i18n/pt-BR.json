@@ -1,5 +1,6 @@
 {
     "CATALOG_VERSIONS": {
+        "resume_title": "Retomar de outra versão?", "resume_message": "Outra versão parou em {{time}} e tem a mesma duração. Retomar desse ponto?", "resume_confirm": "Retomar", "resume_restart": "Começar do início",
         "heading": "Escolher versão", "claims": "Rótulos da fonte não garantem suporte HDR/DV na reprodução.",
         "dubbed": "DUB", "subtitled": "LEG", "unknown": "Não identificado",
         "group_dubbed": "Dublado", "group_subtitled": "Legendado", "group_unknown": "Não identificado",

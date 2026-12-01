@@ -1,3 +1,4 @@
+import { collectionWorkIdentity } from './collection-work-identity';
 import {
     favoriteReferenceKey,
     stalkerFavoriteReference,
@@ -16,6 +17,7 @@ import {
     PlaylistsService,
     RuntimeCapabilitiesService,
     USER_DATA_STORAGE,
+    CatalogReaderService,
 } from '@iptvnator/services';
 import {
     Channel,
@@ -65,16 +67,19 @@ export class UnifiedFavoritesDataService {
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly xtreamDataSource = inject(XTREAM_DATA_SOURCE);
     private readonly userDataStorage = inject(USER_DATA_STORAGE);
+    private readonly catalogReader = inject(CatalogReaderService);
 
     async getFavorites(
         scope: CollectionScope,
         playlistId?: string,
         portalType?: string
     ): Promise<UnifiedCollectionItem[]> {
-        if (scope === 'playlist' && playlistId) {
-            return this.getPlaylistFavorites(playlistId, portalType);
-        }
-        return this.getAllFavorites();
+        return this.catalogReader.uniqueByWork(
+            scope === 'playlist' && playlistId
+                ? await this.getPlaylistFavorites(playlistId, portalType)
+                : await this.getAllFavorites(),
+            collectionWorkIdentity
+        );
     }
 
     async addFavorite(item: UnifiedCollectionItem): Promise<void> {

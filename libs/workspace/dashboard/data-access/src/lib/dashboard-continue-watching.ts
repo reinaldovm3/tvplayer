@@ -7,6 +7,7 @@ import {
     untracked,
     type Signal,
 } from '@angular/core';
+import { CatalogReaderService } from '@iptvnator/services';
 import { isPortalPlaybackWatched } from '@iptvnator/portal/shared/util';
 import {
     resolvePortalActivityWatchKind,
@@ -210,7 +211,7 @@ export function createDashboardContinueWatching(
         computation: (ready, previous) => previous?.value === true || ready,
     }).asReadonly();
 
-    const items = computed<PortalRecentItem[]>(() => {
+    const unfinished = computed<PortalRecentItem[]>(() => {
         if (!settled()) {
             return [];
         }
@@ -243,10 +244,50 @@ export function createDashboardContinueWatching(
         });
     });
 
+    const items = uniqueWorks(unfinished);
+
     return {
         settled,
         items,
         continuationFor: (item) =>
             continuations().get(dashboardRecentItemKey(item)),
     };
+}
+
+/**
+ * One card per grouped work: the newest unfinished version stays. The list
+ * shows as it is until the local index answers; history rows are untouched.
+ */
+function uniqueWorks(
+    list: Signal<PortalRecentItem[]>
+): Signal<PortalRecentItem[]> {
+    const reader = inject(CatalogReaderService);
+    const answer = signal<{
+        of: PortalRecentItem[];
+        items: PortalRecentItem[];
+    } | null>(null);
+    effect(() => {
+        const of = list();
+        if (!reader.available || of.length < 2) return;
+        untracked(() => {
+            void reader
+                .uniqueByWork(of, (item) => {
+                    const providerId = Number(item.xtream_id);
+                    const kind = resolvePortalActivityWatchKind(item);
+                    return Number.isSafeInteger(providerId)
+                        ? {
+                              sourceId: item.playlist_id,
+                              providerId,
+                              kind: kind === 'series' ? 'series' : 'movie',
+                          }
+                        : null;
+                })
+                .then((items) => answer.set({ of, items }));
+        });
+    });
+    return computed(() => {
+        const of = list();
+        const known = answer();
+        return known?.of === of ? known.items : of;
+    });
 }

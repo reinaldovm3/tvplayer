@@ -24,6 +24,8 @@ export interface SerialDetailsWatchToggleDeps {
     readonly state: SerialDetailsPlaybackPositionState;
     /** Playlist on screen, empty while none is current. */
     readonly playlistId: () => string;
+    /** The merged variant that owns an episode; undefined without variants. */
+    readonly ownerSeriesId?: (episodeId: number) => number | undefined;
     /** Series on screen, 0 while none is selected. */
     readonly seriesXtreamId: () => number;
     /** Reloads the catalog store's positions of a playlist. */
@@ -47,11 +49,12 @@ export class SerialDetailsWatchToggles {
         }
 
         if (request.nextPosition) {
+            const position = this.owned(request.nextPosition);
             await this.deps.playbackPositions.savePlaybackPosition(
                 playlistId,
-                request.nextPosition
+                position
             );
-            this.deps.state.update(request.nextPosition);
+            this.deps.state.update(position);
         } else {
             await this.deps.playbackPositions.clearPlaybackPosition(
                 playlistId,
@@ -70,7 +73,17 @@ export class SerialDetailsWatchToggles {
         const playlistId = this.deps.playlistId();
         const seriesXtreamId = this.deps.seriesXtreamId();
         const persisted = await this.deps.seasonWatch.handle(
-            request,
+            {
+                ...request,
+                requests: request.requests.map((item) =>
+                    item.nextPosition
+                        ? {
+                              ...item,
+                              nextPosition: this.owned(item.nextPosition),
+                          }
+                        : item
+                ),
+            },
             playlistId,
             this.deps.state,
             () =>
@@ -82,6 +95,12 @@ export class SerialDetailsWatchToggles {
         if (persisted) {
             await this.refreshStorePositions(playlistId);
         }
+    }
+
+    /** Progress is always filed under the version the episode belongs to. */
+    private owned<T extends { contentXtreamId: number }>(position: T): T {
+        const owner = this.deps.ownerSeriesId?.(position.contentXtreamId);
+        return owner ? { ...position, seriesXtreamId: owner } : position;
     }
 
     /**

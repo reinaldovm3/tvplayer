@@ -96,10 +96,30 @@ export function readCatalogPage(
             params.push(request.versionId);
             selected = 'exact_version';
         }
+        if (request.identities) {
+            const wanted = request.identities;
+            if (
+                !wanted.length ||
+                wanted.length > 100 ||
+                wanted.some(
+                    (item) =>
+                        !request.sourceIds.includes(item.sourceId) ||
+                        !Number.isSafeInteger(item.providerId)
+                )
+            )
+                throw new Error('Invalid catalog identities');
+            cte += `, wanted AS (SELECT * FROM ${selected} WHERE ${wanted
+                .map(() => '(source_id=? AND xtream_id=?)')
+                .join(' OR ')})`;
+            for (const item of wanted)
+                params.push(item.sourceId, item.providerId);
+            selected = 'wanted';
+        }
+        const ungrouped = Boolean(request.anchor || request.identities);
         const total = (
             db
                 .prepare(
-                    `${cte} SELECT count(${request.anchor ? '*' : 'DISTINCT work_id'}) n FROM ${selected}`
+                    `${cte} SELECT count(${ungrouped ? '*' : 'DISTINCT work_id'}) n FROM ${selected}`
                 )
                 .get(...params) as { n: number }
         ).n;
@@ -115,7 +135,7 @@ export function readCatalogPage(
             ? "CASE json_extract(evidence,'$.language') WHEN 'dubbed' THEN 0 WHEN 'subtitled' THEN 1 ELSE 2 END, CAST(json_extract(evidence,'$.quality') AS INTEGER) DESC"
             : orders[request.sort || 'date-desc'] || orders['date-desc'];
         const fields = `*, json_object('language',json_extract(evidence,'$.language'),'quality',json_extract(evidence,'$.quality'),'dynamicRange',json(json_extract(evidence,'$.dynamicRange'))) trait`;
-        const sql = request.anchor
+        const sql = ungrouped
             ? `${cte} SELECT *,1 versionCount,'[]' traits FROM ${selected} ORDER BY ${order},id LIMIT ? OFFSET ?`
             : `${cte}, ranked AS (SELECT ${fields},row_number() OVER(PARTITION BY work_id ORDER BY ${order},id) representative FROM versions),
                 groups AS (SELECT work_id,count(*) versionCount,json_group_array(DISTINCT json(trait)) traits FROM ranked GROUP BY work_id)

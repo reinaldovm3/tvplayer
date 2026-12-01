@@ -1,3 +1,4 @@
+import { collectionWorkIdentity } from './collection-work-identity';
 import { stalkerFavoriteReference } from '@iptvnator/shared/interfaces/favorites-sync';
 import { HISTORY_PLAYLIST_BRIDGE } from '@iptvnator/services/history-events';
 import { inject, Injectable } from '@angular/core';
@@ -14,6 +15,7 @@ import {
     DatabaseService,
     PlaylistsService,
     RuntimeCapabilitiesService,
+    CatalogReaderService,
 } from '@iptvnator/services';
 import {
     Channel,
@@ -57,17 +59,26 @@ export class UnifiedRecentDataService {
     private readonly playlistsService = inject(PlaylistsService);
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly xtreamDataSource = inject(XTREAM_DATA_SOURCE);
+    private readonly catalogReader = inject(CatalogReaderService);
 
     async getRecentItems(
         scope: CollectionScope,
         playlistId?: string,
         portalType?: string
     ): Promise<UnifiedCollectionItem[]> {
-        if (scope === 'playlist' && playlistId) {
-            return this.getPlaylistRecentItems(playlistId, portalType);
-        }
-
-        return this.getAllRecentItems();
+        const items =
+            scope === 'playlist' && playlistId
+                ? await this.getPlaylistRecentItems(playlistId, portalType)
+                : await this.getAllRecentItems();
+        // The work's card is its most recently watched version.
+        return this.catalogReader.uniqueByWork(
+            [...items].sort(
+                (a, b) =>
+                    Date.parse(b.viewedAt ?? '') -
+                        Date.parse(a.viewedAt ?? '') || 0
+            ),
+            collectionWorkIdentity
+        );
     }
 
     async removeRecentItem(item: UnifiedCollectionItem): Promise<void> {

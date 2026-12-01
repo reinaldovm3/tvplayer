@@ -64,6 +64,20 @@ de filmes, o seletor também usa informações de stream já carregadas para a
 versão correspondente. Os atributos genuinamente indeterminados permanecem
 assim. A avaliação instalada da correção cabe ao PO.
 
+## Etapa 3 do catálogo — Issue #15
+
+Execução autorizada pelo PO conforme a
+[Issue #15](https://github.com/reinaldovm3/tvplayer/issues/15). A página de uma
+série Xtream agrupada une temporadas e episódios das versões da fonte ativa.
+Um episódio com várias versões abre o seletor existente; versão única reproduz
+direto. Anterior/próximo mantém a mesma versão da série ou a única com idioma,
+qualidade e HDR/DV conhecidos iguais, e pergunta nos demais casos. Para
+perguntar, o aplicativo sai da tela cheia. Progresso continua por versão. A
+posição de outra versão só é oferecida, com confirmação, em escolha manual e com
+durações conhecidas que diferem em no máximo 5 segundos. Favoritos, recentes e
+Continuar assistindo mostram uma entrada por obra sem alterar registros. Ver
+[ISSUE-15-REPORT](ISSUE-15-REPORT.md).
+
 ## Direção aprovada — Issue #2
 
 A [revisão UX](UX-REVIEW.md) é a referência canônica das decisões de produto,

@@ -63,6 +63,7 @@ import { VodDetailsMenuService } from './vod-details-menu.service';
 import { VodDetailsSelectionService } from './vod-details-selection.service';
 import { VodDetailsSimilarService } from './vod-details-similar.service';
 import { VodMultiSourceHostService } from './vod-multi-source-host.service';
+import { injectCatalogVersionPlayback } from '../catalog-version-playback';
 
 @Component({
     templateUrl: './vod-details-route.component.html',
@@ -174,6 +175,17 @@ export class VodDetailsRouteComponent implements OnInit, OnDestroy {
     readonly isExternalStopAction = this.playback.isExternalStopAction;
     readonly externalPrimaryButtonState =
         this.playback.externalPrimaryButtonState;
+    private readonly chooseCatalogVersion = injectCatalogVersionPlayback({
+        id: this.selectedVodId,
+        streamInfo: this.selectedVodInfo,
+        ready: computed(() => !!this.playableVodItem() && !this.startBlocked()),
+        loadPosition: (sourceId, id) =>
+            this.playback.loadPosition(sourceId, id),
+        start: () =>
+            this.playback.hasPlaybackPosition()
+                ? this.resumeVod(this.playableVodItem())
+                : this.playVod(this.playableVodItem()),
+    });
 
     readonly hasPlaybackPosition = this.msUi.hasPlaybackPosition;
 
@@ -497,6 +509,8 @@ export class VodDetailsRouteComponent implements OnInit, OnDestroy {
         ) {
             return;
         }
+
+        if (await this.chooseCatalogVersion()) return;
 
         // A pinned source is an explicit "play this movie from here", so it
         // outranks the playlist the route happens to be on. Falls through to

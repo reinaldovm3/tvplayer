@@ -1,4 +1,13 @@
-import { Provider, Injectable, computed, inject } from '@angular/core';
+import {
+    Provider,
+    Injectable,
+    Injector,
+    computed,
+    inject,
+} from '@angular/core';
+import { CatalogBrowseService } from './catalog-browse.service';
+import { CatalogVersionsService } from './catalog-versions.service';
+import type { CatalogWork } from '@iptvnator/shared/interfaces/catalog-index';
 import {
     PortalCatalogFacade,
     PortalCatalogItemProgress,
@@ -32,19 +41,32 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     unknown
 > {
     private readonly xtreamStore = inject(XtreamStore);
+    private readonly browse = inject(CatalogBrowseService, { optional: true });
+    private readonly injector = inject(Injector);
     private readonly logger = createLogger('XtreamCatalogFacade');
 
     readonly provider = 'xtream' as const;
     readonly contentType = this.xtreamStore.selectedContentType;
     readonly selectedCategory = this.xtreamStore.getSelectedCategory;
-    readonly paginatedContent = this.xtreamStore.getPaginatedContent;
+    readonly paginatedContent = computed(() =>
+        this.browse?.active()
+            ? this.browse.items()
+            : this.xtreamStore.getPaginatedContent()
+    );
     readonly selectedItem = this.xtreamStore.selectedItem;
-    readonly hasMore = this.xtreamStore.hasMoreContent;
-    /** Appends are synchronous in-memory slices — never pending, never failing. */
-    readonly isAppending = computed(() => false);
-    readonly appendError = computed(() => false);
-    readonly isPaginatedContentLoading =
-        this.xtreamStore.isPaginatedContentLoading;
+    readonly hasMore = computed(() =>
+        this.browse?.active()
+            ? this.browse.hasMore()
+            : this.xtreamStore.hasMoreContent()
+    );
+    /** Grouped pages expose asynchronous append state; legacy slices stay synchronous. */
+    readonly isAppending = computed(() => this.browse?.appending() ?? false);
+    readonly appendError = computed(() => this.browse?.appendError() ?? false);
+    readonly isPaginatedContentLoading = computed(
+        () =>
+            (this.browse?.loading() ?? false) ||
+            this.xtreamStore.isPaginatedContentLoading()
+    );
     readonly selectedCategoryTitle = computed(() => {
         if (!this.xtreamStore.selectedCategoryId()) {
             return null;
@@ -57,8 +79,10 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
                 ''
         );
     });
-    readonly categoryItemCount = computed(
-        () => this.xtreamStore.selectItemsFromSelectedCategory().length
+    readonly categoryItemCount = computed(() =>
+        this.browse?.active()
+            ? (this.browse.page()?.total ?? 0)
+            : this.xtreamStore.selectItemsFromSelectedCategory().length
     );
     readonly contentSortMode = computed<PortalCatalogSortMode>(() => {
         const mode = this.xtreamStore.contentSortMode();
@@ -106,6 +130,7 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     });
 
     initialize(categoryId?: string | null): void {
+        this.browse?.refresh();
         const savedSortMode = localStorage.getItem(SORT_STORAGE_KEY);
         if (isValidSortMode(savedSortMode)) {
             this.setContentSortMode(savedSortMode);
@@ -133,14 +158,16 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     }
 
     loadMore(): void {
-        this.xtreamStore.loadMoreContent();
+        if (this.browse?.active()) this.browse.loadMore();
+        else this.xtreamStore.loadMoreContent();
     }
 
     retryAppend(): void {
-        // In-memory appends cannot fail; nothing to retry.
+        this.browse?.loadMore();
     }
 
     saveScrollPosition(scrollTop: number): void {
+        this.browse?.saveWindow();
         this.xtreamStore.saveCatalogScrollState(scrollTop);
     }
 
@@ -186,6 +213,20 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     }
 
     selectItem(item: Record<string, unknown>): string[] | null {
+        if (item['work_id'] && this.contentType() === 'series') {
+            const versions = this.injector.get(CatalogVersionsService);
+            void versions
+                .choose('series', Number(item['xtream_id']))
+                .then((choice) => {
+                    if (choice.row) void versions.open(choice.row, 'series');
+                    else if (!choice.handled)
+                        void versions.open(
+                            item as unknown as CatalogWork,
+                            'series'
+                        );
+                });
+            return null;
+        }
         const xtreamId = item['xtream_id'];
         if (xtreamId === undefined || xtreamId === null) {
             return null;
@@ -205,6 +246,8 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     }
 
     getItemProgress(item: Record<string, unknown>): PortalCatalogItemProgress {
+        // A work card cannot imply another version's progress before mission 3.
+        if (item['work_id']) return {};
         const isSeries = this.contentType() === 'series';
         const itemId = Number(
             item['xtream_id'] ?? item['series_id'] ?? item['stream_id']
@@ -231,6 +274,7 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
 
 export function provideXtreamCatalogFacade(): Provider[] {
     return [
+        CatalogBrowseService,
         XtreamCatalogFacadeService,
         {
             provide: PORTAL_CATALOG_FACADE,

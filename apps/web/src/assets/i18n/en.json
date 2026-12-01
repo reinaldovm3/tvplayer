@@ -1,4 +1,10 @@
 {
+    "CATALOG_VERSIONS": {
+        "heading": "Choose a version", "claims": "Source labels do not guarantee HDR/DV playback support.",
+        "dubbed": "DUB", "subtitled": "SUB", "unknown": "Unidentified",
+        "group_dubbed": "Dubbed", "group_subtitled": "Subtitled", "group_unknown": "Unidentified",
+        "more": "Load more / Retry", "cancel": "Cancel", "unavailable": "Versions are unavailable. Try again."
+    },
     "CINE": {
         "DISCOVER": "Discover",
         "SIDEBAR_PIN": "Pin expanded sidebar",

@@ -2,6 +2,7 @@ import { Route, UrlMatcher } from '@angular/router';
 import { parentalLockXtreamCategoryGuard } from './parental-lock-category.guard';
 import { provideXtreamCatalogFacade } from './xtream-catalog-facade.service';
 import { provideXtreamWorkspaceRouteSession } from './xtream-workspace-route-session.service';
+import { CatalogVersionsService } from './catalog-versions.service';
 
 type ComponentLoader = NonNullable<Route['loadComponent']>;
 
@@ -80,7 +81,10 @@ export function createXtreamRoutes(): Route[] {
     return [
         {
             path: 'xtreams/:id',
-            providers: provideXtreamWorkspaceRouteSession(),
+            providers: [
+                ...provideXtreamWorkspaceRouteSession(),
+                CatalogVersionsService,
+            ],
             children: [
                 {
                     path: '',

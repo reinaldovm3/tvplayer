@@ -67,6 +67,68 @@ não é ainda contrato global de sincronização.
 Limitações e verificações: [ISSUE-11-REPORT](ISSUE-11-REPORT.md). A integração
 progressiva TMDB e a apresentação agrupada continuam fora desta entrega.
 
+## Leitura do catálogo — Issue #13
+
+A [decisão do PO após validação instalada](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)
+encerra o agrupamento manual. O leitor usa somente a projeção automática.
+O código que lia e gravava exceções foi removido. Se `cine_catalog_override`
+existir no banco, a tabela e seus registros permanecem intactos e inativos.
+
+A regra 4 conserva TMDB/título+ano, arte+nota e a regra esparsa por
+título/tipo/fonte/nota válida. No universo sem ano/TMDB, também aceita duas
+versões da mesma fonte com título exato, mesma arte e marcadores técnicos de
+título diferentes, ainda que as notas divirjam. A identidade continua limitada
+por tipo, ano, TMDB, título original, edição e ambiguidade. A arte é comparada
+por digest da URL aparada. O motor portátil revisita somente os títulos afetados.
+O marcador 4 agenda revarredura incremental e retomável. Renomear uma categoria
+agenda a atualização da fonte para reaplicar seus metadados.
+
+Os atributos de dublagem/legenda, resolução e faixa dinâmica são independentes.
+Marcadores explícitos do título prevalecem sobre alegações de dublagem/legenda e
+resolução da categoria visível da versão. Evidências contraditórias no título
+ficam indeterminadas nesse atributo. O seletor de filmes pode mostrar resolução,
+idioma do áudio e codec dos detalhes já carregados para a versão exata, sem
+consultas adicionais. As regras e os DTOs são reutilizáveis no Android.
+
+Arte e nota também invalidam a entrada derivada. O digest de arte conserva
+apenas a igualdade da URL aparada, sem comparar o conteúdo das imagens.
+Evidências em [ISSUE-13-REPORT.md](ISSUE-13-REPORT.md).
+
+A etapa 2 adiciona `readCatalogPage` ao adaptador do índice e o canal opcional
+`DB_CATALOG_PAGE`, encaminhado por preload/main ao worker. A consulta é somente
+leitura, transacional e parametrizada: fontes Xtream explicitamente filtradas,
+tipos habilitados, categoria visível e bloqueio parental corrente antecedem
+agrupamento, contagem, indicadores e opções. Cópias de categoria do mesmo ID
+original contam como uma versão. A resposta não inclui endereços ou credenciais.
+Páginas de cards usam 48 itens; o leitor limita qualquer página a 100.
+
+Índice ausente, incompleto, com fila/varredura pendente ou registro elegível sem
+projeção retorna `null`, preservando a listagem legada. O consumidor tenta novamente
+a cada três segundos somente enquanto aguarda o índice, até sair da sessão.
+Revisões incompatíveis reiniciam a paginação; retornos tardios de outra fonte ou
+permissão são descartados. A janela previamente visitada é restaurada em páginas
+antes do retorno de scroll dos detalhes. O carregamento inicial legado não foi
+reescrito: o novo leitor não transfere o catálogo inteiro ao renderer, mas esta
+entrega não elimina os arrays históricos já mantidos pelo store.
+
+`CatalogReaderService` exige a capacidade SQLite Xtream e a função específica do
+bridge. Regras/DTOs e modal não dependem de Electron; PWA/Android sem adaptador de
+índice mantêm o comportamento legado. A UI conserva o filtro atual de fonte: não
+cria catálogo global ou seletor adicional. O leitor aceita múltiplas fontes para
+futuros consumidores; isso não altera a navegação por fonte existente.
+
+O modal reutiliza MatDialog/DialogShell. Seleção é revalidada por fonte, ID
+original, linha atual e obra; relock, troca/refresh de fonte ou categorias encerram
+opções antigas. Outra versão de filme navega para seus próprios detalhes, valida
+novamente e lê somente seu progresso antes de iniciar pelo player existente.
+Cancelamento/navegação concorrente não inicia playback. Séries navegam para a
+variante escolhida, sem tratar ID de série como stream de episódio.
+
+Pesquisa local e filtro de assistidos conservam a listagem anterior para preservar
+semântica. Home, busca geral, Descobrir, similares e coleções permanecem adiados;
+favoritos/histórico/progresso não são agregados ou migrados. Ver
+[ISSUE-13-REPORT](ISSUE-13-REPORT.md).
+
 ## Identidade desktop e persistência — Missão 03
 
 - Produto: **Cine Session Player**; pacote técnico `cine-session-player`;

@@ -12,6 +12,30 @@ const key = (patch: Partial<CatalogIndexInput> = {}) =>
     classify({ ...base, ...patch }).matchKey;
 
 describe('portable catalog identity', () => {
+    it('groups sparse exact titles only with convergent adapter evidence, preserving ambiguity and language', () => {
+        const a = {
+            ...base,
+            title: 'Synthetic Journey',
+            corroboration: 'synthetic-art-rating-digest',
+        };
+        const b = { ...a, providerId: 2, title: 'Synthetic Journey [L]' };
+        expect(classify(a).matchKey).toBe(classify(b).matchKey);
+        expect(classify(a).language).toBe('unknown');
+        expect(classify(b).language).toBe('subtitled');
+        for (const patch of [
+            { corroboration: 'other' },
+            { year: 2024 },
+            { kind: 'series' as const },
+            { title: 'Another Journey' },
+            { originalTitle: 'Another Original' },
+        ])
+            expect(classify({ ...b, ...patch }).matchKey).not.toBe(
+                classify(a).matchKey
+            );
+        expect(classify({ ...a, corroboration: undefined }).matchKey).not.toBe(
+            classify({ ...b, corroboration: undefined }).matchKey
+        );
+    });
     it('groups exact title/year versions across sources without changing input', () => {
         const before = { ...base };
         expect(key()).toBe(
@@ -128,5 +152,49 @@ describe('portable catalog identity', () => {
         );
         expect(parseCatalogTitle('Synthetic DV').title).toBe('synthetic dv');
         expect(parseCatalogTitle('1984').title).toBe('1984');
+    });
+});
+
+describe('independent version attributes', () => {
+    const entry = (title: string, categoryName?: string) =>
+        classify({
+            sourceId: 'synthetic',
+            providerId: 1,
+            kind: 'movie',
+            title,
+            categoryName,
+        });
+
+    it('uses category evidence only for attributes absent from the title', () => {
+        expect(
+            entry('Synthetic Film (FHD / HDR)', 'Filmes Legendados 4K')
+        ).toMatchObject({
+            title: 'synthetic film',
+            language: 'subtitled',
+            quality: 1080,
+            dynamicRange: ['HDR'],
+        });
+        expect(
+            entry('Synthetic Film [DUB]', 'Filmes Legendados 4K')
+        ).toMatchObject({
+            language: 'dubbed',
+            quality: 2160,
+            dynamicRange: [],
+        });
+        expect(entry('Synthetic Film', 'Filmes')).toMatchObject({
+            language: 'unknown',
+            quality: null,
+        });
+    });
+
+    it('does not overwrite contradictory explicit title markers or strip edition tags', () => {
+        expect(
+            entry('Synthetic Film [DUB / L] [FHD / 4K]', 'Filmes Legendados 4K')
+        ).toMatchObject({ language: 'unknown', quality: null });
+        expect(entry('Synthetic Film (Extended) [L / 4K]')).toMatchObject({
+            title: 'synthetic film (extended)',
+            edition: '(extended)',
+            language: 'subtitled',
+        });
     });
 });

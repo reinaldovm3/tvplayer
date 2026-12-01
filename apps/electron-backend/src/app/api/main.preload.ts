@@ -12,6 +12,7 @@ import type {
     XtreamCatalogStateCondition,
 } from '@iptvnator/shared/interfaces';
 import type { SourceProbeContext } from '@iptvnator/shared/interfaces';
+import type { CatalogQuery } from '@iptvnator/shared/interfaces/catalog-index';
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron';
 import {
     APP_MENU_OPEN,
@@ -990,6 +991,8 @@ const electronApi: ElectronBridgeApi = {
         ipcRenderer.invoke('DB_HAS_CONTENT', playlistId, type),
     dbGetContent: (playlistId: string, type: string) =>
         ipcRenderer.invoke('DB_GET_CONTENT', playlistId, type),
+    dbCatalogPage: (request: CatalogQuery) =>
+        ipcRenderer.invoke('DB_CATALOG_PAGE', request),
     dbSaveContent: (
         playlistId: string,
         streams: ElectronBridgeXtreamContentStream[],

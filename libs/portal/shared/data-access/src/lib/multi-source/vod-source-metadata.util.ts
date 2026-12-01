@@ -23,7 +23,10 @@ import type {
  * matters most. Lookarounds over `\p{L}\p{N}` give a real boundary.
  */
 function bounded(source: string): RegExp {
-    return new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, 'iu');
+    return new RegExp(
+        `(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`,
+        'iu'
+    );
 }
 
 /** Release-quality tags, most specific first so "4K" wins over "1080p". */
@@ -114,6 +117,16 @@ export interface ProviderVodMetadata {
     width?: number | null;
     /** Pixel height from the provider's own video stream info. */
     height?: number | null;
+}
+
+/** Display attributes for an already-loaded Xtream stream. */
+export function catalogStreamTraits(api: ProviderVodMetadata) {
+    const quality = qualityFromDimensions(api.width, api.height);
+    return {
+        quality: quality ? Number.parseInt(quality, 10) : null,
+        audioLanguage: canonicalLanguage(api.audioLanguage),
+        videoCodec: normalizeCodecName(api.videoCodec),
+    };
 }
 
 /**

@@ -16,3 +16,5 @@ export * from './lib/components/unified-collection/unified-collection-page.compo
 export * from './lib/components/unified-collection/unified-collection-detail.directive';
 export * from './lib/components/unified-collection/unified-live-tab.component';
 export * from './lib/navigation/portal-rail-links.component';
+export { CatalogVersionsDialogComponent } from './lib/components/catalog-versions/catalog-versions-dialog.component';
+export { CatalogTraitsComponent } from './lib/components/catalog-versions/catalog-traits.component';

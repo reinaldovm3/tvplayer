@@ -108,6 +108,14 @@
         </ng-template>
 
         <ng-template appDetailActions>
+            @if (catalogVersions?.reader?.available) {
+                <app-detail-action-button
+                    variant="secondary"
+                    icon="video_library"
+                    [label]="'CATALOG_VERSIONS.heading' | translate"
+                    (pressed)="chooseSeriesVersion()"
+                />
+            }
             @if (hero.primaryAction(); as primary) {
                 <app-detail-action-button
                     [label]="primary.label"

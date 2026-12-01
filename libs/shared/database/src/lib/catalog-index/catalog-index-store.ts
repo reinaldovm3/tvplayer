@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3';
+import { createHash } from 'node:crypto';
+import { refreshSparseCatalogGroups } from './catalog-index-groups';
 import type {
     CatalogIndexClassifier,
     CatalogIndexEvidence,
@@ -6,6 +8,9 @@ import type {
 } from '@iptvnator/shared/interfaces/catalog-index';
 
 interface RawEntry {
+    category_name: string;
+    poster_url: string | null;
+    rating: string | null;
     id: number;
     source_id: string;
     xtream_id: number;
@@ -25,7 +30,7 @@ export interface CatalogIndexEntry {
 }
 
 const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type,
-    c.title, c.original_title, c.tmdb_id, c.release_year
+    c.title, c.original_title, c.tmdb_id, c.release_year, c.poster_url, c.rating, cat.name AS category_name
     FROM content c JOIN categories cat ON cat.id = c.category_id
     JOIN playlists p ON p.id = cat.playlist_id
     WHERE c.id = ? AND p.type = 'xtream' AND cat.hidden = 0
@@ -37,7 +42,25 @@ const eligible = `SELECT c.id, cat.playlist_id AS source_id, c.xtream_id, c.type
 
 function input(row: RawEntry): CatalogIndexInput {
     return {
+        categoryName: row.category_name,
+        artworkDigest: row.poster_url?.trim()
+            ? createHash('sha256').update(row.poster_url.trim()).digest('hex')
+            : undefined,
+        rating: row.rating?.trim() ? Number(row.rating) : null,
         sourceId: row.source_id,
+        corroboration:
+            row.poster_url?.trim() &&
+            Number(row.rating) > 0 &&
+            Number(row.rating) <= 10
+                ? createHash('sha256')
+                      .update(
+                          JSON.stringify([
+                              row.poster_url.trim(),
+                              Number(row.rating),
+                          ])
+                      )
+                      .digest('hex')
+                : undefined,
         providerId: row.xtream_id,
         kind: row.type,
         title: row.title,
@@ -79,6 +102,7 @@ export function createCatalogIndexStore(
     classify: CatalogIndexClassifier
 ) {
     const raw = db.prepare(eligible);
+    const affectedTitles = new Set<string>();
     const previous = db.prepare(
         'SELECT * FROM cine_catalog_entry WHERE content_id = ?'
     );
@@ -108,11 +132,13 @@ export function createCatalogIndexStore(
     function project(id: number): boolean {
         const row = raw.get(id) as RawEntry | undefined;
         const old = previous.get(id) as CatalogIndexEntry | undefined;
+        if (old) affectedTitles.add(JSON.parse(old.evidence).title);
         if (!row) {
             if (old) remove.run(id);
             return Boolean(old);
         }
         const evidence = classify(input(row));
+        affectedTitles.add(evidence.title);
         const json = JSON.stringify(evidence);
         if (old?.evidence === json) return false;
         let workId = (
@@ -160,6 +186,7 @@ export function createCatalogIndexStore(
             Math.min(1000, Math.trunc(requestedSize) || 250)
         );
         return db.transaction(() => {
+            affectedTitles.clear();
             let ids = (
                 db
                     .prepare(
@@ -228,6 +255,7 @@ export function createCatalogIndexStore(
                 if (project(id)) changed++;
                 clean.run(id);
             }
+            if (changed) refreshSparseCatalogGroups(db, affectedTitles);
             if (changed)
                 db.prepare(
                     'UPDATE cine_catalog_state SET revision=revision+1 WHERE id=1'

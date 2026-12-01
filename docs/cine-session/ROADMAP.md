@@ -38,15 +38,20 @@ autorizar suas implementações nesta etapa.
 ### Catálogo inteligente — quatro etapas
 
 Divisão aprovada na [Issue #11](https://github.com/reinaldovm3/tvplayer/issues/11).
-Somente a etapa 1 recebeu autorização de execução do PO em 2026-11-30;
+As etapas 1 e 2 receberam autorização de execução do PO em 2026-11-30;
 entregar PR para revisão não equivale a aprovação ou autorização das próximas.
 
 | Etapa | Entrega | Estado |
 | --- | --- | --- |
 | 1 — Issue #11 | Motor puro e índice persistente incremental/reconstruível, sem migrar dados pessoais | Implementado para revisão; ver ISSUE-11-REPORT.md |
-| 2 | Cards únicos, indicadores e modal reutilizável de versões | Aguarda missão/autorização própria |
+| 2 — Issue #13 | Cards únicos, indicadores e modal reutilizável de versões | Implementado para revisão nas listagens/detalhes Xtream; ver ISSUE-13-REPORT.md |
 | 3 | Séries/episódios unificados, continuidade e dados pessoais preservados | Aguarda missão/autorização própria |
 | 4 | Filtros finais e enriquecimento progressivo facultativo | Aguarda missão/autorização própria |
+
+A [correção da etapa 2](https://github.com/reinaldovm3/tvplayer/issues/13#issuecomment-7293598207)
+no PR #14 retira a administração manual e refina o automático e a identificação
+dos atributos. Comparação agregada e verificações proporcionais no
+[relatório da Issue #13](ISSUE-13-REPORT.md). A avaliação instalada cabe ao PO.
 
 Requisitos detalhados em [DESIGN](DESIGN.md#catálogo-inteligente--decisões-aprovadas-da-issue-11),
 sem ampliar a antiga autorização 05B. Todas as etapas seguem a diretriz permanente
@@ -154,7 +159,7 @@ backlog. Arquitetura, custos e limites serão avaliados em missão própria.
 ## V0.5 — Smart Library
 
 Catálogo inteligente: TMDB opcional, normalização, agrupamento de versões,
-temporadas, busca, cache, correção manual e preservação das fontes originais.
+temporadas, busca, cache e preservação das fontes originais.
 Múltiplas listas, catálogo unificado, filtros, prioridade e fallback apenas entre
 equivalentes confiáveis. Recomendações locais, seções configuráveis, lista de
 interesse, perfis híbridos com histórico/preferências separados e primeiro perfil

@@ -1266,3 +1266,10 @@ transaction. Renderer retries preserve sibling-window changes and recheck the
 captured consent/source ownership. No callback, SQL or media address crosses this
 bridge. The worker bundler explicitly maps the favorites secondary entries before
 the parent interface/database aliases.
+
+### Cine Session catalog page
+
+`DB_CATALOG_PAGE` reads the automatic catalog projection after applying source,
+category visibility and parental filters. Rule updates reindex incrementally.
+An existing `cine_catalog_override` table is preserved and ignored.
+[Issue #13 report](../cine-session/ISSUE-13-REPORT.md).

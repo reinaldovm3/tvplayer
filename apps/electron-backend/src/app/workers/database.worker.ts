@@ -7,6 +7,8 @@ import { activityLocalOperation } from '../database/operations/activity-local.op
 import { getWorkerSqlite } from './database.worker-connection';
 import { startContentTitleFtsBuild } from './content-title-fts-build';
 import { createCatalogIndexBuild } from './catalog-index-build';
+import { getCatalogPage } from '../database/operations/catalog-page.operations';
+import type { CatalogQuery } from '@iptvnator/shared/interfaces/catalog-index';
 import type {
     ElectronBridgeFavoriteReorderUpdate,
     XtreamFavoriteRemovalRef,
@@ -564,6 +566,9 @@ async function executeRequest(
                 capturePhase
             );
         }
+
+        case 'DB_CATALOG_PAGE':
+            return getCatalogPage(message.payload as CatalogQuery);
 
         case 'DB_GET_GLOBAL_RECENTLY_ADDED': {
             const payload = message.payload as {
